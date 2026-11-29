@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g, type SovState } from "@vibepulse/shared/games/sovereign-pact";
-import { openGate } from "../../../shared/games/sovereign-pact/gate.ts";
-import { found, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { sovereignPact as g, type SovState, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import ChainMap from "./ChainMap";
 import RiftGate from "./RiftGate";
+const { campaign, found, openGate } = Testing;
+
 
 const settled = () => {
   const s = found(campaign(2, 4));

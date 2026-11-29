@@ -1,8 +1,9 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { sovereignPact as g, type Replay, type ReplayUnit } from "@vibepulse/shared/games/sovereign-pact";
-import { campaign, found } from "../../../shared/games/sovereign-pact/testing.ts";
+import { sovereignPact as g, type Replay, type ReplayUnit, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import { BattleLine, ChronicleLine, harmOf } from "./LogIcons";
+const { campaign, found } = Testing;
+
 
 type Ev = Replay["frames"][number]["ev"][number];
 const s = found(campaign(1, 2));

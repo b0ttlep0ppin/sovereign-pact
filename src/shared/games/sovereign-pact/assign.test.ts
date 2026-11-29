@@ -45,7 +45,7 @@ describe("Year assignments (§8.3)", () => {
     let s = calm(campaign(1, 5));
     const [a, b] = scions(s);
     const loss = () => {
-      const t = structuredClone(s);
+      const t = (JSON.parse(JSON.stringify(s)) as typeof s);
       t.houses[0]!.gold = 100;
       applyEffects(t, [{ to: "house", resources: { gold: -40 } }], 0);
       return 100 - t.houses[0]!.gold;
@@ -57,7 +57,7 @@ describe("Year assignments (§8.3)", () => {
     s = move(s, "p1", { type: "assign", person: b!.id, to: "guard" });
     expect(loss()).toBe(Math.round(40 * (1 - (2 * A.guardPct) / 100)));
     // A bargain the House chose, and a blow that falls on every House, get past the walls.
-    const t = structuredClone(s);
+    const t = (JSON.parse(JSON.stringify(s)) as typeof s);
     t.houses[0]!.gold = 100;
     applyEffects(t, [{ to: "house", resources: { gold: -40 } }], 0, false);
     applyEffects(t, [{ to: "all", resources: { gold: -10 } }], null);

@@ -26,7 +26,7 @@ function underway(seed = 5, level = 1): SovState {
   let s = calm(campaign(2, seed));
   for (let h = 0; h < 2; h++) {
     const one = s.people.find((p) => p.host === h && p.status === "scion")!;
-    s.people.push({ ...structuredClone(one), id: s.nextId++, name: `${one.name} the Younger` });
+    s.people.push({ ...(JSON.parse(JSON.stringify(one)) as typeof one), id: s.nextId++, name: `${one.name} the Younger` });
   }
   for (const p of s.people) while (p.status === "scion" && p.level < 20) Object.assign(p, levelUp(p));
   s.phase = "expedition";

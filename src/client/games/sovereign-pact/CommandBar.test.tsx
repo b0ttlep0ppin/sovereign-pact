@@ -1,10 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g, type TurnView } from "@vibepulse/shared/games/sovereign-pact";
-import { warbandBattle } from "../../../shared/games/sovereign-pact/combat/fixtures.ts";
-import { recorded } from "../../../shared/games/sovereign-pact/combat/replay.ts";
-import { campaign, found } from "../../../shared/games/sovereign-pact/testing.ts";
+import { sovereignPact as g, type TurnView, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import BattleScreen from "./BattleScreen";
+const { campaign, found, recorded, warbandBattle } = Testing;
+
 
 /** A battle on screen at its last turn, waiting on one of the party: a hand-made turn to command. */
 const setup = (turn: (scion: number, foe: { side: "enemy"; col: number; row: number }) => TurnView | null, waiting: string | null = null) => {

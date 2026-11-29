@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
-import { mintNamed } from "../../../shared/games/sovereign-pact/items.ts";
+import { Content, sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import Roster from "./Roster";
 import SovereignPact from "./index";
+const { calm, campaign, mintNamed } = Testing;
+
 
 /** A calm settlement: House 0 with Gold, a Retired Scion, a Tarot Token, and a Surgeon's Kit for an injured Scion. */
 function town() {

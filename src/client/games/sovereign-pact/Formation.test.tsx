@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import Formation from "./Formation";
+const { calm, campaign } = Testing;
+
 
 describe("the formation", () => {
   it("posts a picked Scion to the cell picked next, and sends one back to their Job", () => {

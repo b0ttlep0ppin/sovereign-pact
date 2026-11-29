@@ -46,6 +46,7 @@ export { ELEMENTS, MATERIALS } from "./state.ts";
 export type { SovView } from "./view.ts";
 export { restore, type SovSave } from "./save.ts";
 export * as Content from "./content.ts";
+export * as Testing from "./testkit.ts";
 export { itemName, TIER_NAMES } from "./loot.ts";
 export { itemSheet, type ItemStat } from "./items.ts";
 export { nominable } from "./events.ts";

@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, sovereignPact as g, itemName } from "@vibepulse/shared/games/sovereign-pact";
-import { found, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { Content, sovereignPact as g, itemName, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import Market from "./Market";
+const { campaign, found } = Testing;
+
 
 function town() {
   const s = found(campaign(2, 4));

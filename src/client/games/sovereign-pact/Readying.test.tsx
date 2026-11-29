@@ -1,10 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Content, sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
-import { mint } from "../../../shared/games/sovereign-pact/items.ts";
-import { gainJp } from "../../../shared/games/sovereign-pact/progression.ts";
+import { Content, sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import Readying from "./Readying";
+const { calm, campaign, gainJp, mint } = Testing;
+
 
 /** House 0's first Scion a Soldier with 120 JP, a spear in the stash. */
 function town() {

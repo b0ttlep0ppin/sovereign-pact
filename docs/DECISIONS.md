@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-29 (implementation, Milestone 9a): the code made ready for the Vibe Pulse sync
+- Josh chose to start the Vibe Pulse port so friends can play online ("Start the port", 2026-11-29). A trial copy into Vibe Pulse's tree showed what its checks refuse:
+  - Vibe Pulse exports only a game's `index.ts` (`@vibepulse/shared/games/<id>`), so the client's tests can no longer reach into the rules' folders. The helpers they use come from `Testing` on the index (`testkit.ts`), and `createRng` from `@vibepulse/shared`.
+  - Vibe Pulse type-checks the rules' tests with no DOM library, so they no longer use `structuredClone`, `TextEncoder` or `console`.
+- With these, the trial copy passes Vibe Pulse's type check, lint and the game's own tests there. The asset paths in three client tests (`../../../../public/`) need a rewrite in the sync entry, since Vibe Pulse serves `client/public/`.
+
 ## 2026-11-11 (implementation, Milestone 8ei): the satchel as a grid of icons
 - Josh: "it'd be cool if satchel had a grid that showed items with icons in it". Every consumable now has a 12×12 pixel icon drawn for this game (`client/games/sovereign-pact/itemIcons.ts`: twenty-two shapes, each item one of them in its own colour).
 - Reading taken: on the expedition map the satchel shows all its slots, one item to a slot with alike kept together, and the empty slots dimmed. Pointing at a slot names the item and what it does beneath the grid. The muster's packing list and the "Use" buttons carry the icons too.

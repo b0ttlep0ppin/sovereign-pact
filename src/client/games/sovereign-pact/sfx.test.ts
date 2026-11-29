@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Content, type ReplayUnit } from "@vibepulse/shared/games/sovereign-pact";
-import { warbandBattle } from "../../../shared/games/sovereign-pact/combat/fixtures.ts";
-import { recorded } from "../../../shared/games/sovereign-pact/combat/replay.ts";
+import { Content, type ReplayUnit, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import { blowOf, crunchOf, soundsOf } from "./sfx";
+const { recorded, warbandBattle } = Testing;
+
 
 const DIR = join(__dirname, "../../../../public/sfx/sovereign-pact");
 const unit = (u: Partial<ReplayUnit> & { id: number }): ReplayUnit => ({ side: "party", name: "x", size: [1, 1], maxHp: 1, maxMp: 0, maxSanity: 1, ...u });

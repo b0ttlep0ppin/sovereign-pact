@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, sovereignPact as g, type SovMove, type SovState } from "@vibepulse/shared/games/sovereign-pact";
-import { TRIP_EVENTS } from "../../../shared/games/sovereign-pact/content.ts";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
-import { able, muster } from "../../../shared/games/sovereign-pact/expedition.ts";
+import { Content, sovereignPact as g, type SovMove, type SovState, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import SovereignPact from "./index";
+const { able, calm, campaign, muster } = Testing;
+const { TRIP_EVENTS } = Content;
+
 
 /** A solo House at the start of an expedition with two seats and more Scions than seats. */
 function mustering() {

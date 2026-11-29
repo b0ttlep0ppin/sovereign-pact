@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { found, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { Content, sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import Decisions, { voteText } from "./Decisions";
+const { campaign, found } = Testing;
+
 
 const EVENT = Content.TOWN_EVENTS.find((e) => e.scope === "settlement" && (e.options?.length ?? 0) >= 2 && !e.crisis && e.options!.every((o) => !o.champion && !o.bid && !o.target && !o.cost && !o.accuse))!;
 const CRISIS = Content.TOWN_EVENTS.find((e) => e.crisis?.temptation)!;

@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Content, sovereignPact as g, type SovMove } from "@vibepulse/shared/games/sovereign-pact";
-import { answerOwed, campaign, found } from "../../../shared/games/sovereign-pact/testing.ts";
+import { Content, sovereignPact as g, type SovMove, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import SovereignPact from "./index";
+const { answerOwed, campaign, found } = Testing;
+
 
 describe("sealing the Year (Josh 2026-11-02)", () => {
   it("asks first when Scions have no assignment, naming them", () => {
