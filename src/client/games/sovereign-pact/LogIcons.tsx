@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Emblem } from "./Emblem";
 import ScionSprite, { lookOf } from "./ScionSprite";
 import { abilityKind, blowOf } from "./sfx";
-import { spriteOf } from "./sprites";
+import { spriteOf } from "./battleSprites";
 import { statusLook } from "./statusLook";
 
 type BattleEvent = Replay["frames"][number]["ev"][number];

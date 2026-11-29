@@ -1,5 +1,5 @@
 // The Credits (SPEC §15.2): every asset author, reachable from the main screen.
-import { CREDITS } from "./credits";
+import { CREDITS } from "./creditLines";
 
 export default function Credits() {
   return (

@@ -1,6 +1,6 @@
 // The Credits screen's text (SPEC §15.2, §17): every asset author, as docs/CREDITS.md records them.
 // A section is listed once anything from it ships; until then it stays here, so nobody is forgotten.
-import { musicCredits } from "./music";
+import { musicCredits } from "./tracks";
 import LAYERS from "./scion-layers.json";
 
 export interface CreditSection {
