@@ -385,12 +385,18 @@ const images = new Map<string, Promise<HTMLImageElement>>();
 function image(file: string): Promise<HTMLImageElement> {
   let p = images.get(file);
   if (!p) {
+    // A dropped load (a busy browser refuses some) is tried twice more before the layer gives up.
     p = new Promise((resolve, reject) => {
-      const im = new Image();
-      im.onload = () => resolve(im);
-      im.onerror = reject;
-      im.src = INLINE?.[file] ?? `${BASE}${file}.webp`;
+      const load = (tries: number) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => (tries > 1 ? setTimeout(() => load(tries - 1), 400) : reject(new Error(file)));
+        im.src = INLINE?.[file] ?? `${BASE}${file}.webp`;
+      };
+      load(3);
     });
+    // A load that fails (a dropped request) is tried again the next time, not remembered as failed.
+    p.catch(() => images.delete(file));
     images.set(file, p);
   }
   return p;
@@ -522,13 +528,15 @@ export function underHat(hair: Pixels, hat: Pixels, cell = CELL): Pixels {
 }
 
 const sheets = new Map<string, Promise<string>>();
+/** Sheets are stacked one at a time: each takes several full-size canvases, and a screen of Scions at once ran the browser out of memory. */
+let stacking: Promise<unknown> = Promise.resolve();
 /** The Scion's whole sheet, stacked from its pieces, as an image URL. */
 export function sheetOf(look: ScionLook): Promise<string> {
   const key = JSON.stringify(look);
   let p = sheets.get(key);
   if (!p) {
     const pieces = piecesOf(look);
-    p = Promise.all(pieces.map(pieceImage)).then((ims) => {
+    p = stacking.then(() => Promise.all(pieces.map(pieceImage))).then((ims) => {
       const c = document.createElement("canvas");
       c.width = CELL * COLS;
       c.height = CELL * LAYERS.rows.length;
@@ -543,6 +551,7 @@ export function sheetOf(look: ScionLook): Promise<string> {
         const hctx = h.getContext("2d")!;
         for (const im of hats) hctx.drawImage(im, 0, 0);
         hat = hctx.getImageData(0, 0, h.width, h.height);
+        h.width = 0;
       }
       for (const [i, im] of ims.entries()) {
         const slot = pieces[i]!.layer.slot;
@@ -553,6 +562,7 @@ export function sheetOf(look: ScionLook): Promise<string> {
           const cut = underHat(pixels(im), hat);
           layer.getContext("2d")!.putImageData(new ImageData(cut.data, cut.width, cut.height), 0, 0);
           ctx.drawImage(layer, 0, 0);
+          layer.width = 0;
         } else if (pieces[i]!.glow) {
           // A named or Relic weapon glows: a soft halo first, the weapon sharp on top.
           ctx.save();
@@ -563,8 +573,17 @@ export function sheetOf(look: ScionLook): Promise<string> {
           ctx.drawImage(im, 0, 0);
         } else ctx.drawImage(im, 0, 0);
       }
-      return c.toDataURL("image/png");
+      // A blob URL, not a data URL: every sprite of this Scion names it in its style, and a data URL there
+      // is the whole PNG again as text each time (on a busy screen the browser runs out of room for them).
+      return new Promise<string>((resolve) =>
+        c.toBlob((blob) => {
+          resolve(blob ? URL.createObjectURL(blob) : c.toDataURL("image/png"));
+          c.width = 0;
+        }, "image/png"),
+      );
     });
+    stacking = p.catch(() => undefined);
+    p.catch(() => sheets.delete(key));
     sheets.set(key, p);
   }
   return p;

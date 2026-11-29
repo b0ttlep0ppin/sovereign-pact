@@ -205,6 +205,12 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
       </div>
     </details>
   );
+  // For screen readers: says when the game comes round to this House, without moving focus.
+  const turnNote = (
+    <p className="sp-sr" role="status">
+      {view.me === null || view.outcome ? "" : isMyTurn ? `Your turn: ${PHASE_NAMES[view.phase]}.` : "The other Houses are moving."}
+    </p>
+  );
   const error = lastError ? (
     <p className="sp-error" role="alert">
       {lastError.message}
@@ -320,6 +326,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
           <span className="sp-head__phase">{view.muster ? "The muster: choose your first Scions" : `${view.houses.filter((h) => h.sealed).length} of ${view.houses.length} Houses sworn`}</span>
           {settings}
         </header>
+        {turnNote}
         {error}
         {view.muster ? <Volunteers view={view} sendMove={sendMove} /> : null}
         {mine && view.mine?.dealt && !view.muster ? (
@@ -386,6 +393,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
           {view.outcome.reason}
         </p>
       ) : null}
+      {turnNote}
       {error}
 
       {scene === "expedition" ? (

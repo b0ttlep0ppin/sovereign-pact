@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-29 (implementation, Milestone 9f): what a real Vibe Pulse room showed
+- Played in a local Vibe Pulse room with bots, the game needed three things the standalone page never asked of it:
+  - **A turn announcer:** Vibe Pulse tells screen readers whose turn it is through a live line each game keeps, starting "Your turn". The game now keeps one, hidden from sight: "Your turn: <phase>." or "The other Houses are moving." The muster's own line reads "Your turn to pick (2 of 8): choose a volunteer, then their Job."
+  - **Its palette on its own root:** the slate, oxblood and gilt came from the standalone page's root, which a Vibe Pulse room does not have, so they now sit on the game's `.sp` element. Vibe Pulse lets only its own pixel font be loaded, so in a room the game's lettering falls back to Georgia and a plain sans until its fonts are added there.
+  - **Scions that always appear:** a browser asked for every layer of every Scion at once ran out of room and left some Scions blank. Their sheets are now built one at a time, a layer that fails to load is tried three times, and a finished sheet is kept as a small image file rather than a long text address.
+- Nothing about play changed.
+
 ## 2026-11-29 (implementation, Milestone 9e): the look within Vibe Pulse's stylesheet rules
 - Vibe Pulse's stylesheet tests hold every game to its look: no `image-rendering: pixelated` in a stylesheet, no hard offset shadows, no repeating-gradient stripes, and each reduced-motion rule written its way (scoped to `:root:not([data-motion="full"])` and mirrored under `:root[data-motion="reduce"]`, so the site's Motion setting wins over the device's).
 - **Pixel art stays crisp:** the Scion sprites, the creatures' faces in the log and the battle ground set `imageRendering: "pixelated"` inline, as Vibe Pulse's own pixel sprites do (its canvas sprites turn smoothing off; its cover stage sets it inline). The item icons were already SVG with crisp edges.
