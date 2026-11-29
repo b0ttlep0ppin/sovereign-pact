@@ -79,6 +79,15 @@ describe("the standalone host", () => {
     }
   });
 
+  it("keeps each table option's choice apart on New campaign", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect((screen.getByLabelText("Great Houses") as HTMLSelectElement).value).toBe("2");
+    fireEvent.change(screen.getByLabelText("Battles"), { target: { value: "gambits" } });
+    expect((screen.getByLabelText("Battles") as HTMLSelectElement).value).toBe("gambits");
+    expect((screen.getByLabelText("Campaign") as HTMLSelectElement).value).toBe("full");
+  });
+
   it("offers to continue an autosaved campaign", () => {
     vi.useFakeTimers();
     try {

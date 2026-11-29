@@ -700,6 +700,8 @@ function chooseBotMove(s: SovState, playerId: PlayerId): SovMove {
 export const sovereignPact: GameDefinition<SovState, SovMove, SovView, SovSave> = {
   id: "sovereign-pact",
   options: SOVEREIGN_PACT_OPTIONS,
+  // Played alone, a House has one rival House beside it, as the standalone page's New campaign starts (DECISIONS 9g).
+  fillTo: () => TUNING.campaign.soloHouses,
   setup(players, rng, _picks, options, save) {
     return (save !== undefined && restore(save, players)) || newCampaign(players, rng, readOptions(options));
   },

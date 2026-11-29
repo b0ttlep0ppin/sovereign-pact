@@ -5,7 +5,7 @@
 // so a reload or a new build picks up mid-Year, mid-expedition, even mid-battle (Josh 2026-11-10).
 import { useEffect, useMemo, useState } from "react";
 import { createRng, type RoomPlayer } from "@vibepulse/shared";
-import { restore, sovereignPact, type SovMove, type SovSave, type SovState } from "@vibepulse/shared/games/sovereign-pact";
+import { restore, sovereignPact, TUNING, type SovMove, type SovSave, type SovState } from "@vibepulse/shared/games/sovereign-pact";
 import SovereignPact from "./games/sovereign-pact";
 import Prologue from "./games/sovereign-pact/Prologue";
 
@@ -231,14 +231,17 @@ function exportSave(): void {
 }
 
 function NewCampaign({ onStart }: { onStart: (t: Table) => void }) {
-  const [houses, setHouses] = useState(2);
+  const [houses, setHouses] = useState<number>(TUNING.campaign.soloHouses);
   const [bots, setBots] = useState<boolean[]>([false, true, true, true]);
   const [display, setDisplay] = useState("crunch");
   const [length, setLength] = useState("full");
+  const [battles, setBattles] = useState("hand");
   const [stored] = useState(readStored);
   const [live] = useState(readLive);
   const [importError, setImportError] = useState<string | null>(null);
   const seated = bots.slice(0, houses);
+  const picked: Record<string, string> = { display, length, battles };
+  const pickers: Record<string, (value: string) => void> = { display: setDisplay, length: setLength, battles: setBattles };
 
   const importFile = async (file: File) => {
     try {
@@ -303,7 +306,7 @@ function NewCampaign({ onStart }: { onStart: (t: Table) => void }) {
         {g.options!.map((o) => (
           <label key={o.id}>
             {o.label}{" "}
-            <select value={o.id === "display" ? display : length} onChange={(e) => (o.id === "display" ? setDisplay : setLength)(e.target.value)}>
+            <select value={picked[o.id] ?? o.standard} onChange={(e) => pickers[o.id]?.(e.target.value)}>
               {o.choices.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
@@ -312,7 +315,7 @@ function NewCampaign({ onStart }: { onStart: (t: Table) => void }) {
             </select>
           </label>
         ))}
-        <button type="button" className="sp-button" onClick={() => onStart(startTable(seated, { display, length }))}>
+        <button type="button" className="sp-button" onClick={() => onStart(startTable(seated, { display, length, battles }))}>
           Swear the Pact
         </button>
       </section>

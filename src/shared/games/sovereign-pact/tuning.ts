@@ -13,6 +13,8 @@ export const TUNING = {
     years: { full: 20, short: 10 },
     /** §3.2, §14.7: the Years of the mandatory arc. Short campaign Years: implementation default. */
     mandatoryYears: { full: [5, 10, 15, 20], short: [3, 5, 8, 10] },
+    /** Houses at a table started alone (Play solo, Start with bots): the player's and one bot's. Implementation default. */
+    soloHouses: 2,
   },
 
   /** §6.2 [DECIDED as a starting point]. */
