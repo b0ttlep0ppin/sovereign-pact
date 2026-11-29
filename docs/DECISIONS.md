@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-29 (implementation, Milestone 9g): a campaign played alone has two Houses
+- Vibe Pulse's Play solo and Start with bots fill a table only to the game's `fillTo`, or else to its fewest players, which for this game is one House alone. A House alone has nobody to trade with, vote against or suspect, so a table started alone fills to two Houses, the player's and one bot's, as the standalone page's New campaign already starts. It is `TUNING.campaign.soloHouses`. Friends who want more rivals add bots in the lobby, up to four Houses.
+- The standalone page's New campaign showed the Battles choice wired to the Campaign length, so picking Gambits changed the length and the battles stayed under command. Each option now keeps its own choice.
+
 ## 2026-11-29 (implementation, Milestone 9f): what a real Vibe Pulse room showed
 - Played in a local Vibe Pulse room with bots, the game needed three things the standalone page never asked of it:
   - **A turn announcer:** Vibe Pulse tells screen readers whose turn it is through a live line each game keeps, starting "Your turn". The game now keeps one, hidden from sight: "Your turn: <phase>." or "The other Houses are moving." The muster's own line reads "Your turn to pick (2 of 8): choose a volunteer, then their Job."

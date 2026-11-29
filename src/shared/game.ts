@@ -49,6 +49,11 @@ export interface LobbyChoice {
 export interface GameDefinition<State, Move, View, Save extends object = object> {
   id: string;
   options?: readonly TableOption[];
+  /**
+   * How many seats bots fill a table to when it starts with empty seats (Play solo, Start with bots), given
+   * the table's house rules: at least `minPlayers`, at most `maxPlayers`. Games without it fill to `minPlayers`.
+   */
+  fillTo?: (options: TableOptions) => number;
   lobbyChoice?: LobbyChoice;
   /** `save` is something `checkpoint` returned, maybe from an older version: check it, and never throw for a bad one. */
   setup(players: readonly PlayerId[], rng: Rng, picks?: LobbyPicks, options?: TableOptions, save?: unknown): State;
