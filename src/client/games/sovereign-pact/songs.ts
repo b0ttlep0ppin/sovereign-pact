@@ -2,6 +2,11 @@
 // and "a couple" of notes played, "unique for each song"). Each song has its colour and a short motif,
 // played on a small synthesised voice: a plucked lute, a breathy pipe, a low drone or a drum.
 
+import { mixer, type Effect } from "../../engine/audio";
+
+/** The context a sound is built in: the mixer's. */
+type Ctx = Parameters<Effect>[0];
+
 export type Voice = "lute" | "pipe" | "drone" | "drum";
 
 export interface SongLook {
@@ -40,20 +45,8 @@ export const songLook = (id: string): SongLook => SONGS[id] ?? PLAIN;
 /** The notes drawn in flight, in turn. */
 export const NOTE_GLYPHS = ["♪", "♫", "♩", "♬"] as const;
 
-let ctx: AudioContext | null | undefined;
-function audio(): AudioContext | null {
-  if (ctx !== undefined) return ctx;
-  const Ctor = (globalThis as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext }).AudioContext ?? (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  try {
-    ctx = Ctor ? new Ctor() : null;
-  } catch {
-    ctx = null;
-  }
-  return ctx;
-}
-
 /** One note on a voice, at `t` (the context's time), `len` seconds long, into `out`. */
-function note(a: AudioContext, out: AudioNode, voice: Voice, hz: number, t: number, len: number): void {
+function note(a: Ctx, out: AudioNode, voice: Voice, hz: number, t: number, len: number): void {
   const env = a.createGain();
   env.connect(out);
   const osc = (type: OscillatorType, f: number, gain: number) => {
@@ -132,19 +125,19 @@ function note(a: AudioContext, out: AudioNode, voice: Voice, hz: number, t: numb
   }
 }
 
-/** Plays a song's motif at `volume` (0–1). Silent where the browser has no Web Audio. */
+/** Plays a song's motif at `volume` (0–1), through the site's mixer. */
 export function playSong(id: string, volume: number): void {
-  const a = audio();
-  if (!a || volume <= 0) return;
-  if (a.state === "suspended") a.resume().catch(() => undefined);
+  if (volume <= 0) return;
   const s = songLook(id);
-  const out = a.createGain();
-  out.gain.value = Math.min(1, volume) * (s.voice === "drum" ? 0.5 : 0.22);
-  out.connect(a.destination);
-  let t = a.currentTime + 0.02;
-  for (const [semi, beats] of s.notes) {
-    const len = beats * s.beat;
-    note(a, out, s.voice, s.root * 2 ** (semi / 12), t, len);
-    t += len;
-  }
+  mixer.play((a, dest, start) => {
+    const out = a.createGain();
+    out.gain.value = Math.min(1, volume) * (s.voice === "drum" ? 0.5 : 0.22);
+    out.connect(dest);
+    let t = start;
+    for (const [semi, beats] of s.notes) {
+      const len = beats * s.beat;
+      note(a, out, s.voice, s.root * 2 ** (semi / 12), t, len);
+      t += len;
+    }
+  });
 }

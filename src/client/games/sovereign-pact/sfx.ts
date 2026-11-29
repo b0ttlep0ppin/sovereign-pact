@@ -2,6 +2,7 @@
 // the BOOM libraries into public/sfx/sovereign-pact/<cue>-<take>.ogg. What a turn sounds like follows
 // from its events: the blow's weapon or the spell's element, the creature that bites, who falls.
 import { Content, type Replay, type ReplayUnit } from "@vibepulse/shared/games/sovereign-pact";
+import { mixer, takes, type Effect } from "../../engine/audio";
 import { playSong } from "./songs";
 
 type Event = Replay["frames"][number]["ev"][number];
@@ -157,24 +158,34 @@ export const injuryCue = (result: string): string => (DREADFUL.has(result) ? "dr
 
 export const sfxUrl = (cue: string, take: number): string => `${import.meta.env.BASE_URL ?? "./"}sfx/sovereign-pact/${cue}-${take}.ogg`;
 
-/** Test runners and browsers without media playback get no sound. */
-export const canPlay = (): boolean => typeof Audio !== "undefined" && !globalThis.navigator?.userAgent?.includes("jsdom");
+/** Test runners get no sound. */
+export const canPlay = (): boolean => !globalThis.navigator?.userAgent?.includes("jsdom");
 
-/** Plays a random take of `cue`, its pitch nudged ±5% so repeats differ (§16.1). */
+const cues = new Map<string, Effect>();
+/** A cue's takes as one effect: a random one each play, its pitch nudged ±5% so repeats differ (§16.1). */
+function cueEffect(cue: string): Effect {
+  let effect = cues.get(cue);
+  if (!effect) {
+    const n = Content.SFX_BY_ID.get(cue)?.takes ?? 1;
+    // A build that ships only each cue's first take (the playable artifact) plays that one: the rest fail to load.
+    effect = takes(Array.from({ length: n }, (_, i) => sfxUrl(cue, i + 1).replace(/\.ogg$/, "")), () => undefined, { vary: 0.05 });
+    cues.set(cue, effect);
+  }
+  return effect;
+}
+
+/** `effect` at `volume` (0–1). */
+export const atVolume = (effect: Effect, volume: number): Effect => (ctx, out, at) => {
+  const level = ctx.createGain();
+  level.gain.value = Math.min(1, volume);
+  level.connect(out);
+  effect(ctx, level, at);
+};
+
+/** Plays a random take of `cue` through the site's mixer. */
 export function playCue(cue: string, volume: number): void {
   if (cue.startsWith("song:")) return playSong(cue.slice(5), volume);
-  const takes = Content.SFX_BY_ID.get(cue)?.takes ?? 1;
-  const play = (take: number) => {
-    const audio = new Audio(sfxUrl(cue, take));
-    audio.volume = Math.min(1, volume);
-    audio.preservesPitch = false;
-    audio.playbackRate = 0.95 + Math.random() * 0.1;
-    // A build that ships only each cue's first take (the playable artifact) falls back to it, so a
-    // miss or a monster's blow is never silent (Josh: "need miss sound effects", "when enemies hit us").
-    if (take > 1) audio.addEventListener("error", () => play(1), { once: true });
-    audio.play().catch(() => undefined);
-  };
-  play(1 + Math.floor(Math.random() * takes));
+  mixer.play(atVolume(cueEffect(cue), volume));
 }
 
 /** Plays the turn's sounds, each at its time. Returns a cancel. */

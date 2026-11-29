@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-29 (implementation, Milestone 9d): every sound through the mixer
+- Vibe Pulse plays every sound through its one mixer, so the header's Sound control reaches every game, and its tests refuse a game that makes an `AudioContext` or an `<audio>` of its own. The battle's cues, the menus' sounds, the Minstrel's motifs and the music now go through `../../engine/audio`: Vibe Pulse's mixer once synced, and here a small stand-in with the same names (`src/client/engine/audio`, which the sync leaves behind, as it does `src/shared/*.ts`).
+- What players hear is unchanged: a cue picks a random take with its pitch nudged ±5%, the music loops and crossfades over 1.5 s, and the game's own Music and Sound effects sliders still set their levels (under the site's Sound control on Vibe Pulse).
+
 ## 2026-11-29 (implementation, Milestone 9c): achievements, and the rules as the index's default export
 - Vibe Pulse finds a game's rules as the default export of its `index.ts`, and it lists a game only with 6 to 12 achievements, easy, skill and rare, each checked on the last state of a finished match. `achievements.ts` has ten, first-pass names and all, for Josh to rename: The kingdom endures, Built to last, At the head of the march (easy); Sovereign, Old blood, Three masteries, The rift held, Know thy enemy (skill); Twenty Years and An empty Chronicle (rare). Their keys are kept once the game ships, since unlocks are stored by them; names and descriptions can change.
 - No daily-challenge tasks for now: a campaign takes hours, and a game in preview is kept out of the daily challenge. They come with the game's listing, as short tasks that end a campaign early, if Josh wants it in the daily rotation.

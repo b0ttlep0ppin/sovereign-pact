@@ -1,11 +1,12 @@
 // The music player (SPEC §16.2): one track at a time, looping, crossfading over 1.5 s when the screen
-// changes. Browsers start sound only after the viewer has clicked or pressed something, so the first
-// track waits for that. The viewer's on/off and volume are kept in this browser.
-import { useEffect, useRef, useState } from "react";
+// changes, through the site's mixer (which waits for the viewer's first click or key, as browsers ask).
+// The viewer's on/off and volume are kept in this browser.
+import { useEffect, useState } from "react";
+import { mixer, streamedMusic, type CustomMusic } from "../../engine/audio";
 import { TRACKS, trackUrl, type TrackId } from "./tracks";
 
 const KEY = "sovereign-pact:music";
-const FADE_MS = 1500;
+const FADE_S = 1.5;
 
 export interface MusicSettings {
   on: boolean;
@@ -26,9 +27,6 @@ function read(): MusicSettings {
   }
 }
 
-/** Test runners and browsers without media playback get no player. */
-const canPlay = (): boolean => typeof Audio !== "undefined" && !globalThis.navigator?.userAgent?.includes("jsdom");
-
 export function useMusicSettings(): [MusicSettings, (next: MusicSettings) => void] {
   const [settings, setSettings] = useState(read);
   const set = (next: MusicSettings) => {
@@ -42,63 +40,61 @@ export function useMusicSettings(): [MusicSettings, (next: MusicSettings) => voi
   return [settings, set];
 }
 
-/** Fades `audio` to `to` over the fade time, then calls `done`. */
-function fade(audio: HTMLAudioElement, to: number, done?: () => void): () => void {
-  const from = audio.volume;
-  const start = performance.now();
-  let raf = 0;
-  const step = () => {
-    const k = Math.min(1, (performance.now() - start) / FADE_MS);
-    audio.volume = from + (to - from) * k;
-    if (k < 1) raf = requestAnimationFrame(step);
-    else done?.();
-  };
-  raf = requestAnimationFrame(step);
-  return () => cancelAnimationFrame(raf);
+/** The music's own level under the site's Sound control: every track playing follows it at once. */
+let level = DEFAULTS.volume;
+const levels = new Set<GainNode>();
+function setLevel(volume: number): void {
+  level = volume;
+  for (const node of levels) node.gain.setTargetAtTime(volume, node.context.currentTime, 0.1);
 }
+
+const pieces = new Map<TrackId, CustomMusic>();
+/** A track as the mixer's music, made once so the same track asked for again plays on. */
+function piece(id: TrackId): CustomMusic {
+  let music = pieces.get(id);
+  if (!music) {
+    const recorded = streamedMusic({ name: `sovereign-pact:${id}`, url: () => Promise.resolve(trackUrl(id)), fadeSeconds: FADE_S });
+    music = {
+      name: recorded.name,
+      create: (end) => {
+        const inner = recorded.create(end);
+        let node: GainNode | null = null;
+        return {
+          start(ctx, destination, fadeIn) {
+            node = ctx.createGain();
+            node.gain.value = level;
+            node.connect(destination);
+            levels.add(node);
+            inner.start(ctx, node, fadeIn);
+          },
+          stop(fade) {
+            inner.stop(fade);
+            const was = node;
+            if (was) setTimeout(() => (levels.delete(was), was.disconnect()), ((fade || FADE_S) + 0.2) * 1000);
+          },
+        };
+      },
+    };
+    pieces.set(id, music);
+  }
+  return music;
+}
+const ours = (music: unknown) => [...pieces.values()].includes(music as CustomMusic);
 
 /** Plays `track` (null: silence), crossfading from whatever played before. */
 export function useMusic(track: TrackId | null, { on, volume }: MusicSettings): void {
-  const current = useRef<{ id: TrackId; audio: HTMLAudioElement; cancel: () => void } | null>(null);
-  const [heard, setHeard] = useState(false);
-  // Wait for the viewer's first gesture: before it, play() is refused.
+  useEffect(() => setLevel(volume), [volume]);
   useEffect(() => {
-    if (heard || !canPlay()) return;
-    const go = () => setHeard(true);
-    window.addEventListener("pointerdown", go, { once: true });
-    window.addEventListener("keydown", go, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", go);
-      window.removeEventListener("keydown", go);
-    };
-  }, [heard]);
-  useEffect(() => {
-    if (!canPlay() || !heard) return;
     const want = on ? track : null;
-    const was = current.current;
-    if (was?.id === want) {
-      if (was) {
-        was.cancel();
-        was.audio.volume = volume;
-      }
-      return;
-    }
-    // A fade in flight stops where it is, and the old track fades out from there.
-    if (was) {
-      was.cancel();
-      const old = was.audio;
-      fade(old, 0, () => old.pause());
-    }
-    current.current = null;
-    if (want) {
-      const audio = new Audio(trackUrl(want));
-      audio.loop = true;
-      audio.volume = 0;
-      audio.play().catch(() => undefined);
-      current.current = { id: want, audio, cancel: fade(audio, volume) };
-    }
-  }, [track, on, volume, heard]);
-  useEffect(() => () => current.current?.audio.pause(), []);
+    if (want) mixer.playMusic(piece(want), { crossfade: FADE_S });
+    else if (ours(mixer.music)) mixer.stopMusic();
+  }, [track, on]);
+  useEffect(
+    () => () => {
+      if (ours(mixer.music)) mixer.stopMusic();
+    },
+    [],
+  );
 }
 
 export default function MusicPanel({ track, settings, set }: { track: TrackId | null; settings: MusicSettings; set: (next: MusicSettings) => void }) {
