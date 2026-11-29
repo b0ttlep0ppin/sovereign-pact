@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-29 (implementation, Milestone 9b): client file names Vibe Pulse reserves
+- Vibe Pulse finds a game's parts by file name in its folder: `sprites.ts` is an Oryx atlas manifest, `music.ts` the room's tracks and `credits.ts` the site's credit lines, and it owns `music.ts` and `credits.ts` itself. So the battle sprites' table is now `battleSprites.ts`, the music table `tracks.ts` and the credit lines `creditLines.ts`.
+- `Music.tsx` and `Credits.tsx` became `MusicPlayer.tsx` and `CreditsScreen.tsx`: next to Vibe Pulse's `music.ts` and `credits.ts` they would clash on Windows, where file names ignore case.
+
 ## 2026-11-29 (implementation, Milestone 9a): the code made ready for the Vibe Pulse sync
 - Josh chose to start the Vibe Pulse port so friends can play online ("Start the port", 2026-11-29). A trial copy into Vibe Pulse's tree showed what its checks refuse:
   - Vibe Pulse exports only a game's `index.ts` (`@vibepulse/shared/games/<id>`), so the client's tests can no longer reach into the rules' folders. The helpers they use come from `Testing` on the index (`testkit.ts`), and `createRng` from `@vibepulse/shared`.

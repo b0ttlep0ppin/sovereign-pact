@@ -3,8 +3,8 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Content, sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
-import { CREDITS } from "./credits";
-import { battleTrack, sceneTrack, SETTLEMENT_TRACKS, TRACKS, type TrackId } from "./music";
+import { CREDITS } from "./creditLines";
+import { battleTrack, sceneTrack, SETTLEMENT_TRACKS, TRACKS, type TrackId } from "./tracks";
 const { campaign } = Testing;
 
 

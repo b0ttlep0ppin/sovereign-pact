@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Content } from "@vibepulse/shared/games/sovereign-pact";
-import { scionCredits } from "./credits";
+import { scionCredits } from "./creditLines";
 import LAYERS from "./scion-layers.json";
 import { animFor, attackOf, HELMS, KIT, kitOf, lookOf, lunges, piecesOf, underHat, WEAPON_GLOW, type Pixels } from "./ScionSprite";
 

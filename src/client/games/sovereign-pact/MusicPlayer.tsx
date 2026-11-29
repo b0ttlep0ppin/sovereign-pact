@@ -2,7 +2,7 @@
 // changes. Browsers start sound only after the viewer has clicked or pressed something, so the first
 // track waits for that. The viewer's on/off and volume are kept in this browser.
 import { useEffect, useRef, useState } from "react";
-import { TRACKS, trackUrl, type TrackId } from "./music";
+import { TRACKS, trackUrl, type TrackId } from "./tracks";
 
 const KEY = "sovereign-pact:music";
 const FADE_MS = 1500;

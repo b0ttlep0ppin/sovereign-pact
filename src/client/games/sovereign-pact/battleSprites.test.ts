@@ -3,7 +3,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Content } from "@vibepulse/shared/games/sovereign-pact";
-import { spriteOf } from "./sprites";
+import { spriteOf } from "./battleSprites";
 
 const DIR = join(__dirname, "../../../../public/sprites/sovereign-pact/enemies");
 

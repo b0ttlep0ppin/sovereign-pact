@@ -10,7 +10,7 @@ import BattleFx, { landsAt, ScreenFx, strikesOf } from "./BattleFx";
 import CommandBar, { type Aiming } from "./CommandBar";
 import { Emblem, HERALDRY_COLORS } from "./Emblem";
 import ScionSprite, { animFor, lookOf, type Anim } from "./ScionSprite";
-import { spriteOf } from "./sprites";
+import { spriteOf } from "./battleSprites";
 import { BattleLine } from "./LogIcons";
 import { statusAbout, statusLook, tintOf } from "./statusLook";
 import { injuryCue, playSounds, soundsOf } from "./sfx";
