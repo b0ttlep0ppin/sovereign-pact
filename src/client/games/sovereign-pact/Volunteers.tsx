@@ -40,7 +40,7 @@ export default function Volunteers({ view, sendMove }: { view: SovView; sendMove
         ))}
       </ol>
       <p className="sp-muster__turn" role="status">
-        {mine ? <strong>Your pick ({m.at + 1} of {m.order.length}): choose a volunteer, then their Job.</strong> : turn !== undefined ? `House ${house(turn).name} is choosing.` : ""}
+        {mine ? <strong>Your turn to pick ({m.at + 1} of {m.order.length}): choose a volunteer, then their Job.</strong> : turn !== undefined ? `House ${house(turn).name} is choosing.` : ""}
       </p>
       <ul className="sp-people sp-muster__pool">
         {m.pool.map((v) => (

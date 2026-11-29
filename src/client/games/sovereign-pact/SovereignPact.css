@@ -1,3 +1,30 @@
+/* The game's own palette and type, on its root, so it looks the same in any host (the standalone app's
+   :root carries the same values for its bar; on Vibe Pulse the site's tokens are --vp-*, so these don't meet).
+   Soot, slate, old bronze, worn parchment and dried blood, all muted. */
+.sp {
+  --bg: #0b0909;
+  --panel: #131416;
+  --panel-hi: #18191c;
+  --line: #2a2b2f;
+  --line-hi: #46474c;
+  --text: #d2c7ad;
+  --muted: #8f8370;
+  --accent: #9c7a3e;
+  --gold: #c4a45c;
+  --gold-dim: #3d3018;
+  --blood: #331816;
+  --blood-hi: #4e2420;
+  --danger: #cf4a3c;
+  --display: "Jacquard 12", "Pixelify Sans", Georgia, serif;
+  --body: "Alegreya Sans", "Gill Sans", "Segoe UI", sans-serif;
+  color-scheme: dark;
+  color: var(--text);
+  font: 16px/1.45 var(--body);
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(90, 80, 70, 0.12), transparent 60%),
+    radial-gradient(ellipse 100% 50% at 50% 110%, rgba(80, 20, 16, 0.14), transparent 60%),
+    var(--bg);
+}
 .sp { display: grid; gap: 16px; }
 .sp h2 { font: 400 1.6rem/1.1 var(--display); letter-spacing: 0.02em; color: var(--gold); margin: 0 0 12px; padding-bottom: 6px; text-shadow: 0 2px 1px #000; background: linear-gradient(90deg, var(--line-hi), transparent 80%) bottom left / 100% 1px no-repeat; }
 .sp h3 { font-variant: small-caps; letter-spacing: 0.05em; color: var(--text); }
@@ -645,3 +672,4 @@
   :root:not([data-motion="full"]) .sp-sigil-flare { animation: none; }
 }
 :root[data-motion="reduce"] .sp-sigil-flare { animation: none; }
+.sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -24,7 +24,7 @@ describe("the muster", () => {
     const view = g.view(s, s.players[seat]!);
     const sendMove = vi.fn();
     render(<Volunteers view={view} sendMove={sendMove} />);
-    expect(screen.getByRole("status").textContent).toMatch(/^Your pick/);
+    expect(screen.getByRole("status").textContent).toMatch(/^Your turn to pick/);
     const v = view.muster!.pool[0]!;
     const take = () => screen.getByRole("button", { name: /^(Take|Choose a|Choose their)/ });
     expect((take() as HTMLButtonElement).disabled).toBe(true);
