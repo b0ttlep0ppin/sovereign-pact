@@ -22,7 +22,13 @@
 .sp-crown--faint .sp-crown__motes rect { fill: #d8b4f6; }
 @keyframes sp-crown-breathe-faint { 50% { opacity: 0.36; } }
 .sp-crown--faint .sp-crown__body, .sp-crown--faint .sp-crown__glow { animation-name: sp-crown-breathe-faint; }
-@media (prefers-reduced-motion: reduce) { .sp-crown__body, .sp-crown__glow, .sp-crown__jewel { animation: none; } }
 [data-motion="reduced"] .sp-crown__body, [data-motion="reduced"] .sp-crown__glow, [data-motion="reduced"] .sp-crown__jewel { animation: none; }
-@media (prefers-reduced-motion: reduce) { .sp-crown__fizz, .sp-crown__motes { display: none; } }
 [data-motion="reduced"] .sp-crown__fizz, [data-motion="reduced"] .sp-crown__motes { display: none; }
+
+/* A device asking for less motion, unless the site's settings say Full motion; and the site's own Reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .sp-crown__body, :root:not([data-motion="full"]) .sp-crown__glow, :root:not([data-motion="full"]) .sp-crown__jewel { animation: none; }
+  :root:not([data-motion="full"]) .sp-crown__fizz, :root:not([data-motion="full"]) .sp-crown__motes { display: none; }
+}
+:root[data-motion="reduce"] .sp-crown__body, :root[data-motion="reduce"] .sp-crown__glow, :root[data-motion="reduce"] .sp-crown__jewel { animation: none; }
+:root[data-motion="reduce"] .sp-crown__fizz, :root[data-motion="reduce"] .sp-crown__motes { display: none; }

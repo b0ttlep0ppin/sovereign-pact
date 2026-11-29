@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-29 (implementation, Milestone 9e): the look within Vibe Pulse's stylesheet rules
+- Vibe Pulse's stylesheet tests hold every game to its look: no `image-rendering: pixelated` in a stylesheet, no hard offset shadows, no repeating-gradient stripes, and each reduced-motion rule written its way (scoped to `:root:not([data-motion="full"])` and mirrored under `:root[data-motion="reduce"]`, so the site's Motion setting wins over the device's).
+- **Pixel art stays crisp:** the Scion sprites, the creatures' faces in the log and the battle ground set `imageRendering: "pixelated"` inline, as Vibe Pulse's own pixel sprites do (its canvas sprites turn smoothing off; its cover stage sets it inline). The item icons were already SVG with crisp edges.
+- **Shadows:** every hard text and box shadow got a 1 px blur. It reads the same at this size.
+- **Stripes:** the telegraphed cell is a red glow filling the whole cell (Josh: telegraphs mark the whole area) in place of red hatching; a channelled spell's ring glows instead of spinning rays; an unknown map node is dark grit with a dashed edge. The town map's paving, walls, fields and plots use the game's grit and slate textures and soft gradients in place of striped bands, and the water shimmers instead of scrolling ripples.
+- The game's own Accessibility toggles (its `data-motion="reduced"`) are unchanged.
+
 ## 2026-11-29 (implementation, Milestone 9d): every sound through the mixer
 - Vibe Pulse plays every sound through its one mixer, so the header's Sound control reaches every game, and its tests refuse a game that makes an `AudioContext` or an `<audio>` of its own. The battle's cues, the menus' sounds, the Minstrel's motifs and the music now go through `../../engine/audio`: Vibe Pulse's mixer once synced, and here a small stand-in with the same names (`src/client/engine/audio`, which the sync leaves behind, as it does `src/shared/*.ts`).
 - What players hear is unchanged: a cue picks a random take with its pitch nudged ±5%, the music loops and crossfades over 1.5 s, and the game's own Music and Sound effects sliders still set their levels (under the site's Sound control on Vibe Pulse).

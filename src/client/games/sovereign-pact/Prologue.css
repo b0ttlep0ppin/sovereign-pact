@@ -17,13 +17,18 @@
 }
 @keyframes sp-prologue-ember { from { transform: translateY(0); opacity: 0; } 15% { opacity: 0.9; } to { transform: translateY(-105vh) translateX(30px); opacity: 0; } }
 .sp-prologue__page { position: relative; max-width: 640px; display: grid; gap: 18px; text-align: center; }
-.sp-prologue__title { margin: 0 0 12px; font: 400 clamp(2.6rem, 8vw, 4.6rem)/1 var(--display); color: var(--gold); text-shadow: 0 0 24px rgba(220, 181, 94, 0.35), 0 3px 0 #000; }
+.sp-prologue__title { margin: 0 0 12px; font: 400 clamp(2.6rem, 8vw, 4.6rem)/1 var(--display); color: var(--gold); text-shadow: 0 0 24px rgba(220, 181, 94, 0.35), 0 3px 1px #000; }
 .sp-prologue__page p { margin: 0; font-size: 1.15rem; line-height: 1.6; color: var(--text); opacity: 0; transform: translateY(8px); transition: opacity 1.2s ease, transform 1.2s ease; }
 .sp-prologue__page p.is-shown { opacity: 1; transform: none; }
 .sp-prologue__page p:last-of-type { font-style: italic; color: var(--gold); }
 .sp-prologue__actions { margin-top: 12px; }
+
+/* A device asking for less motion, unless the site's settings say Full motion; and the site's own Reduce motion. */
 @media (prefers-reduced-motion: reduce) {
-  .sp-prologue__embers span { animation: none; }
-  .sp-prologue__embers { display: none; }
-  .sp-prologue__page p { transition: none; }
+  :root:not([data-motion="full"]) .sp-prologue__embers span { animation: none; }
+  :root:not([data-motion="full"]) .sp-prologue__embers { display: none; }
+  :root:not([data-motion="full"]) .sp-prologue__page p { transition: none; }
 }
+:root[data-motion="reduce"] .sp-prologue__embers span { animation: none; }
+:root[data-motion="reduce"] .sp-prologue__embers { display: none; }
+:root[data-motion="reduce"] .sp-prologue__page p { transition: none; }

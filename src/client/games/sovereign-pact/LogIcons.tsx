@@ -80,7 +80,7 @@ export function Face({ unit, view }: { unit: ReplayUnit; view: SovView }) {
   const sprite = spriteOf(unit);
   return (
     <span className="sp-face sp-face--creature" title={unit.name}>
-      {sprite ? <img src={sprite.url} alt="" draggable={false} className={sprite.flip ? "is-flipped" : undefined} /> : <i aria-hidden="true">{unit.hazard ? "⚠" : unit.name[0]}</i>}
+      {sprite ? <img src={sprite.url} alt="" draggable={false} className={sprite.flip ? "is-flipped" : undefined} style={{ imageRendering: "pixelated" }} /> : <i aria-hidden="true">{unit.hazard ? "⚠" : unit.name[0]}</i>}
     </span>
   );
 }

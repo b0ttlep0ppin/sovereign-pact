@@ -625,6 +625,8 @@ function Frame({ look, anim = "portrait", size, crop, className, play = "loop", 
   const style: CSSProperties = {
     width: w * k,
     height: h * k,
+    // Pixel art stays crisp. Inline, as Vibe Pulse's own pixel sprites are: its stylesheets draw smoothly.
+    imageRendering: "pixelated",
     backgroundImage: url ? `url(${url})` : undefined,
     backgroundSize: `${CELL * COLS * k}px ${CELL * LAYERS.rows.length * k}px`,
     backgroundPosition: `${-(col * CELL + 32 + x) * k}px ${-(ROW[anim] * CELL + 32 + y) * k}px`,
