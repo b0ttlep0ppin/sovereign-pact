@@ -12,6 +12,7 @@ import { botFounding, cannotDesign, cannotSwear, design, draftHouse, reroll, swe
 import { botMuster, cannotMuster, muster, musterTurn, type BaseJob } from "./muster.ts";
 import { checkpoint, describeSave, restore, type SovSave } from "./save.ts";
 import { placements } from "./score.ts";
+import { sovereignPactAchievements } from "./achievements.ts";
 import { BASE_JOBS, type CampaignOptions, type House, type SovMove, type SovState } from "./state.ts";
 import { assign, cannotAssign } from "./assign.ts";
 import { cannotDonate, cannotPledge, donate, pledge } from "./commons.ts";
@@ -715,4 +716,7 @@ export const sovereignPact: GameDefinition<SovState, SovMove, SovView, SovSave> 
   },
   checkpoint,
   describeSave,
+  achievements: sovereignPactAchievements,
 };
+
+export default sovereignPact;
