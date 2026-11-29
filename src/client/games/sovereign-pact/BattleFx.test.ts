@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { ReplayUnit } from "@vibepulse/shared/games/sovereign-pact";
 import { describe, expect, it } from "vitest";
 import { landsAt, strikesOf, WAVE_MS } from "./BattleFx";
