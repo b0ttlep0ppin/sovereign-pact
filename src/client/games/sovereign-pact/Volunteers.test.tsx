@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { createRng } from "../../../shared/rng.ts";
-import { seats } from "../../../shared/games/sovereign-pact/testing.ts";
-import type { SovState } from "../../../shared/games/sovereign-pact/index.ts";
+import { sovereignPact as g, Testing, type SovState } from "@vibepulse/shared/games/sovereign-pact";
 import Volunteers from "./Volunteers";
+import { createRng } from "@vibepulse/shared";
+const { seats } = Testing;
+
 
 /** Two Houses sworn, the muster open. */
 function sworn(): SovState {

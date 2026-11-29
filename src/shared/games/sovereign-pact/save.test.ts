@@ -12,7 +12,15 @@ import { campaign, playOut, sealYear, seats } from "./testing.ts";
 import { TUNING } from "./tuning.ts";
 
 const g = sovereignPact;
-const bytes = (x: unknown): number => new TextEncoder().encode(JSON.stringify(x)).length;
+/** UTF-8 bytes of `x` as JSON (counted by hand: Vibe Pulse's shared code has no TextEncoder). */
+const bytes = (x: unknown): number => {
+  let n = 0;
+  for (const ch of JSON.stringify(x)) {
+    const c = ch.codePointAt(0)!;
+    n += c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+  }
+  return n;
+};
 
 const sealAll = sealYear;
 
@@ -166,7 +174,6 @@ describe("save size (HANDOFF §7: a 20-Year, 4-House campaign stays under 64 KB)
     s.flags.push(...pool("flag", 80));
     s.year = 20;
     const size = bytes(g.checkpoint!(s));
-    console.info(`Crowded Year-20 checkpoint: ${(size / 1024).toFixed(1)} KB of ${SAVE_MAX_BYTES / 1024} KB`);
     // Items, the bestiary and expedition records still have to fit in what is left (Milestones 2–7).
     expect(size).toBeLessThan(SAVE_MAX_BYTES * 0.75);
   });

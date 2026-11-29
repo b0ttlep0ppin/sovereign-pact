@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g, type SovMove, type SovState } from "@vibepulse/shared/games/sovereign-pact";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { sovereignPact as g, type SovMove, type SovState, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import Readying from "./Readying";
+const { calm, campaign } = Testing;
+
 
 const apply = (s: SovState, m: SovMove): SovState => {
   const r = g.applyMove(s, "p1", m);

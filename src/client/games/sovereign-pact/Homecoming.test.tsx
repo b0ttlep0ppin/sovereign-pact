@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { sovereignPact as g, type SovMove } from "@vibepulse/shared/games/sovereign-pact";
-import { campaign, found } from "../../../shared/games/sovereign-pact/testing.ts";
+import { sovereignPact as g, type SovMove, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import SovereignPact from "./index";
+const { campaign, found } = Testing;
+
 
 describe("the homecoming (Josh's playtest)", () => {
   it("shows what the expedition gave each Scion and what the House took, once", () => {

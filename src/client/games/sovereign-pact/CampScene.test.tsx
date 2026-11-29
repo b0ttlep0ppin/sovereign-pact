@@ -1,10 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { sovereignPact as g, type SovMove, type SovState } from "@vibepulse/shared/games/sovereign-pact";
-import { able, muster } from "../../../shared/games/sovereign-pact/expedition.ts";
-import { pressOn } from "../../../shared/games/sovereign-pact/journey.ts";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { sovereignPact as g, type SovMove, type SovState, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import SovereignPact from "./index";
+const { able, calm, campaign, muster, pressOn } = Testing;
+
 
 function atCamp(): SovState {
   let s = calm(campaign(1, 4));

@@ -1,8 +1,9 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Content, sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { Content, sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import { Named, subjectEnd } from "./Named";
+const { campaign } = Testing;
+
 
 const cut = (label: string) => {
   const n = subjectEnd(label);

@@ -1,11 +1,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, FLAG, sovereignPact as g, type Vitals } from "@vibepulse/shared/games/sovereign-pact";
-import { warbandBattle } from "../../../shared/games/sovereign-pact/combat/fixtures.ts";
-import { recorded } from "../../../shared/games/sovereign-pact/combat/replay.ts";
-import { found, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { Content, FLAG, sovereignPact as g, type Vitals, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import BattleScreen, { abilityName, framesOf } from "./BattleScreen";
 import SovereignPact from "./index";
+const { campaign, found, recorded, warbandBattle } = Testing;
+
 
 const setup = () => {
   const s = found(campaign(1, 2));

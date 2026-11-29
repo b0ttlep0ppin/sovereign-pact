@@ -86,7 +86,7 @@ describe("the Commons tech tree: the Fortune branch", () => {
 
   it("makes one of the Foretold a prodigy, stronger in all but Speed", () => {
     const p = campaign(1, 4).people.find((x) => x.status === "recruit") ?? campaign(1, 4).people[0]!;
-    const q = structuredClone(p);
+    const q = (JSON.parse(JSON.stringify(p)) as typeof p);
     foretell(q);
     expect(q.foretold).toBe(true);
     expect(q.potential).toBe("prodigy");

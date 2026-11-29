@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { seats } from "../../../shared/games/sovereign-pact/testing.ts";
-import { createRng } from "../../../shared/rng.ts";
+import { Content, sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import { Emblem, HERALDRY_COLORS } from "./Emblem";
 import HouseDesigner, { missingOf, toggleTrait, traitShape } from "./HouseDesigner";
+import { createRng } from "@vibepulse/shared";
+const { seats } = Testing;
+
 
 const founding = () => {
   const s = g.setup(seats(2), createRng(3), undefined, undefined);

@@ -115,7 +115,7 @@ describe("the party satchel (§9.10)", () => {
   it("sends the unused home to the Houses that packed them, unless the party is wiped", () => {
     let s = mustered();
     s = after(g.applyMove(s, s.players[0]!, { type: "field", people: mine(s, 2), pack: { tonic: 3 } }));
-    const kept = structuredClone(s);
+    const kept = (JSON.parse(JSON.stringify(s)) as typeof s);
     s.expedition!.result = "retreated";
     unpack(s);
     expect(held(s.houses[0]!, "tonic")).toBe(9);

@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g, type SovState } from "@vibepulse/shared/games/sovereign-pact";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
-import { able, muster } from "../../../shared/games/sovereign-pact/expedition.ts";
+import { sovereignPact as g, type SovState, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import ChainMap from "./ChainMap";
+const { able, calm, campaign, muster } = Testing;
+
 
 /** A solo House just past a Camp, Pilgrim's Bread and Widow's Tea in the satchel. */
 function camped(): SovState {

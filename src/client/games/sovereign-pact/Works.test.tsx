@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, sovereignPact as g } from "@vibepulse/shared/games/sovereign-pact";
-import { calm, campaign } from "../../../shared/games/sovereign-pact/testing.ts";
+import { Content, sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import Works, { costText } from "./Works";
+const { calm, campaign } = Testing;
+
 
 const FARM = Content.BUILDING_BY_ID.get("farm")!;
 const GRANARY = Content.PROJECT_BY_ID.get("granary")!;

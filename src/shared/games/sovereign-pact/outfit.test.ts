@@ -44,7 +44,7 @@ describe("buying abilities", () => {
     expect(refuse(s, "p2", { type: "learn", person: p.id, ability: "heavy_blow" })).toMatch(/own Scions/);
     const sealed = move(s, "p1", { type: "seal" });
     expect(refuse(sealed, "p1", { type: "learn", person: p.id, ability: "heavy_blow" })).toMatch(/Unseal/);
-    const away = structuredClone(s);
+    const away = (JSON.parse(JSON.stringify(s)) as typeof s);
     away.phase = "expedition";
     expect(refuse(away, "p1", { type: "learn", person: p.id, ability: "heavy_blow" })).toMatch(/locked until the expedition returns/);
   });
