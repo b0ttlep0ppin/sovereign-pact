@@ -470,7 +470,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     <div className={`sp-battle${aiming ? " is-aiming" : ""}`} style={backdrop(replay.pool)} role="dialog" aria-modal="true" aria-label={`Battle: ${replay.title}`} tabIndex={-1} ref={root} onKeyDown={keys}>
       <div className="sp-battle__backdrop" aria-hidden="true">
         <span className="sp-battle__sky" />
-        <span className="sp-battle__ground" />
+        <span className="sp-battle__ground" style={{ imageRendering: "pixelated" }} />
       </div>
       <ScreenFx strikes={strikes} turn={at} speed={speed} />
       <header className="sp-battle__top">

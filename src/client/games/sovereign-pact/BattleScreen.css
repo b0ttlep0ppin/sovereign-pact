@@ -6,13 +6,13 @@
 /* The backdrop (backdrop.ts): the region's sky, its ground under the planes, and a haze over both. */
 .sp-battle__backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .sp-battle__sky { position: absolute; inset: 0 0 30% 0; background: var(--sp-sky) center 30% / cover no-repeat; filter: var(--sp-sky-filter); opacity: 0.85; }
-.sp-battle__ground { position: absolute; inset: 52% -10% 0 -10%; background: var(--sp-ground, none) 0 0 / 384px 96px repeat; image-rendering: pixelated; transform: perspective(500px) rotateX(58deg); transform-origin: 50% 0; }
+.sp-battle__ground { position: absolute; inset: 52% -10% 0 -10%; background: var(--sp-ground, none) 0 0 / 384px 96px repeat; transform: perspective(500px) rotateX(58deg); transform-origin: 50% 0; }
 /* Darkened by a veil, not a filter: a filter on this tilted, tiled plane was redrawn with every effect above it. */
 .sp-battle__ground::after { content: ""; position: absolute; inset: 0; background: rgba(14, 12, 18, 0.5); }
 .sp-battle__backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 3, 8, 0.15) 0%, var(--sp-haze, rgba(10, 8, 14, 0.5)) 52%, rgba(4, 3, 8, 0.35) 62%, rgba(4, 3, 8, 0.85) 100%), radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.7) 100%); }
 .sp-battle:focus { outline: none; }
 .sp-battle__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.sp-battle__top strong { font: 400 1.8rem/1 var(--display); color: var(--gold); text-shadow: 0 2px 0 #000; }
+.sp-battle__top strong { font: 400 1.8rem/1 var(--display); color: var(--gold); text-shadow: 0 2px 1px #000; }
 .sp-battle__top span { color: var(--muted); font-size: 0.85rem; }
 .sp-battle__turn { margin-left: auto; font-variant-numeric: tabular-nums; }
 .sp-battle__headline { margin: 0; min-height: 1.5em; text-align: center; font: 400 1.4rem/1.1 var(--display); color: var(--gold); letter-spacing: 0.02em; }
@@ -38,21 +38,20 @@
 .sp-die:not(.is-rolling) { animation: sp-die-land 260ms ease-out; }
 @keyframes sp-die-tumble { 0% { transform: translateY(-3px) rotate(0deg); } 50% { transform: translateY(2px) rotate(180deg); } 100% { transform: translateY(-3px) rotate(360deg); } }
 @keyframes sp-die-land { 0% { transform: scale(1.25) rotate(-12deg); } 60% { transform: scale(0.95) rotate(3deg); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .sp-die, .sp-die.is-rolling, .sp-dicetray { animation: none; } }
 [data-motion="reduced"] .sp-die, [data-motion="reduced"] .sp-die.is-rolling, [data-motion="reduced"] .sp-dicetray { animation: none; }
 
 .sp-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 3 / 8; height: clamp(300px, calc(100vh - 330px), 600px); width: auto; max-width: 100%; justify-self: center; }
 .sp-grid--enemy { transform: rotateY(14deg); }
 .sp-grid--party { transform: rotateY(-14deg); }
 .sp-cell { border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(6, 5, 8, 0.28); }
-.sp-cell.is-telegraphed { background: repeating-linear-gradient(45deg, rgba(200, 40, 40, 0.45) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1px rgba(220, 60, 50, 0.7); animation: sp-warn 1.1s ease-in-out infinite alternate; }
+.sp-cell.is-telegraphed { background: radial-gradient(closest-side, rgba(200, 40, 40, 0.5), rgba(170, 30, 30, 0.32)); box-shadow: inset 0 0 0 1px rgba(220, 60, 50, 0.7), inset 0 0 10px rgba(220, 60, 50, 0.45); animation: sp-warn 1.1s ease-in-out infinite alternate; }
 @keyframes sp-warn { from { opacity: 0.55; } to { opacity: 1; } }
 [data-motion="reduced"] .sp-cell.is-telegraphed { animation: none; }
 
 .sp-unit { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px; box-sizing: border-box; transition: left 120ms, top 120ms, opacity 300ms, filter 300ms; }
 .sp-unit__body {
   display: grid; place-items: center; flex: 1; min-height: 0; width: 100%; border-radius: 50% 50% 8px 8px; font-weight: 700; font-size: 0.8rem;
-  background: #4a3f52; border: 2px solid var(--ring, #ddd); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+  background: #4a3f52; border: 2px solid var(--ring, #ddd); box-shadow: 0 2px 1px rgba(0, 0, 0, 0.5);
 }
 .sp-unit--enemy .sp-unit__body { background: #5a3434; border-color: #e7e2e2; }
 .sp-unit.is-boss .sp-unit__body { background: #6d2626; border-width: 3px; font-size: 1.1rem; }
@@ -147,12 +146,6 @@
 .sp-battle__log small { opacity: 0.6; font-variant-numeric: tabular-nums; }
 .sp-battle__badge { display: inline-flex; vertical-align: -4px; margin-right: 5px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .sp-unit, .sp-unit__hp span, .sp-bar > span { transition: none; }
-  .sp-pop { animation-duration: 1ms; animation-fill-mode: none; }
-  .sp-unit.is-last-stand .sp-unit__body, .sp-injury { animation: none; }
-  .sp-grid--enemy, .sp-grid--party { transform: none; }
-}
 
 /* Under 900 px the panels go under the field (§15.8). */
 @media (max-width: 900px) {
@@ -194,7 +187,6 @@
 .sp-unit.is-charging .sp-unit__scion { animation: sp-chant-glow 1.1s ease-in-out infinite alternate; }
 @keyframes sp-chant-glow { from { filter: drop-shadow(0 0 2px #8a6ad8); } to { filter: drop-shadow(0 0 9px #b89cff) brightness(1.12); } }
 /* A melee blow: a step toward the foe and back (the party stands on the right). */
-@media (prefers-reduced-motion: reduce) { .sp-unit.is-charging .sp-unit__scion { animation: none; } }
 
 /* The combo builder (§12.2): the chain so far as numbered links. */
 .sp-combo { flex-direction: column; align-items: stretch; }
@@ -214,7 +206,7 @@
 .sp-fx__streak {
   height: 10px; margin-top: -5px; transform-origin: 0 50%; border-radius: 3px; opacity: 0;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15) 30%, var(--core) 85%, #fff);
-  box-shadow: 0 -9px 0 -2px rgba(255, 255, 255, 0.25), 0 9px 0 -2px rgba(255, 255, 255, 0.2), 0 0 12px var(--glow);
+  box-shadow: 0 -9px 1px -2px rgba(255, 255, 255, 0.25), 0 9px 1px -2px rgba(255, 255, 255, 0.2), 0 0 12px var(--glow);
   animation-name: sp-fx-streak;
 }
 @keyframes sp-fx-streak { 0% { opacity: 0; scale: 0.05 1; } 30% { opacity: 1; } 60% { opacity: 1; scale: 1 1; } 100% { opacity: 0; scale: 1 0.2; translate: 0 0; } }
@@ -350,9 +342,7 @@
 .sp-screenfx__crit { background: radial-gradient(ellipse at center, transparent 50%, rgba(170, 10, 10, 0.8)); animation-name: sp-fx-crit; will-change: opacity; }
 @keyframes sp-fx-crit { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
 [data-motion="reduced"] .sp-screenfx { display: none; }
-@media (prefers-reduced-motion: reduce) { .sp-screenfx { display: none; } }
 [data-motion="reduced"] .sp-fx { display: none; }
-@media (prefers-reduced-motion: reduce) { .sp-fx { display: none; } }
 
 /* Whose turn, and whom you aim at (Josh 2026-11-02: "unclear to me who's turn it is, who i'm targeting"). */
 .sp-battle__headline.is-yours {
@@ -399,7 +389,6 @@
 /* The speed buttons and the orders share one footer pinned to the bottom, so neither covers the other. */
 .sp-battle__foot { position: sticky; bottom: 0; z-index: 6; display: grid; gap: 6px; margin: 0 -16px -12px; padding: 4px 16px 12px; background: rgba(7, 6, 10, 0.94); }
 .sp-battle__foot > .sp-command { background: rgba(14, 8, 10, 0.96); border-color: rgba(215, 180, 90, 0.45); box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.6); }
-@media (prefers-reduced-motion: reduce) { .sp-unit__marker, .sp-unit.is-acting::after, .sp-unit.is-targetable { animation: none; } }
 [data-motion="reduced"] .sp-unit__marker, [data-motion="reduced"] .sp-unit.is-acting::after, [data-motion="reduced"] .sp-unit.is-targetable { animation: none; }
 /* An area choice: the cells it will cover from the cursor, in red. */
 .sp-cell.is-splash { background: rgba(220, 50, 40, 0.42) !important; border-color: rgba(255, 110, 90, 0.9) !important; box-shadow: inset 0 0 10px rgba(255, 60, 40, 0.6); opacity: 1 !important; }
@@ -443,7 +432,7 @@
 .sp-intro, .sp-ending { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 16px; background: radial-gradient(ellipse at center, rgba(10, 4, 8, 0.7), rgba(0, 0, 0, 0.94)); animation: sp-fade-in 500ms ease-out; }
 .sp-intro__card, .sp-ending__card { display: grid; justify-items: center; gap: 10px; max-width: 560px; padding: 26px 34px; text-align: center; border: 1px solid rgba(215, 180, 90, 0.4); background: linear-gradient(#1a1014, #0c080a); box-shadow: 0 0 60px rgba(0, 0, 0, 0.9); }
 .sp-intro__where { color: #b8a080; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; }
-.sp-intro h2, .sp-ending h2 { margin: 0; font: 400 2.4rem/1 var(--display, serif); color: var(--gold, #d7b45a); text-shadow: 0 2px 0 #000, 0 0 18px rgba(215, 180, 90, 0.3); }
+.sp-intro h2, .sp-ending h2 { margin: 0; font: 400 2.4rem/1 var(--display, serif); color: var(--gold, #d7b45a); text-shadow: 0 2px 1px #000, 0 0 18px rgba(215, 180, 90, 0.3); }
 .sp-intro__omen { margin: 4px 0; font-style: italic; font-size: 1.1rem; line-height: 1.5; color: #e2d4ba; animation: sp-fade-in 1.4s ease-out both; animation-delay: 300ms; }
 .sp-intro__why { margin: 0; max-width: 46ch; color: #cbbfa8; font-size: 0.95rem; line-height: 1.5; }
 .sp-intro__foes { margin: 0; color: #c8786a; font-size: 0.9rem; }
@@ -477,7 +466,6 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 @keyframes sp-die-land { from { transform: scale(1.5); } }
 @keyframes sp-injury-dire { 0%, 100% { translate: 0 0; } 10% { translate: -6px 2px; background: rgba(90, 8, 8, 0.95); } 25% { translate: 5px -2px; } 40% { translate: -4px 1px; } 60% { translate: 2px 0; } }
 [data-motion="reduced"] .sp-injury__die, [data-motion="reduced"] .sp-injury.is-dire { animation: none; }
-@media (prefers-reduced-motion: reduce) { .sp-injury__die, .sp-injury.is-dire { animation: none; } }
 
 /* An injury on the ending card says what it does on hover or focus. */
 .sp-ending__injury { position: relative; cursor: help; border-bottom: 1px dotted currentColor; }
@@ -499,7 +487,6 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
    (Josh: "enemies are persisting on the map when they have 0 hp, greyed out til another scion acts"). */
 .sp-unit.is-dead:not(.sp-unit--party) { opacity: 1; filter: none; pointer-events: none; animation: sp-unit-fall 900ms 280ms ease-in both; }
 @keyframes sp-unit-fall { 0% { opacity: 1; filter: none; } 20% { opacity: 1; filter: brightness(2.2) saturate(0); } 55% { opacity: 0.7; filter: grayscale(1) brightness(0.6); } 100% { opacity: 0; filter: grayscale(1) brightness(0.3); transform: translateY(14px); } }
-@media (prefers-reduced-motion: reduce) { .sp-unit.is-dead:not(.sp-unit--party) { animation: none; opacity: 0; } }
 [data-motion="reduced"] .sp-unit.is-dead:not(.sp-unit--party) { animation: none; opacity: 0; }
 /* A status's tooltip, on hover or focus (Josh 2026-11-03). */
 .sp-battle__panel[aria-label="Enemies"] .sp-statuses__one[data-tip]::after { right: auto; left: 0; }
@@ -522,7 +509,7 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 .sp-fx__channel {
   width: 70px; height: 26px; margin: 26px 0 0 -35px; border-radius: 50%; border: 2px solid var(--c);
   box-shadow: 0 0 14px var(--c), inset 0 0 12px var(--c);
-  background: repeating-conic-gradient(from 0deg, transparent 0 22deg, color-mix(in srgb, var(--c) 50%, transparent) 22deg 26deg);
+  background: radial-gradient(closest-side, transparent 55%, color-mix(in srgb, var(--c) 45%, transparent) 80%, transparent);
   animation-name: sp-fx-channel;
 }
 @keyframes sp-fx-channel { 0% { opacity: 0; scale: 0.3; } 25% { opacity: 1; scale: 1; } 55% { scale: 1.12; } 85% { opacity: 0.9; scale: 1; } 100% { opacity: 0; scale: 1.4; } }
@@ -546,7 +533,7 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 @keyframes sp-fx-bind { 0% { opacity: 0; scale: 2; translate: 0 -30px; } 30% { opacity: 1; } 100% { opacity: 0; scale: 0.4; translate: 0 -10px; } }
 .sp-fx__glyph {
   margin: -34px 0 0 0; translate: -50% 0; font-size: 34px; font-weight: 700; line-height: 1; color: var(--c);
-  text-shadow: 0 0 8px var(--c), 0 0 2px #000, 0 1px 0 #000; animation-name: sp-fx-glyph; white-space: nowrap;
+  text-shadow: 0 0 8px var(--c), 0 0 2px #000, 0 1px 1px #000; animation-name: sp-fx-glyph; white-space: nowrap;
 }
 @keyframes sp-fx-glyph { 0% { opacity: 0; scale: 0.4; transform: translateY(10px); } 20% { opacity: 1; scale: 1.35; } 40% { scale: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 .sp-fx__glyph.is-bane { animation-name: sp-fx-glyph-sink; }
@@ -560,7 +547,7 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 /* A Minstrel's song (Josh 2026-11-11): notes rise as they play, fly to each hearer, and rise round an ally or settle on a foe. */
 .sp-fx__note {
   margin: -14px 0 0 -8px; font-size: 27px; line-height: 1; font-weight: 700; color: var(--c);
-  text-shadow: 0 0 6px var(--c), 0 0 2px #000, 0 1px 0 #000; animation-timing-function: ease-in-out;
+  text-shadow: 0 0 6px var(--c), 0 0 2px #000, 0 1px 1px #000; animation-timing-function: ease-in-out;
 }
 .sp-fx__note.is-fly { animation-name: sp-fx-note-fly; animation-timing-function: linear; }
 @keyframes sp-fx-note-fly {
@@ -576,7 +563,7 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
   60% { translate: calc(var(--sx) * 0.6) -28px; }
   100% { opacity: 0; translate: var(--sx) -56px; scale: 0.8; rotate: var(--rot); }
 }
-.sp-fx__note.is-settle { animation-name: sp-fx-note-settle; text-shadow: 0 0 8px #000, 0 0 4px var(--c), 0 1px 0 #000; }
+.sp-fx__note.is-settle { animation-name: sp-fx-note-settle; text-shadow: 0 0 8px #000, 0 0 4px var(--c), 0 1px 1px #000; }
 @keyframes sp-fx-note-settle {
   0% { opacity: 0; translate: var(--sx) -46px; scale: 1.2; rotate: var(--rot); }
   30% { opacity: 1; }
@@ -585,7 +572,7 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 /* A Siphon (Josh 2026-11-11): the stolen blessing's sign is wrenched off the foe and pulled back in dark wisps. */
 .sp-fx__siphon-glyph {
   margin: -44px 0 0 0; translate: -50% 0; font-size: 38px; font-weight: 700; line-height: 1; color: var(--c);
-  text-shadow: 0 0 8px #7a2ac0, 0 0 2px #000, 0 1px 0 #000; animation-name: sp-fx-siphon-glyph; animation-timing-function: ease-in;
+  text-shadow: 0 0 8px #7a2ac0, 0 0 2px #000, 0 1px 1px #000; animation-name: sp-fx-siphon-glyph; animation-timing-function: ease-in;
 }
 @keyframes sp-fx-siphon-glyph {
   0% { opacity: 0; transform: translate(0, 10px) scale(0.6); }
@@ -595,3 +582,29 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 }
 .sp-fx__wisp.is-siphon { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: radial-gradient(circle, #f0dcff 0 25%, var(--c) 55%, transparent 72%); animation-timing-function: ease-in; }
 .sp-fx__halo.is-siphon { background: radial-gradient(ellipse, rgba(240, 220, 255, 0.6), rgba(120, 40, 190, 0.4) 50%, transparent 70%); }
+
+/* A device asking for less motion, unless the site's settings say Full motion; and the site's own Reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .sp-die, :root:not([data-motion="full"]) .sp-die.is-rolling, :root:not([data-motion="full"]) .sp-dicetray { animation: none; }
+  :root:not([data-motion="full"]) .sp-unit, :root:not([data-motion="full"]) .sp-unit__hp span, :root:not([data-motion="full"]) .sp-bar > span { transition: none; }
+  :root:not([data-motion="full"]) .sp-pop { animation-duration: 1ms; animation-fill-mode: none; }
+  :root:not([data-motion="full"]) .sp-unit.is-last-stand .sp-unit__body, :root:not([data-motion="full"]) .sp-injury { animation: none; }
+  :root:not([data-motion="full"]) .sp-grid--enemy, :root:not([data-motion="full"]) .sp-grid--party { transform: none; }
+  :root:not([data-motion="full"]) .sp-unit.is-charging .sp-unit__scion { animation: none; }
+  :root:not([data-motion="full"]) .sp-screenfx { display: none; }
+  :root:not([data-motion="full"]) .sp-fx { display: none; }
+  :root:not([data-motion="full"]) .sp-unit__marker, :root:not([data-motion="full"]) .sp-unit.is-acting::after, :root:not([data-motion="full"]) .sp-unit.is-targetable { animation: none; }
+  :root:not([data-motion="full"]) .sp-injury__die, :root:not([data-motion="full"]) .sp-injury.is-dire { animation: none; }
+  :root:not([data-motion="full"]) .sp-unit.is-dead:not(.sp-unit--party) { animation: none; opacity: 0; }
+}
+:root[data-motion="reduce"] .sp-die, :root[data-motion="reduce"] .sp-die.is-rolling, :root[data-motion="reduce"] .sp-dicetray { animation: none; }
+:root[data-motion="reduce"] .sp-unit, :root[data-motion="reduce"] .sp-unit__hp span, :root[data-motion="reduce"] .sp-bar > span { transition: none; }
+:root[data-motion="reduce"] .sp-pop { animation-duration: 1ms; animation-fill-mode: none; }
+:root[data-motion="reduce"] .sp-unit.is-last-stand .sp-unit__body, :root[data-motion="reduce"] .sp-injury { animation: none; }
+:root[data-motion="reduce"] .sp-grid--enemy, :root[data-motion="reduce"] .sp-grid--party { transform: none; }
+:root[data-motion="reduce"] .sp-unit.is-charging .sp-unit__scion { animation: none; }
+:root[data-motion="reduce"] .sp-screenfx { display: none; }
+:root[data-motion="reduce"] .sp-fx { display: none; }
+:root[data-motion="reduce"] .sp-unit__marker, :root[data-motion="reduce"] .sp-unit.is-acting::after, :root[data-motion="reduce"] .sp-unit.is-targetable { animation: none; }
+:root[data-motion="reduce"] .sp-injury__die, :root[data-motion="reduce"] .sp-injury.is-dire { animation: none; }
+:root[data-motion="reduce"] .sp-unit.is-dead:not(.sp-unit--party) { animation: none; opacity: 0; }

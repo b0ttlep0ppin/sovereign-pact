@@ -1,5 +1,5 @@
 .sp { display: grid; gap: 16px; }
-.sp h2 { font: 400 1.6rem/1.1 var(--display); letter-spacing: 0.02em; color: var(--gold); margin: 0 0 12px; padding-bottom: 6px; text-shadow: 0 2px 0 #000; background: linear-gradient(90deg, var(--line-hi), transparent 80%) bottom left / 100% 1px no-repeat; }
+.sp h2 { font: 400 1.6rem/1.1 var(--display); letter-spacing: 0.02em; color: var(--gold); margin: 0 0 12px; padding-bottom: 6px; text-shadow: 0 2px 1px #000; background: linear-gradient(90deg, var(--line-hi), transparent 80%) bottom left / 100% 1px no-repeat; }
 .sp h3 { font-variant: small-caps; letter-spacing: 0.05em; color: var(--text); }
 /* A panel: dark wood-and-iron, a faint inner rule, and gilt brackets at the corners. */
 .sp-panel {
@@ -19,7 +19,7 @@
 }
 .sp-top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
 .sp-top__year { display: grid; }
-.sp-top__year strong { font: 400 2.2rem/1 var(--display); color: var(--gold); text-shadow: 0 2px 0 #000; }
+.sp-top__year strong { font: 400 2.2rem/1 var(--display); color: var(--gold); text-shadow: 0 2px 1px #000; }
 .sp-top__year small { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
 .sp-top__year span, .sp-top__commons { color: var(--muted); font-size: 0.85rem; }
 .sp-track { display: flex; align-items: center; gap: 8px; min-width: 200px; }
@@ -55,7 +55,7 @@
 .sp-stats dd { margin: 0; font-variant-numeric: tabular-nums; text-transform: capitalize; }
 .sp-actions { margin-top: 14px; }
 /* Buttons: the main one is a blood-red seal with a gilt edge; the quiet ones are iron. */
-.sp-button { font: inherit; font-weight: 700; font-variant: small-caps; letter-spacing: 0.05em; padding: 10px 18px; min-height: 44px; border-radius: 2px; border: 1px solid var(--accent); background: linear-gradient(var(--blood-hi), var(--blood)); color: #f1e3c2; cursor: pointer; text-shadow: 0 1px 0 #000; box-shadow: inset 0 1px 0 rgba(255, 210, 150, 0.18), 0 0 0 1px #000, 0 3px 8px rgba(0, 0, 0, 0.5); transition: filter 0.12s, border-color 0.12s; }
+.sp-button { font: inherit; font-weight: 700; font-variant: small-caps; letter-spacing: 0.05em; padding: 10px 18px; min-height: 44px; border-radius: 2px; border: 1px solid var(--accent); background: linear-gradient(var(--blood-hi), var(--blood)); color: #f1e3c2; cursor: pointer; text-shadow: 0 1px 1px #000; box-shadow: inset 0 1px 0 rgba(255, 210, 150, 0.18), 0 0 0 1px #000, 0 3px 8px rgba(0, 0, 0, 0.5); transition: filter 0.12s, border-color 0.12s; }
 .sp-button:hover:not(:disabled) { filter: brightness(1.18); border-color: var(--gold); }
 .sp-button:active:not(:disabled) { filter: brightness(0.9); }
 .sp-button--quiet { background: linear-gradient(#211a15, #15110e); color: var(--text); border-color: var(--line-hi); }
@@ -77,7 +77,7 @@
 /* The Rift Gate's cards (§9.1). */
 .sp-gate__lead { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
 .sp-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.sp-card { display: grid; gap: 6px; align-content: start; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: linear-gradient(160deg, #2b2135, #16111b); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.sp-card { display: grid; gap: 6px; align-content: start; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: linear-gradient(160deg, #2b2135, #16111b); box-shadow: 0 2px 1px rgba(0, 0, 0, 0.4); }
 .sp-card.is-mine { border-color: var(--accent); }
 .sp-card--mandatory, .sp-card--forced { background: linear-gradient(160deg, #4a1c1c, #1b0f10); }
 .sp-card header { display: flex; align-items: center; gap: 8px; }
@@ -96,7 +96,7 @@
 .sp-chain { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .sp-node { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 58px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); font-size: 1.1rem; }
 .sp-node small { font-size: 0.68rem; color: var(--muted); }
-.sp-node.is-hidden { background: repeating-linear-gradient(45deg, #1d1724 0 6px, #241c2c 6px 12px); color: var(--muted); }
+.sp-node.is-hidden { background: var(--sp-grit) 0 0 / 160px 160px, #1f1826; border-style: dashed; color: var(--muted); }
 .sp-node.is-passed { opacity: 0.7; }
 .sp-node.is-next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); opacity: 1; }
 .sp-node--boss, .sp-node--rally { border-color: var(--blood, #7a1c1c); }
@@ -265,7 +265,7 @@
 .sp details > summary::before { content: "▸"; display: inline-block; width: 1em; color: var(--accent); transition: transform 0.15s; }
 .sp details[open] > summary::before { transform: rotate(90deg); }
 /* A Scion's name in their House's color, with the House name as surname; recruits have not earned it yet. */
-.sp-person__name { font-size: 1.05rem; text-shadow: 0 1px 0 #000, 0 0 6px rgba(0, 0, 0, 0.8); }
+.sp-person__name { font-size: 1.05rem; text-shadow: 0 1px 1px #000, 0 0 6px rgba(0, 0, 0, 0.8); }
 .sp-person__surname { font-weight: 400; font-variant: small-caps; letter-spacing: 0.04em; }
 
 /* The muster: the volunteers, the pick order, and the Job a pick trains as. */
@@ -307,7 +307,7 @@
    the House beside it, and the town's panels in tabs underneath. */
 .sp-head { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 16px; background: linear-gradient(180deg, #17110d, #0d0907); border: 1px solid var(--line); border-radius: 2px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
 .sp-head .sp-track { min-width: 170px; }
-.sp-head__title { font: 400 2rem/1 var(--display); color: var(--gold); text-shadow: 0 2px 0 #000; }
+.sp-head__title { font: 400 2rem/1 var(--display); color: var(--gold); text-shadow: 0 2px 1px #000; }
 .sp-head__phase { color: var(--muted); font-size: 0.9rem; }
 
 /* Your stores (Josh 2026-11-02): one band under the header, always in view. */
@@ -569,13 +569,12 @@
   35% { transform: scale(1.18); opacity: 1; filter: drop-shadow(0 0 14px rgba(220, 120, 70, 0.85)); }
   100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(160, 60, 40, 0.35)); }
 }
-@media (prefers-reduced-motion: reduce) { .sp-sigil-flare { animation: none; } }
 
 /* The logs' pictures: faces, House arms, and marks for the kind of harm (Josh 2026-11-03). */
 .sp-logline { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .sp-logline__text { flex: 0 1 auto; min-width: 0; }
 .sp-face { display: inline-flex; flex: none; width: 18px; height: 18px; overflow: hidden; border-radius: 2px; background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(200, 180, 140, 0.18); }
-.sp-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; image-rendering: pixelated; }
+.sp-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .sp-face img.is-flipped { transform: scaleX(-1); }
 .sp-face i { margin: auto; font-size: 11px; font-style: normal; opacity: 0.7; }
 .sp-sigil { display: inline-flex; flex: none; }
@@ -639,4 +638,10 @@
 .sp-satchel-grid__about { margin: 0; font-size: 0.82rem; }
 .sp-satchel-grid__about span { color: var(--muted); }
 .sp-satchel-pack__what { flex: 1; }
-.sp-item-icon { flex: none; image-rendering: pixelated; vertical-align: middle; }
+.sp-item-icon { flex: none; vertical-align: middle; }
+
+/* A device asking for less motion, unless the site's settings say Full motion; and the site's own Reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .sp-sigil-flare { animation: none; }
+}
+:root[data-motion="reduce"] .sp-sigil-flare { animation: none; }
