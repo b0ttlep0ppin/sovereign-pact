@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-30 (implementation, Milestone 9h): the battle sky ships as a cut, not the whole picture
+- Vibe Pulse's rule for Oryx Design Lab art is that nothing is served as it came: a game ships only cuts of it. The battle's ground strips were already cuts of the terrain sheet, but the sky was 32 Gothic's whole moonlit background, re-encoded. It is now only the band the battle shows of it, 800×340 from 30% down. On a wide screen the battle looks the same.
+
 ## 2026-11-29 (implementation, Milestone 9g): a campaign played alone has two Houses
 - Vibe Pulse's Play solo and Start with bots fill a table only to the game's `fillTo`, or else to its fewest players, which for this game is one House alone. A House alone has nobody to trade with, vote against or suspect, so a table started alone fills to two Houses, the player's and one bot's, as the standalone page's New campaign already starts. It is `TUNING.campaign.soloHouses`. Friends who want more rivals add bots in the lobby, up to four Houses.
 - The standalone page's New campaign showed the Battles choice wired to the Campaign length, so picking Gambits changed the length and the battles stayed under command. Each option now keeps its own choice.
