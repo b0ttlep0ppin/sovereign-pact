@@ -17,8 +17,13 @@ oryx = Path(sys.argv[1])
 out = root / "public/sprites/sovereign-pact/backdrops"
 out.mkdir(parents=True, exist_ok=True)
 
+# The sky: only the band a wide screen shows of 32 Gothic's moonlit background (the battle's sky layer is
+# the top 70% of the screen, the picture covering it at 30% down), so the game never serves the whole
+# picture as it came.
 sky = Image.open(oryx / "oryx_32_gothic/crl_background.gif").convert("RGB")
-sky.save(out / "sky.webp", "WEBP", quality=72, method=6)
+band = 340
+top = round((sky.height - band) * 0.3)
+sky.crop((0, top, sky.width, top + band)).save(out / "sky.webp", "WEBP", quality=72, method=6)
 
 # Each region's floor: the top-left corner of a 192×48 strip (four 48 px tiles) on uf_terrain.png.
 GROUND = {
