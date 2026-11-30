@@ -712,6 +712,10 @@ export const sovereignPact: GameDefinition<SovState, SovMove, SovView, SovSave> 
   view,
   botMove,
   timeoutMove: (s, playerId) => botMove(s, playerId),
+  // Founding a House or reading a settlement takes minutes, not Vibe Pulse's 30 s (Josh 2026-11-30: "constantly
+  // asking me 'are you there?'"): tables start with no turn clock, and a host who picks one gets minutes a turn.
+  startPace: "relaxed",
+  turnSeconds: TUNING.campaign.turnSeconds,
   passiveMoves: (s, playerId) => {
     const house = houseOf(s, playerId);
     return (s.phase === "settlement" || (s.phase === "founding" && !s.muster)) && house >= 0 && s.houses[house]!.sealed ? ["unseal"] : [];

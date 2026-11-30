@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-11-30 (implementation, Milestone 9i): no turn clock unless the host picks one
+- Josh, setting up his House on Vibe Pulse: "constantly asking me 'are you there? We'll make a move for you'". Vibe Pulse gives a game with `timeoutMove` 30 seconds a turn at a Standard pace, and public tables start Standard. Founding a House or reading a settlement takes minutes.
+- A table now starts Relaxed, with no turn clock, public or private (`startPace`). A host who picks Standard gives each turn 5 minutes, and Quick gives 2.5 (`TUNING.campaign.turnSeconds`). Someone who leaves still loses their seat to a bot, which Vibe Pulse handles apart from the clock.
+
 ## 2026-11-30 (implementation, Milestone 9h): the battle sky ships as a cut, not the whole picture
 - Vibe Pulse's rule for Oryx Design Lab art is that nothing is served as it came: a game ships only cuts of it. The battle's ground strips were already cuts of the terrain sheet, but the sky was 32 Gothic's whole moonlit background, re-encoded. It is now only the band the battle shows of it, 800×340 from 30% down. On a wide screen the battle looks the same.
 

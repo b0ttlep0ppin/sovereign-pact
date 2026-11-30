@@ -71,6 +71,16 @@ export interface GameDefinition<State, Move, View, Save extends object = object>
   passiveMoves?(state: State, playerId: PlayerId): readonly string[];
   /** The move made for a person whose turn ran out at a public table. */
   timeoutMove?(state: State, playerId: PlayerId): Move;
+  /**
+   * With `timeoutMove`: how long a turn is at a Standard pace, in seconds; a Quick table gets half, a
+   * Relaxed one no clock. Vibe Pulse's default is 30 s.
+   */
+  turnSeconds?: number;
+  /**
+   * With `timeoutMove`: the pace an unranked table of this game starts at, public or private. Left out,
+   * private tables start Relaxed and public ones Standard. The host can still pick another.
+   */
+  startPace?: "relaxed" | "standard" | "quick";
   canReplaceBot?(state: State): boolean;
   /** 6 to 12 achievements. */
   achievements?: readonly GameAchievement<State>[];
