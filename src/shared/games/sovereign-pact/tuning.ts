@@ -15,6 +15,8 @@ export const TUNING = {
     mandatoryYears: { full: [5, 10, 15, 20], short: [3, 5, 8, 10] },
     /** Houses at a table started alone (Play solo, Start with bots): the player's and one bot's. Implementation default. */
     soloHouses: 2,
+    /** Seconds a turn gets when a Vibe Pulse host puts the table on a Standard pace (Quick halves it); a table starts with none. Implementation default. */
+    turnSeconds: 300,
   },
 
   /** §6.2 [DECIDED as a starting point]. */
