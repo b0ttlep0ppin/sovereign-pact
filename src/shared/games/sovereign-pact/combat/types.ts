@@ -45,6 +45,8 @@ export interface Weapon {
   critStatus?: string;
   /** % of the target's armor it ignores (maces 25). */
   armorPierce?: number;
+  /** Counter chance % it lends its wielder (spears). */
+  counter?: number;
   /** Extra TP per hit (knives). */
   tpGain?: number;
   /** CT of a basic attack (crossbows 120). */

@@ -171,7 +171,7 @@ export function scionCombatant(p: Person, opts: ScionOpts): Combatant {
     immune: [],
     sanityTouch: 0,
     guard: (o.armor?.guard ?? 0) + (mods.guard ?? 0),
-    counter: (mods.counter ?? 0) + (bare ? (mods.unarmedCounter ?? 0) : 0),
+    counter: (mods.counter ?? 0) + (weapon.counter ?? 0) + (bare ? (mods.unarmedCounter ?? 0) : 0),
     steps: 0,
     // Finale (§12.11) is an action the passive brings.
     abilities: [...(o.abilities ?? battleActives(p)), ...(mods.finale ? [FINALE] : [])],

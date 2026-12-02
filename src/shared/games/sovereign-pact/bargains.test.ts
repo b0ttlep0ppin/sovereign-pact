@@ -169,7 +169,8 @@ describe("the bot", () => {
     expect(botBargain(s, 0)).toEqual({ type: "bargain", id: "gold_in_the_ashes", accept: false });
     expect(botBargain(s, 1)).toBeNull();
     const pct = B.omenPct;
-    (B as { omenPct: number }).omenPct = 100;
+    // 200 so a wary House, at half odds, is offered every Year too, and the cap is reached whatever the seed.
+    (B as { omenPct: number }).omenPct = 200;
     try {
       const end = playOut(campaign(2, 9, { length: "short" }));
       expect(end.houses.every((h) => h.pactMarks === 0)).toBe(true);

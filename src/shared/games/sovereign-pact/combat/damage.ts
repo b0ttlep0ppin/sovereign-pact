@@ -60,13 +60,26 @@ export function rollLocation(rng: Rng, ab: AbilityDef): Location {
 /** Column modifier for the attacker's position (§10.3), in %. */
 export function columnMod(u: Combatant, ab: AbilityDef): number {
   if (u.side !== "party" || kindOf(ab) === "heal" || kindOf(ab) === "support") return 0;
-  if (isMelee(u, ab) && reachOf(u, ab) === "melee") return u.col === 0 ? C.frontMelee : u.col === 1 ? (u.mods.reaching ? 0 : C.middleMelee) : 0;
+  if (isMelee(u, ab) && reachOf(u, ab) === "melee") return u.col === 0 ? C.frontMelee : u.mods.reaching ? 0 : u.col === 1 ? C.middleMelee : C.backMelee;
   if (u.weapon.kind === "bow" && kindOf(ab) === "physical" && u.col === 0) return C.bowFromFront;
   return 0;
 }
 
 /** Affinity multiplier: +50 resists half, −50 takes half again, +100 is immune (§7.3). */
 export const affinityMult = (t: Combatant, el: Element | null | undefined) => (el ? 1 - clamp(t.affinity[el] ?? 0, -100, 100) / 100 : 1);
+
+/** An attacker's own affinity in the element it strikes with, as % more damage (Josh 2026-12-02: affinity should help "inflicting that damage type as well as resisting it"). */
+export const affinityEdge = (u: Combatant, el: Element | null | undefined): number => (el ? Math.round(clamp(u.affinity[el] ?? 0, 0, 100) * C.affinityOffense) : 0);
+
+/**
+ * An ailment's chance to land before the target's resist: the ability's own, then the user's Sagacity for a
+ * spell or Guile for anything else (Josh 2026-12-02: "blind chance should be base amount and influenced by
+ * some stat vs their resistances"). A sure one stays sure; creatures have no such stats, so theirs stay as written.
+ */
+export function ailmentChance(u: Combatant, ab: AbilityDef, chance: number): number {
+  if (chance >= 100) return chance;
+  return chance + Math.floor((kindOf(ab) === "magic" ? u.sagacity : u.guile) * C.ailmentPotency);
+}
 
 /** Damage before randomness-free multipliers: power × (1 + stat/25), or an enemy's level scale (§7.3, §14.2). */
 export function baseDamage(u: Combatant, ab: AbilityDef): number {
@@ -226,6 +239,7 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   dmg *= pct(columnMod(u, ab));
   const element = ab.element === undefined ? (physical ? (enchantOf(u) ?? u.weapon.element) : undefined) : ab.element;
   dmg *= affinityMult(t, element);
+  dmg *= pct(affinityEdge(u, element));
   if (physical && hasStatus(t, "protect")) dmg *= pct(-C.protect);
   if (!physical && hasStatus(t, "shell")) dmg *= pct(-C.shell);
   if (!physical) dmg *= pct(-C.spellReduction * t.sagacity);
@@ -436,7 +450,7 @@ function applyHit(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: AbilityDe
     t.sanity = Math.max(0, t.sanity - sanity);
     b.events.push({ t: "sanity", target: t.id, amount: sanity });
   }
-  for (const s of ab.statuses ?? []) if (t.hp > 0 && (!s.tag || t.tags.includes(s.tag)) && !sanityHolds(rng, t, ab)) tryStatus(b, rng, t, s.id, s.chance, s.ticks, s.value, s.mods);
+  for (const s of ab.statuses ?? []) if (t.hp > 0 && (!s.tag || t.tags.includes(s.tag)) && !sanityHolds(rng, t, ab)) tryStatus(b, rng, t, s.id, ailmentChance(u, ab, s.chance), s.ticks, s.value, s.mods);
 
   // The injury check (§10.6 step 8). Enemies have no locations: 0 HP is death (§10.9).
   if (t.side === "enemy") {
@@ -564,6 +578,6 @@ function supportEffects(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abi
     // Breath of Steel and Lasting Wards: timed buffs cast with MP last longer.
     const longer = ab.mp && x.ticks > 0 && meta(x.id).kind === "buff" ? (u.mods.buffTicks ?? 0) : 0;
     if (t.side === u.side) addStatus(b, t, x.id, x.ticks + longer, extraOf(x.value, x.mods));
-    else if (!sanityHolds(rng, t, ab)) tryStatus(b, rng, t, x.id, x.chance, x.ticks, x.value, x.mods);
+    else if (!sanityHolds(rng, t, ab)) tryStatus(b, rng, t, x.id, ailmentChance(u, ab, x.chance), x.ticks, x.value, x.mods);
   }
 }

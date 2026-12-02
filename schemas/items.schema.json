@@ -26,6 +26,7 @@
         "aims": { "type": "array", "items": { "$ref": "#/definitions/location" }, "description": "Locations its aimed shots favor" },
         "critStatus": { "$ref": "defs.schema.json#/definitions/id" },
         "armorPierce": { "type": "number", "minimum": 0, "maximum": 100 },
+        "counter": { "type": "number", "minimum": 0, "maximum": 100 },
         "tpGain": { "type": "number" },
         "attackCost": { "type": "integer", "minimum": 10, "maximum": 200 },
         "spellPct": { "type": "number" },

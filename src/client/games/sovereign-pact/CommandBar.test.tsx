@@ -140,4 +140,11 @@ describe("showing where a move lands (Josh 2026-12-02)", () => {
     fireEvent.mouseLeave(screen.getByRole("button", { name: /^Impale/ }));
     expect(document.querySelectorAll(".sp-grid--enemy .sp-cell.is-splash").length).toBe(before);
   });
+
+  it("gives an ailment's chance before the foe's resist (Josh 2026-12-02)", () => {
+    setup((unit, foe) => ({ ...turnOf(unit, foe), abilities: [...turnOf(unit, foe).abilities, { id: "dusk_needle", name: "Dusk Needle", mp: 10, tp: 0, why: null, aim: "unit", targets: [foe], ailments: [{ status: "blind", chance: 41 }] }] }));
+    fireEvent.click(screen.getByRole("button", { name: "Sorcery ▸" }));
+    fireEvent.mouseEnter(screen.getByRole("button", { name: /^Dusk Needle/ }));
+    expect(document.querySelector(".sp-command__about")!.textContent).toContain("Blind 41% before their resist");
+  });
 });

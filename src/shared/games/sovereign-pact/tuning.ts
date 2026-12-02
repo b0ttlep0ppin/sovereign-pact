@@ -449,10 +449,18 @@ export const TUNING = {
     /**
      * Scion melee leniency (DECISIONS 8am): how many rows above and below their own it reaches (7 = every
      * row: any foe nothing stands in front of), and whether, with none in reach, it reaches the nearest rows that hold one.
+     * `ranks`: how far melee reaches across the gap, counting the Scion's own rank (Josh 2026-12-02: "basically 3 square
+     * 'range' in terms of the ranks"), so the Back reaches the enemy's Front; a reach weapon one rank more.
      */
-    scionMelee: { rowReach: 7, nearestIfNone: true },
+    scionMelee: { rowReach: 7, nearestIfNone: true, ranks: 3 },
     frontMelee: 10,
     middleMelee: -10,
+    /** Melee from the Back, which reaches the enemy's Front rank only (Josh 2026-12-02; first pass). */
+    backMelee: -20,
+    /** % more damage dealt in an element per point of the attacker's own affinity in it (+50 affinity: +15%; Josh 2026-12-02; first pass). */
+    affinityOffense: 0.3,
+    /** An ailment's chance, % added per point of the user's Sagacity (spells) or Guile (the rest) before the target's resist (Josh 2026-12-02; first pass). */
+    ailmentPotency: 0.5,
     bowFromFront: -10,
     blind: -30,
     chargingHitBonus: 20,

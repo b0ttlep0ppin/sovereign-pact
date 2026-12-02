@@ -20,7 +20,7 @@ export const crossDistance = (a: Combatant, b: Combatant) =>
 
 /**
  * Combatants `u` may pick for a single-target `ab` (§10.3): melee follows the reach rules, and a Scion's
- * melee from Middle reaches only E1–E2 and from Back needs a reach weapon. A Scion's melee is lenient
+ * melee reaches three ranks: from Middle only E1–E2, from Back only E1. A Scion's melee is lenient
  * about rows (DECISIONS 8am): it reaches the front-most foe of every row (tuning `scionMelee.rowReach`),
  * so any foe with nothing standing in front of it. Down and Hidden are not single-targetable by foes
  * (§10.9, §10.8); allies can always be picked.
@@ -50,14 +50,12 @@ export function singleTargets(b: Battle, u: Combatant, ab: AbilityDef): Combatan
   const exposed = standing(b, side).filter((t) => hasStatus(t, "exposed"));
   if (u.side === "party") {
     const { rowReach, nearestIfNone } = TUNING.combat.scionMelee;
-    const within = (n: number) => {
-      const found = meleeTargets(b, u, reach, n);
-      return u.col === 1 && reach === "melee" ? found.filter((t) => t.col <= 1) : found;
-    };
-    // From Back, melee needs a reach weapon.
-    const can = u.col !== 2 || reach === "reach";
-    let found = can ? within(rowReach) : [];
-    for (let n = rowReach + 1; can && nearestIfNone && !found.length && n < ROWS; n++) found = within(n);
+    // Three ranks of reach (Josh 2026-12-02): Front reaches every enemy column, Middle E1–E2, Back E1; a
+    // reach weapon one rank further. The front-most foe of a row still stands in the way.
+    const deepest = TUNING.combat.scionMelee.ranks - 1 - u.col + (reach === "reach" ? 1 : 0);
+    const within = (n: number) => meleeTargets(b, u, reach, n).filter((t) => t.col <= deepest);
+    let found = within(rowReach);
+    for (let n = rowReach + 1; nearestIfNone && !found.length && n < ROWS; n++) found = within(n);
     return [...new Set([...found, ...exposed])];
   }
   // A Vagabond who lunged in stands Exposed: every foe's melee reaches them (§12.6).
