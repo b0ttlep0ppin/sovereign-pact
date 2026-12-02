@@ -71,10 +71,10 @@ A House's **Ascendancy** is the sum of eight categories, each House's exact tota
 | Valor | Bosses slain, expeditions attended/led, monsters killed by your Scions |
 | Treasury | Wealth held at campaign end |
 | Holdings | House buildings and estates |
-| Lore | Artifacts, discoveries, bestiary entries |
+| Lore | Discoveries, bestiary entries |
 | Renown | Contributions to shared projects and Crises, lives saved, votes won (so co-op play also scores, just less) |
 | Intrigue | Favors owed to you, secrets learned, deals honored |
-| Relics | Unique items held at campaign end |
+| Relics | Unique items and artifacts held at campaign end (Josh 2026-12-02) |
 
 - Each House secretly draws an **Ambition** at creation that doubles one category and halves another, so rivals cannot compute each other's score from visible facts.
 - Other players see only a rough **Standing** tier for each House: Waning / Steady / Rising / Ascendant.
@@ -883,7 +883,7 @@ A `change` effect replaces the Scion's base stats, growths, individual traits, l
 
 - An event's finds go to the **subject Scion's House** (or the deciding House when there is no subject; to the Commons when the rule was `vote`).
 - [DECIDED 2026-11-02, Josh] **Treasure goes to one pool, and the Houses claim shares of it.** Everything the party carries home (Encounter drops, Caches, the boss's loot) is laid out as shares: each item is one share, and each material or Essence is split into bundles, one per drafting House. Houses pick a share in turn (gear, a bundle of materials, an artifact), in a random House order and then snake order, until the pool is empty. A House with no Scion still on the expedition does not draft. Shop unlocks, recipes and settlement improvements always go to the Commons (everyone).
-- House-score artifacts (Lore/Relics) are items: whoever holds them at campaign end scores them, so they can be traded.
+- House-score artifacts (most score Relics, Josh 2026-12-02; a few score Lineage, Holdings or Intrigue) are items: whoever holds them at campaign end scores them, so they can be traded.
 
 ## 10. Combat
 
@@ -2018,7 +2018,7 @@ Hazards are entities without turns: they sit on an enemy or player cell and trig
 | IX The Hermit | Floating Monk (F141) | XX Judgement | Judgement Soldier (St-193) |
 | X Wheel of Fortune | Temporal Snail (SP07) | XXI The World | Gaia (D134) |
 
-- **Idols.** The pantheon sprites (Greek, Sumerian, Egyptian, Hindu, Persian, Chinese) are **Idols**: the otherworld's old gods, met at the end of Pilgrimage cards. An Idol is an event first (an offer: a blessing for a price in Sanity, a Scion's Year, Gold or a secret) and a boss only if the Houses refuse or cheat it. Idol fights are level 6+, two phases; an Idol's Relic is a House-score Lore artifact. Idols never appear as random encounters. The Chapel's faith calls them false gods: a House that kneels to one loses Piety; a House that kills one gains Piety and Valor. This keeps the pantheon art in the game without making gods common.
+- **Idols.** The pantheon sprites (Greek, Sumerian, Egyptian, Hindu, Persian, Chinese) are **Idols**: the otherworld's old gods, met at the end of Pilgrimage cards. An Idol is an event first (an offer: a blessing for a price in Sanity, a Scion's Year, Gold or a secret) and a boss only if the Houses refuse or cheat it. Idol fights are level 6+, two phases; an Idol's Relic is a House-score Relics artifact (Josh 2026-12-02). Idols never appear as random encounters. The Chapel's faith calls them false gods: a House that kneels to one loses Piety; a House that kills one gains Piety and Valor. This keeps the pantheon art in the game without making gods common.
 
 ### 14.10 Variants, sprites and scale [DECIDED]
 

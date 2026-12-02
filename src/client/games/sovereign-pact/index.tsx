@@ -601,10 +601,10 @@ const CATEGORY_TEXT: Record<string, string> = {
   valor: "bosses slain, expeditions attended and led, monsters killed",
   treasury: "wealth held at the end",
   holdings: "House buildings and estates",
-  lore: "artifacts, discoveries, bestiary entries",
+  lore: "discoveries, bestiary entries",
   renown: "shared projects, Crises, lives saved, votes won",
   intrigue: "favors owed to you, secrets learned, deals honored",
-  relics: "unique items held at the end",
+  relics: "unique items and artifacts held at the end",
 };
 
 /** The last founding step: keep one of two secret Ambitions, then swear the Pact. */

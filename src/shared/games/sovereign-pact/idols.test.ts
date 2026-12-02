@@ -33,7 +33,7 @@ describe("the Idols' content", () => {
   it.each(IDOLS.map((i) => [i.id, i] as const))("%s: a boss of its own, an offer, and a Lore Relic", (_, i) => {
     expect(BOSS_BY_ID.get(i.boss)!.tags).toContain("idol");
     expect(TRIP_EVENT_BY_ID.get(i.event)!.pools).toEqual(["idol"]);
-    expect(NAMED_BY_ID.get(i.relic)).toMatchObject({ boss: i.boss, artifact: { category: "lore" } });
+    expect(NAMED_BY_ID.get(i.relic)).toMatchObject({ boss: i.boss, artifact: { category: "relics" } });
     expect(POOL_BY_ID.get(i.pool)!.cards).toContain("pilgrimage");
   });
 
