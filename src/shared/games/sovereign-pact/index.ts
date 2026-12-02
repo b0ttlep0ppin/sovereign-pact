@@ -59,7 +59,7 @@ export { fitsPattern } from "./combat/combos.ts";
 export type { Cell } from "./combat/types.ts";
 export { areaCells } from "./combat/grid.ts";
 export { deploy } from "./formation.ts";
-export { GAMBIT_ACTS, GAMBIT_TARGETS, GAMBIT_WHEN } from "./gambitset.ts";
+export { GAMBIT_ACTS, GAMBIT_TARGET_ABOUT, GAMBIT_TARGETS, GAMBIT_WHEN } from "./gambitset.ts";
 export { BEARDS, HEADWEAR, HAIR_COLORS, HAIR_LONG, HAIR_SHORT, HAIR_STYLES, styleOf } from "./style.ts";
 
 export const SOVEREIGN_PACT_OPTIONS: readonly TableOption[] = [

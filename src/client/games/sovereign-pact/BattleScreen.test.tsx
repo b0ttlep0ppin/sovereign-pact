@@ -190,3 +190,17 @@ describe("battles in the campaign screen", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 });
+
+describe("a combatant's sheet (Josh 2026-12-02)", () => {
+  it("opens on a click on a combatant, and shows a creature's ways", () => {
+    const { view, replay } = setup();
+    render(<BattleScreen replay={replay} view={view} onClose={() => {}} />);
+    const foe = replay.units.find((u) => u.side === "enemy" && u.enemy)!;
+    fireEvent.click(document.querySelector(`[data-unit="${foe.id}"]`)!);
+    const sheet = screen.getByRole("dialog", { name: `${foe.name}'s sheet` });
+    expect(within(sheet).getByText(/^HP$/)).toBeTruthy();
+    expect(within(sheet).getByRole("list", { name: "Its ways" }).children.length).toBe(Content.ENEMY_BY_ID.get(foe.enemy!)!.abilities.length);
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog", { name: `${foe.name}'s sheet` })).toBeNull();
+  });
+});

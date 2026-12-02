@@ -12,6 +12,7 @@ import { ItemLine } from "./Market";
 import { BONE, GILT, PixelArt } from "./PixelArt";
 import { JOB_ICONS } from "./icons";
 import ScionSprite, { lookOf } from "./ScionSprite";
+import StatusWords from "./StatusWords";
 
 type Props = { view: SovView; sendMove: (m: SovMove) => void; canAct: boolean };
 type Person = SovView["people"][number];
@@ -128,7 +129,7 @@ function Scion({ p, view, sendMove, canAct }: Props & { p: Person }) {
                           </span>
                           <span className="sp-passive__body">
                             <strong>{d.name}</strong> <small>{d.points} pt</small>
-                            <span className="sp-ability__text">{d.text}</span>
+                            <span className="sp-ability__text"><StatusWords text={d.text} /></span>
                           </span>
                         </button>
                       </li>
@@ -228,7 +229,7 @@ function Jobs({ p, send, canAct }: { p: Person; send: (m: SovMove) => void; canA
                     {/* What it costs to use (Josh 2026-11-11). */}
                     {a.mp || a.tp ? <small className="sp-ability__cost"> · {[a.mp ? `${a.mp} MP` : "", a.tp ? `${a.tp} TP` : ""].filter(Boolean).join(", ")}</small> : !a.points ? <small className="sp-ability__cost"> · free</small> : null}
                     {a.later ? <small> (not in battle yet)</small> : null}
-                    <span className="sp-ability__text">{a.text}</span>
+                    <span className="sp-ability__text"><StatusWords text={a.text} /></span>
                   </span>
                   {has ? (
                     <small>Known</small>

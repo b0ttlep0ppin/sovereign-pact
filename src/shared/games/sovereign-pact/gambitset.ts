@@ -39,6 +39,21 @@ export const GAMBIT_TARGETS: Readonly<Record<string, string>> = {
 };
 
 /** What a rule does besides the Scion's own abilities. */
+/** What each target means, for its hover (Josh 2026-12-02: "what is most battered vs weakest for example"). */
+export const GAMBIT_TARGET_ABOUT: Readonly<Record<string, string>> = {
+  "": "The usual: the foe with the lowest share of their HP left, or the ally most hurt.",
+  lowest_hp: "The foe with the lowest share of their HP left.",
+  nearest: "The foe fewest steps away across the field.",
+  highest_might: "The foe with the most Might: the hardest hitter.",
+  marked: "A foe who is Marked; none Marked, the rule is skipped.",
+  charging: "A foe winding up a move, to break it before it lands; none, the rule is skipped.",
+  lowest_durability: "The foe whose armor is most worn at any one place, to break it there.",
+  densest_cluster: "The foe with the most of their side around them, for blows that spread.",
+  ally_lowest_hp: "The ally with the lowest share of their HP left.",
+  ally_down: "An ally who is Down, to raise or shield them; none, the rule is skipped.",
+  random: "Anyone in reach, at random.",
+};
+
 export const GAMBIT_ACTS: Readonly<Record<string, string>> = { attack: "Attack", defend: "Defend", wait: "Wait" };
 
 export interface GambitsMove {

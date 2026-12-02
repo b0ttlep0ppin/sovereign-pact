@@ -59,3 +59,10 @@ describe("a Scion's own gambits (§6.11)", () => {
     expect(error(s, "p1", { type: "gambits", person: a.id, rules: many })).toMatch(/at most/);
   });
 });
+
+describe("gambit targets explained (Josh 2026-12-02)", () => {
+  it("says what every target means", async () => {
+    const { GAMBIT_TARGETS, GAMBIT_TARGET_ABOUT } = await import("./gambitset.ts");
+    for (const k of ["", ...Object.keys(GAMBIT_TARGETS)]) expect(GAMBIT_TARGET_ABOUT[k], k).toBeTruthy();
+  });
+});

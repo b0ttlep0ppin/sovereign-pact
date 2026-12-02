@@ -673,3 +673,5 @@
 }
 :root[data-motion="reduce"] .sp-sigil-flare { animation: none; }
 .sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A status named in ability text: set off in its color, with a hover (Josh 2026-12-02). */
+.sp-status-word { color: var(--c, inherit); border-bottom: 1px dotted currentColor; cursor: help; }

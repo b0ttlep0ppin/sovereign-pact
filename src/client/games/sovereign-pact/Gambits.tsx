@@ -1,7 +1,7 @@
 // A Scion's own gambits (SPEC §6.11; Josh 2026-11-10): a short list of rules in priority order, each
 // "When … do … at …", that they follow whenever they fight without commands (a Sortie, a battle handed
 // over, an absent player). Whatever none of the rules covers, they fight their usual way.
-import { Content, GAMBIT_ACTS, GAMBIT_TARGETS, GAMBIT_WHEN, TUNING, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, GAMBIT_ACTS, GAMBIT_TARGET_ABOUT, GAMBIT_TARGETS, GAMBIT_WHEN, TUNING, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
 
 type Person = SovView["people"][number];
 type Rule = NonNullable<Person["kit"]>["gambits"][number];
@@ -57,10 +57,10 @@ export default function Gambits({ p, send, canAct }: { p: Person; send: (m: SovM
                 ))}
               </select>
               {targets.length ? (
-                <select aria-label={`Gambit ${i + 1}: at`} disabled={!canAct} value={r.target ?? ""} onChange={(e) => change(i, { ...r, target: e.target.value || undefined })}>
-                  <option value="">{r.do === "attack" || Content.ACTIVE_BY_ID.get(r.do)?.side !== "ally" ? "The weakest (usual)" : "The most hurt (usual)"}</option>
+                <select aria-label={`Gambit ${i + 1}: at`} title={GAMBIT_TARGET_ABOUT[r.target ?? ""]} disabled={!canAct} value={r.target ?? ""} onChange={(e) => change(i, { ...r, target: e.target.value || undefined })}>
+                  <option value="" title={GAMBIT_TARGET_ABOUT[""]}>{r.do === "attack" || Content.ACTIVE_BY_ID.get(r.do)?.side !== "ally" ? "The weakest (usual)" : "The most hurt (usual)"}</option>
                   {targets.map((t) => (
-                    <option key={t} value={t}>
+                    <option key={t} value={t} title={GAMBIT_TARGET_ABOUT[t]}>
                       {GAMBIT_TARGETS[t]}
                     </option>
                   ))}

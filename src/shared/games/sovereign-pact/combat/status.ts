@@ -173,8 +173,14 @@ export function addStatus(b: Battle, u: Combatant, id: string, ticks?: number, e
 
 /** An ability's chance to inflict, then the target's resist (§10.6 step 7). No `ticks`: the status's own default; 0: the whole battle. */
 export function tryStatus(b: Battle, rng: Rng, u: Combatant, id: string, chance: number, ticks?: number, value?: number, mods?: Record<string, number>): boolean {
-  if (rng.int(100) >= chance) return false;
-  if (rng.int(100) < resistOf(u, id)) return false;
+  const resist = Math.max(0, resistOf(u, id));
+  // An ailment's odds go in the log when they were in doubt (Josh 2026-12-02: "Status ailment rolls in combat log").
+  const told = (landed: boolean) => {
+    if (chance < 100 || resist > 0) b.events.push({ t: "roll", target: u.id, status: id, chance: Math.max(0, Math.round((Math.min(100, chance) * (100 - Math.min(100, resist))) / 100)), landed });
+  };
+  if (rng.int(100) >= chance) return (told(false), false);
+  if (rng.int(100) < resist) return (told(false), false);
+  told(true);
   return addStatus(b, u, id, ticks, extraOf(value, mods));
 }
 

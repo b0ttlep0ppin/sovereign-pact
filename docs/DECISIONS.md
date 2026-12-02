@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10d): more of a battle explained
+- **Ailment rolls in the log**: an ailment whose landing was in doubt (under 100%, or the target resists it) leaves a line with its chance after resistance and whether it took ("Blind on the Skeleton: 28% chance, resisted"). A sure one says nothing new. These are new battle events (`roll`), kept only in the replay; the checkpoint never holds a fight.
+- **A combatant's sheet**: clicking a combatant (or their card) opens their HP, MP, TP, Sanity, Durability by place, statuses with what each does, and for a Scion their Job, level, stats (with what makes each), traits, injuries and affinities. A creature shows its ways, each move with its text. What a Commune read is shown once read; a creature's weak point and affinities are never shown before.
+- **Statuses in ability text** are set off in their color, with a hover saying what each does, in the battle's command panel and in the Readying ability lists.
+- **Pugilist moves** say which combo each feeds (three Jabs a Flurry; two kicks and a Jab a Dragon Kick; two Grapples a Spine Breaker; any five for Hundred Fists).
+- **Gambit targets** each say what they mean on hover ("The most battered: the foe whose armor is most worn at any one place").
+- **How soon each party member acts** shows on their card ("Acts next", "Acts in 3"). Reading: the turn order rather than the raw CT count, since a replay keeps no CT and adding it would grow every turn's record; the order is what CT decides.
+
 ## 2026-12-02 (implementation, 10c): reading a battle
 - **Warned attacks say what is coming**: hovering a striped cell gives the move's name and what it does ("Pile On: 90% damage to the front of every row; winds up first."). A creature's moves carry no text in the content, so it is read off their data (`moves.ts`); a Job's abilities use their own text. Log lines for a move used or begun carry the same hover.
 - **Charging on the turn order**: a move being charged holds its place with a small glowing C, and its hover says whose move lands there.
