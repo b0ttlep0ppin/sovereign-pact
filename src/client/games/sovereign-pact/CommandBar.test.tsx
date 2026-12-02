@@ -22,6 +22,7 @@ const setup = (turn: (scion: number, foe: { side: "enemy"; col: number; row: num
 const turnOf = (unit: number, foe: { side: "enemy"; col: number; row: number }): TurnView => ({
   unit,
   moved: false,
+  acted: false,
   moves: [[1, 0]],
   abilities: [
     { id: "attack", name: "Attack", mp: 0, tp: 0, why: null, aim: "unit", targets: [foe] },
@@ -42,6 +43,16 @@ describe("commanding a turn (§15.5)", () => {
     expect((screen.getByRole("button", { name: "Sorcery ▸" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Sorcery ▸" }));
     expect(screen.queryByRole("button", { name: /^Firestorm/ })).toBe(null);
+  });
+
+  it("after the action, offers only a move or the turn's end (§10.4, Josh 2026-12-02)", () => {
+    const { send } = setup((unit, foe) => ({ ...turnOf(unit, foe), acted: true, abilities: [], items: [] }));
+    expect(screen.getByText(/has acted: move now, or end the turn/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Defend" })).toBe(null);
+    fireEvent.click(screen.getByRole("button", { name: "End the turn" }));
+    expect(send).toHaveBeenCalledWith({ end: true });
+    fireEvent.click(screen.getByRole("button", { name: "Move" }));
+    expect(screen.getByRole("group", { name: "Choose a target" })).toBeTruthy();
   });
 
   it("only plays a fight being fought forward: no stepping back off the waiting turn (Josh's playtest)", () => {

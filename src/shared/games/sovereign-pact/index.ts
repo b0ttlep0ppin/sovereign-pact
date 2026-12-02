@@ -281,7 +281,7 @@ export function applyMove(state: SovState, playerId: PlayerId, move: SovMove): M
     }
     case "command": {
       if (s.phase !== "expedition") return fail("No battle is being fought.");
-      const c = { ...(move.move ? { move: move.move } : {}), ...(move.action ? { action: move.action } : {}), ...(move.auto ? { auto: move.auto } : {}), ...(move.dice ? { dice: move.dice } : {}) };
+      const c = { ...(move.move ? { move: move.move } : {}), ...(move.action ? { action: move.action } : {}), ...(move.auto ? { auto: move.auto } : {}), ...(move.dice ? { dice: move.dice } : {}), ...(move.end ? { end: true as const } : {}) };
       const why = cannotCommand(s, house, c) ?? command(s, house, c);
       if (why) return fail(why);
       s.phaseMoves += 1;

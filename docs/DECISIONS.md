@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10l): a move after the action
+- Josh: "There should be some mechanism for allowing you to 'move' after performing an action, instead of only being allowed to move before performing an action." SPEC §10.4 already says the Move comes "before or after the action"; the build had only before. Now a commanded Scion who acts without having moved keeps the turn: the command bar offers Move (which ends the turn where they land) or End the turn. Readings: Wait, Defend and a charged ability end the turn at once, as their own rules say; a Scion with nowhere to move ends the turn on acting; a trap on the cell they step to after acting springs as the turn ends. Gambits (bots, Sorties, auto battles) still only move before acting; teaching them to step back after a blow is a later change.
+
 ## 2026-12-02 (implementation, 10k): the prologue plays at founding
 - Josh: "Did the 'intro cutscene' get cut on vibe pulse?" It had: the prologue played only before the standalone host's New campaign menu, and Vibe Pulse's lobby stands in for that menu. The game's own screen now plays it as a campaign opens on founding, inside the play area, once per page; the standalone host still plays it before its menu, and its founding screen does not play it again. Reading: a player who reloads during founding sees it again (it skips with one click); one who joins after founding never does.
 
