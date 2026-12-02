@@ -66,6 +66,7 @@ export function weaponOf(item: Item): Weapon {
     hands: b.hands ?? 1,
     critStatus: b.critStatus,
     armorPierce: b.armorPierce,
+    ...(b.counter ? { counter: b.counter } : {}),
     tpGain: b.tpGain,
     attackCost: b.attackCost,
     aims: b.aims,
@@ -308,7 +309,8 @@ export function itemSheet(item: Item): { stats: ItemStat[]; notes: string[]; pro
   if (b.power !== undefined) {
     const w = weaponOf(item);
     stats.push({ key: "power", label: "Power", value: w.power }, { key: "acc", label: "Accuracy", value: w.acc, unit: "%" }, { key: "crit", label: "Crit", value: w.crit, unit: "%" });
-    notes.push(`${w.hands === 2 ? "Two-handed" : "One-handed"}, ${w.reach === "ranged" ? "ranged: hits any foe from any rank" : w.reach === "reach" ? "reach: strikes even from the back rank" : "melee"}`);
+    notes.push(`${w.hands === 2 ? "Two-handed" : "One-handed"}, ${w.reach === "ranged" ? "ranged: hits any foe from any rank" : w.reach === "reach" ? "reach: a rank further than a sword, and the foe behind the front one" : "melee"}`);
+    if (w.counter) notes.push(`Counter +${w.counter}%`);
     if (w.armorPierce) notes.push(`Ignores ${w.armorPierce}% of armor`);
     if (w.tpGain) notes.push(`+${w.tpGain} TP on each hit`);
     if (w.attackCost) notes.push(`Attacks take ${w.attackCost - TUNING.combat.cost.action}% longer`);

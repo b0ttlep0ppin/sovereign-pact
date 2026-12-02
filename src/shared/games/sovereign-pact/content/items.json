@@ -85,7 +85,8 @@
       "type": "spear",
       "hands": 1,
       "power": 95,
-      "acc": 90,
+      "acc": 85,
+      "counter": 10,
       "crit": 5,
       "reach": "reach",
       "aims": ["body"]

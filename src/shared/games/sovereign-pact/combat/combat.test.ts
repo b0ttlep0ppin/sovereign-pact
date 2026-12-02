@@ -5,7 +5,7 @@ import { TUNING } from "../tuning.ts";
 import { act, advance, end, move } from "./battle.ts";
 import { enemyCombatant, newBattle } from "./build.ts";
 import { chargeTicks, forecast, moveCost } from "./clock.ts";
-import { baseDamage, hitChance, rollLocation, strike } from "./damage.ts";
+import { baseDamage, columnMod, hitChance, rollLocation, strike } from "./damage.ts";
 import { standardParty } from "./fixtures.ts";
 import { holds } from "./gambits.ts";
 import { meleeTargets, pickWeighted } from "./grid.ts";
@@ -162,12 +162,15 @@ describe("reach and targeting (§10.3)", () => {
     expect(meleeTargets(battle(front, back, other, e), e).map((u) => u.id)).toEqual([1]);
   });
 
-  it("keeps a Back Scion's sword from reaching, and a Middle one to E1–E2", () => {
+  it("reaches three ranks: a Back Scion's sword the enemy's Front only, a Middle one E1–E2 (Josh 2026-12-02)", () => {
     const u = scion(1, 2, 3);
     const e = enemy(9, 0, 3);
-    expect(singleTargets(battle(u, e), u, HIT)).toEqual([]);
+    expect(singleTargets(battle(u, e), u, HIT).map((x) => x.id)).toEqual([9]);
+    expect(singleTargets(battle(u, enemy(8, 1, 3)), u, HIT)).toEqual([]);
     const mid = scion(2, 1, 3);
     expect(singleTargets(battle(mid, e), mid, HIT).map((x) => x.id)).toEqual([9]);
+    // Melee from the Back lands softer than from the Middle.
+    expect(columnMod(u, HIT)).toBeLessThan(columnMod(mid, HIT));
   });
 
   it("lets Scion melee reach any foe with nothing in front of it, in any row (8am)", () => {
@@ -176,11 +179,11 @@ describe("reach and targeting (§10.3)", () => {
     const unblocked = enemy(9, 1, 6);
     const blocked = enemy(7, 2, 2);
     expect(singleTargets(battle(u, front, unblocked, blocked), u, HIT).map((x) => x.id).sort()).toEqual([8, 9]);
-    // Middle still reaches only E1–E2, and Back needs a reach weapon.
+    // Middle still reaches only E1–E2, and Back only E1.
     const mid = scion(2, 1, 3);
     expect(singleTargets(battle(mid, enemy(6, 2, 7), enemy(5, 1, 0)), mid, HIT).map((x) => x.id)).toEqual([5]);
     const back = scion(3, 2, 3);
-    expect(singleTargets(battle(back, front), back, HIT)).toEqual([]);
+    expect(singleTargets(battle(back, front, unblocked), back, HIT).map((x) => x.id)).toEqual([8]);
     // Enemy melee keeps the strict rule (§10.3): only its own rows.
     const e = enemy(9, 0, 3);
     expect(meleeTargets(battle(scion(4, 0, 4), e), e)).toEqual([]);

@@ -14,7 +14,7 @@ import { cannotUseItem, itemAbility } from "./combat/items.ts";
 import { hasRoom } from "./combat/summons.ts";
 import { canShift } from "./combat/forms.ts";
 import { cellOf, isSingle, singleTargets, targetSide } from "./combat/targets.ts";
-import { hitChance } from "./combat/damage.ts";
+import { ailmentChance, hitChance } from "./combat/damage.ts";
 import { COLS, ROWS, type AbilityDef, type Battle, type Cell, type Combatant, type Side } from "./combat/types.ts";
 import { concluded } from "./journey.ts";
 import type { LiveFight, SovState } from "./state.ts";
@@ -189,6 +189,8 @@ export interface Choice {
   tp: number;
   /** Why it cannot be used now (MP, cooldown, silence…), or null. */
   why: string | null;
+  /** Each ailment it may leave on a foe, and the chance before the foe's resist (Josh 2026-12-02). */
+  ailments?: { status: string; chance: number }[];
 }
 
 /** The commanding House's view of the turn: where the Scion can move, and what they can do from where they stand. */
@@ -268,7 +270,8 @@ function turnView(b: Battle, u: Combatant): TurnView {
   for (let col = 0; col < COLS; col++) for (let row = 0; row < ROWS; row++) if (!cannotMove(b, u, col, row)) moves.push([col, row]);
   const abilities = [ATTACK, ...u.abilities.filter((a) => !a.move?.finisher)].map((ab) => {
     const aim = aimOf(b, u, ab);
-    return { id: ab.id, name: ab.name ?? ab.id.replace(/_/g, " "), mp: mpCost(u, ab), tp: tpCost(u, ab), why: cannotUse(u, ab) ?? stuck(b, u, ab, aim), ...aim };
+    const ailments = ab.side === "self" || ab.side === "ally" ? [] : (ab.statuses ?? []).filter((x) => x.chance < 100).map((x) => ({ status: x.id, chance: Math.min(100, ailmentChance(u, ab, x.chance)) }));
+    return { id: ab.id, name: ab.name ?? ab.id.replace(/_/g, " "), mp: mpCost(u, ab), tp: tpCost(u, ab), why: cannotUse(u, ab) ?? stuck(b, u, ab, aim), ...(ailments.length ? { ailments } : {}), ...aim };
   });
   const counts = new Map<string, number>();
   for (const id of b.satchel ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);

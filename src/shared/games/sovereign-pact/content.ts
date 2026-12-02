@@ -444,6 +444,8 @@ export interface ItemBase {
   armorPierce?: number;
   tpGain?: number;
   attackCost?: number;
+  /** Chance % to strike back at a melee blow that lands (spears, Josh 2026-12-02). */
+  counter?: number;
   spellPct?: number;
   mpPct?: number;
   guard?: number;

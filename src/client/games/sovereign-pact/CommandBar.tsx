@@ -39,6 +39,10 @@ export const aboutOf = (id: string): string => ABOUT[id] ?? Content.ACTIVE_BY_ID
 
 const cost = (c: Choice) => [c.mp ? `${c.mp} MP` : "", c.tp ? `${c.tp} TP` : ""].filter(Boolean).join(", ");
 
+/** "Blind 41% before their resist", for each ailment a choice may leave (Josh 2026-12-02: "give the blind chance"). */
+export const oddsOf = (c: Choice): string | undefined =>
+  c.ailments?.length ? c.ailments.map((x) => `${x.status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} ${x.chance}%`).join(", ") + " before their resist" : undefined;
+
 interface Props {
   turn: TurnView;
   name: string;
@@ -54,6 +58,9 @@ interface Props {
 /** A line runs from the Scion's own row across the enemy (Josh 2026-12-02: "highlight the row they are gonna effect"). */
 export const lineCells = (shape: string, at: Cell): Cell[] | null => (shape.startsWith("line") ? [0, 1, 2].map((col) => ({ side: "enemy" as const, col, row: at.row })) : null);
 
+/** Under the pointer, a choice aimed at one foe lights every cell it can reach (Josh 2026-12-02: "Highlight targetable areas"). */
+const inReach = (c: Choice & Aim): Cell[] | null => (c.aim === "unit" && c.targets.some((t) => t.side === "enemy") ? c.targets : null);
+
 /** A choice's shape: its own when aimed at an area, else its ability's. */
 const shapeOf = (c: Choice & Aim): string => ("shape" in c ? c.shape : (Content.ACTIVE_BY_ID.get(c.id)?.shape ?? "single"));
 
@@ -63,7 +70,7 @@ const SPREADS = new Set(["row", "column", "band", "burst", "cross", "checker"]);
 export default function CommandBar({ turn, name, at, aiming, aim, send, preview }: Props) {
   const [chain, setChain] = useState<string[] | null>(null);
   // The choice under the pointer or the keyboard, described below the buttons.
-  const [about, setAbout] = useState<{ name: string; text: string; why?: string | null; cost?: string } | null>(null);
+  const [about, setAbout] = useState<{ name: string; text: string; why?: string | null; cost?: string; odds?: string } | null>(null);
   // A Job's abilities sit under its command set's name (Josh: "a sub menu for each job's commands"), as do the items.
   const [menu, setMenu] = useState<string | null>(null);
   const setOf = (id: string): string | null => {
@@ -81,13 +88,13 @@ export default function CommandBar({ turn, name, at, aiming, aim, send, preview 
   }
   const abilityButton = (c: (typeof turn.abilities)[number]) => (
     <li key={c.id}>
-      <button type="button" className="sp-button sp-command__choice" data-sfx={cellsOf(c) ? "ui_select" : "ui_confirm"} disabled={!!c.why} title={[aboutOf(c.id), c.why ? `Cannot: ${c.why}` : ""].filter(Boolean).join("\n") || undefined} {...tell(c.name, c.id, { why: c.why, cost: cost(c) }, lineCells(shapeOf(c), at))} onMouseLeave={() => preview?.(null)} onBlur={() => preview?.(null)} onClick={() => pick(c, (target) => ({ action: { do: "ability", ability: c.id, target } }))}>
+      <button type="button" className="sp-button sp-command__choice" data-sfx={cellsOf(c) ? "ui_select" : "ui_confirm"} disabled={!!c.why} title={[aboutOf(c.id), oddsOf(c) ?? "", c.why ? `Cannot: ${c.why}` : ""].filter(Boolean).join("\n") || undefined} {...tell(c.name, c.id, { why: c.why, cost: cost(c), odds: oddsOf(c) }, lineCells(shapeOf(c), at) ?? inReach(c))} onMouseLeave={() => preview?.(null)} onBlur={() => preview?.(null)} onClick={() => pick(c, (target) => ({ action: { do: "ability", ability: c.id, target } }))}>
         {c.name}
         {cost(c) ? <small> {cost(c)}</small> : null}
       </button>
     </li>
   );
-  const tell = (name: string, id: string, extra: { why?: string | null; cost?: string } = {}, cells: Cell[] | null = null) => ({
+  const tell = (name: string, id: string, extra: { why?: string | null; cost?: string; odds?: string } = {}, cells: Cell[] | null = null) => ({
     onMouseEnter: () => {
       setAbout({ name, text: aboutOf(id), ...extra });
       preview?.(cells);
@@ -233,6 +240,7 @@ export default function CommandBar({ turn, name, at, aiming, aim, send, preview 
                 · <StatusWords text={about.text} />
               </>
             ) : null}
+            {about.odds ? <span className="sp-command__odds"> · {about.odds}</span> : null}
             {about.why ? <em> Cannot now: {about.why}.</em> : null}
           </>
         ) : (

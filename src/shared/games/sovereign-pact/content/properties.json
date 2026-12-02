@@ -33,7 +33,7 @@
     {"id": "executioners", "name": "Executioner's", "on": ["weapon"], "text": "+50% against enemies below 25% HP", "mods": {"executePct": 50}},
     {"id": "charged", "name": "Charged", "on": ["weapon"], "text": "The first attack each battle deals double damage", "mods": {"charged": 1}},
     {"id": "riposting", "name": "Riposting", "on": ["weapon"], "text": "A chance to counter a melee hit", "mods": {"counter": 20}, "weapons": "close"},
-    {"id": "reaching", "name": "Reaching", "on": ["weapon"], "text": "Melee from the Middle at full value", "mods": {"reaching": 1}, "weapons": "melee"},
+    {"id": "reaching", "name": "Reaching", "on": ["weapon"], "text": "Melee from the Middle or Back at full value", "mods": {"reaching": 1}, "weapons": "melee"},
     {"id": "returning", "name": "Returning", "on": ["weapon"], "text": "A thrown weapon is not used up", "mods": {}, "weapons": "thrown", "effect": "later"},
     {"id": "spellbound", "name": "Spellbound", "on": ["weapon"], "text": "Weapon attacks use Acuity when it is higher than Might", "mods": {"spellbound": 1}},
     {"id": "siphoning", "name": "Siphoning", "on": ["weapon"], "text": "Dispels one buff on hit", "mods": {"siphon": 1}},
