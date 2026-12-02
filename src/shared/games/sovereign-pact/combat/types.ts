@@ -207,7 +207,7 @@ export interface AbilityDef {
   pick?: Pick<AbilityDef, "statuses" | "readiness">[];
   /** Steal: takes a buff from the target, or failing that (a Guile % chance, once a foe) a consumable into the satchel. */
   steal?: boolean;
-  /** Pickpocket the Reaper: this much CT is taken from the target (bosses half) and given to the most hurt ally. */
+  /** Swindle the Reaper: this much CT is taken from the target (bosses half) and given to the most hurt ally. */
   ctToAlly?: number;
   /** Charge!: the user first runs up to this many cells toward the Front of its row, then strikes from there. */
   rush?: number;

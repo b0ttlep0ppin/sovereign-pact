@@ -112,6 +112,7 @@ describe("votes on the Commons (§8.1)", () => {
 
   it("refuses a proposal the Commons cannot help", () => {
     const s = calm(campaign(2, 6));
+    s.commons = { ...s.commons, gold: 0, stores: {} };
     expect(error(s, "p1", { type: "propose", project: "granary" })).toMatch(/holds nothing/);
     expect(error(s, "p1", { type: "vote", choice: 0 })).toMatch(/nothing to vote on/);
   });

@@ -1,4 +1,4 @@
-// The Vagabond's last abilities (§12.6): Steal, Shadow Lunge, Dirty Trick, Vanish, Pickpocket the
+// The Vagabond's last abilities (§12.6): Steal, Shadow Lunge, Dirty Trick, Vanish, Swindle the
 // Reaper, and the passives Knife Flurry and Sixth Sense.
 import { describe, expect, it } from "vitest";
 import { createRng } from "../../rng.ts";
@@ -90,7 +90,7 @@ describe("the Vagabond", () => {
     expect(hasStatus(u, "hidden")).toBe(false);
   });
 
-  it("takes 20 CT from the foe and gives it to the most hurt ally with Pickpocket the Reaper", () => {
+  it("takes 20 CT from the foe and gives it to the most hurt ally with Swindle the Reaper", () => {
     const u = vagabond();
     const [a, hurt] = [ally(5), { ...ally(6), id: 3 }];
     hurt.hp = 1;

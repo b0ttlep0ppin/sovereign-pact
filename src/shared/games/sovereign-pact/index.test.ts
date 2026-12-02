@@ -83,11 +83,18 @@ describe("the Settlement Phase", () => {
     expect(JSON.stringify(s)).toBe(before);
   });
 
+  it("starts the Commons with a little of everything for the early events (Josh 2026-12-02)", () => {
+    const s = campaign(2);
+    expect(s.commons.gold).toBe(TUNING.commons.startGold);
+    expect(s.commons.stores).toEqual(TUNING.commons.startStores);
+  });
+
   it("pays income into the Treasury and the tithe into the Commons", () => {
     let s = calm(campaign(4));
     const gold = s.houses.map((h) => h.gold);
+    const commons = s.commons.gold;
     for (const p of seats(4)) s = move(s, p, { type: "seal" });
-    expect(s.commons.gold).toBe(4 * Math.round(TUNING.economy.income.gold * TUNING.economy.tithe));
+    expect(s.commons.gold).toBe(commons + 4 * Math.round(TUNING.economy.income.gold * TUNING.economy.tithe));
     // Income less tithe less upkeep for two Scions.
     expect(s.houses[0]!.gold).toBe(gold[0]! + 30 - 3 - 2 * TUNING.economy.upkeep.scionGold);
   });

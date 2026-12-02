@@ -31,6 +31,8 @@ export const TARGET_RULES = ["column_weighted", "lob", "nearest", "lowest_hp", "
 /** Picks one of `candidates` by a gambit target rule (§14.1). */
 export function choose(rng: Rng, u: Combatant, candidates: Combatant[], rule: string): Combatant | undefined {
   if (!candidates.length) return undefined;
+  const drawn = provoked(rng, u, candidates, rule);
+  if (drawn) return drawn;
   const by = (f: (x: Combatant) => number) => [...candidates].sort((x, y) => f(x) - f(y) || x.id - y.id)[0];
   switch (rule) {
     case "column_weighted":
@@ -79,6 +81,20 @@ export function choose(rng: Rng, u: Combatant, candidates: Combatant[], rule: st
     default:
       return pickWeighted(rng, candidates);
   }
+}
+
+/** Rules that pick a place or a body rather than a foe to strike, which Provoke leaves alone. */
+const UNPROVOKED = new Set(["densest_row", "densest_cluster", "empty_cell", "back_random", "part", "self", "ally_lowest_hp", "ally_down", "charging", "marked", "rooted"]);
+
+/**
+ * Provoke (§12.4, Josh 2026-12-02): a foe picking a single target goes for a Provoker this % of the time,
+ * however its own rule would choose, so Challenger draws blows from monsters that hunt the weakest too.
+ */
+function provoked(rng: Rng, u: Combatant, candidates: Combatant[], rule: string): Combatant | undefined {
+  if (UNPROVOKED.has(rule)) return undefined;
+  const provokers = candidates.filter((c) => hasStatus(c, "provoke") && allegiance(c) !== allegiance(u));
+  if (!provokers.length || rng.int(100) >= TUNING.combat.provokePct) return undefined;
+  return provokers.length === 1 ? provokers[0] : pickWeighted(rng, provokers);
 }
 
 /** Default rule when a gambit names none: the party focuses the weakest, enemies use the column rule (§10.3). */

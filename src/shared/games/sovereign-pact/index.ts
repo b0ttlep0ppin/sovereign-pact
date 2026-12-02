@@ -120,7 +120,7 @@ export function newCampaign(players: readonly PlayerId[], rng: Rng, opts: Campai
     people: [],
     items: [],
     nextId: 1,
-    commons: { gold: 0, stores: {}, built: Object.fromEntries(TUNING.shops.openAtStart.map((id) => [id, 1])), funds: {} },
+    commons: { gold: TUNING.commons.startGold, stores: { ...TUNING.commons.startStores }, built: Object.fromEntries(TUNING.shops.openAtStart.map((id) => [id, 1])), funds: {} },
     accord: TUNING.tracks.accordStart,
     doom: TUNING.tracks.doomStart,
     timeline: [],
@@ -675,6 +675,9 @@ function chooseBotMove(s: SovState, playerId: PlayerId): SovMove {
     const help = botCrisis(s, house);
     if (help) return { type: "crisis_pledge", give: help };
     if (s.gate && s.gate.cards.length > 1 && s.gate.votes[house] === null) return { type: "pick_card", card: botCard(s, house) };
+    // Buildings before gear and recruits: a bot that shopped first never kept enough Gold to build (seen 2026-12-02).
+    const next = botBuild(s, house);
+    if (next) return { type: "build", building: next };
     const raise = botPromote(s, house);
     if (raise) return { type: "promote", ...raise };
     const ready = botOutfit(s, house);
@@ -687,8 +690,6 @@ function chooseBotMove(s: SovState, playerId: PlayerId): SovMove {
     if (junk !== null) return { type: "sell", item: junk };
     const job = botAssign(s, house);
     if (job) return { type: "assign", ...job };
-    const next = botBuild(s, house);
-    if (next) return { type: "build", building: next };
     const gift = botPledge(s, house);
     if (gift) return { type: "pledge", ...gift };
     const ask = botPropose(s, house);

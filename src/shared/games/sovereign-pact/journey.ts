@@ -18,7 +18,7 @@ import { roster } from "./expedition.ts";
 import { gearTotals } from "./items.ts";
 import { bossLoot, cache, encounterLoot, openCache, shareOut } from "./loot.ts";
 import { battlePay, gainJp, gainXp, grown, xpAt } from "./progression.ts";
-import { LOCATIONS, type Expedition, type LiveFight, type NodeKind, type Person, type SovState, type Then } from "./state.ts";
+import { LOCATIONS, lastingInjury, type Expedition, type LiveFight, type NodeKind, type Person, type SovState, type Then } from "./state.ts";
 import { devastate } from "./timeline.ts";
 import { TUNING } from "./tuning.ts";
 import { creditWard } from "./wards.ts";
@@ -158,7 +158,7 @@ function settle(s: SovState, b: Battle, cause: string): void {
     for (const ev of b.events) {
       if (ev.t !== "injury" || ev.target !== u.id) continue;
       const res = INJURY_BY_ID.get(ev.result);
-      if (res?.lasting) p.injuries.push({ id: res.id, years: res.lasting.years });
+      if (res?.lasting) p.injuries.push(lastingInjury(res.id, res.lasting.years));
       if (ev.rite) p.rite = true;
       for (const [k, v] of Object.entries(res?.expedition ?? {})) mods[k] = (mods[k] ?? 0) + v;
     }

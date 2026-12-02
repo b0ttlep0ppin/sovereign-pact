@@ -176,8 +176,9 @@ describe("town effects", () => {
     expect(s.people.filter((p) => p.host === 0 && p.status === "recruit").length).toBe(recruits - 1);
     expect(s.people.filter((p) => p.host === 0 && p.status === "scion").every((p) => p.sanity === 0)).toBe(true);
     expect(s.houses[0]!.gold).toBe(0);
+    const timber = s.commons.stores.timber ?? 0;
     applyEffects(s, [{ resources: { timber: 5 }, to: "commons" }, { flag: "seen" }, { timeline: { event: "hungry_winter", years: 2 } }], null);
-    expect(s.commons.stores.timber).toBe(5);
+    expect(s.commons.stores.timber).toBe(timber + 5);
     expect(s.flags).toContain("seen");
     expect(s.timeline.at(-1)).toEqual({ year: s.year + 2, id: "hungry_winter" });
   });
