@@ -10,8 +10,9 @@ import { log } from "./year.ts";
 
 const T = TUNING.promotion;
 
-/** Ceremony slots a House has this Year. */
-export const ceremonies = (s: SovState, house: number): number => T.slots + ((s.houses[house]!.buildings.chapel ?? 0) >= 1 ? T.chapelSlots : 0);
+/** Ceremony slots a House has this Year: no limit while `unlimited` (Josh 2026-12-02), the Gold is the cost. */
+export const ceremonies = (s: SovState, house: number): number =>
+  T.unlimited ? Number.POSITIVE_INFINITY : T.slots + ((s.houses[house]!.buildings.chapel ?? 0) >= 1 ? T.chapelSlots : 0);
 
 export function cannotPromote(s: SovState, house: number, person: number, job: unknown): string | null {
   const p = s.people.find((x) => x.id === person);

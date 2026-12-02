@@ -452,7 +452,7 @@ function steal(b: Battle, rng: Rng, u: Combatant, t: Combatant): void {
 /** What a Steal can lift: the cheap battle consumables a shop sells from the start. */
 const LOOT = CONSUMABLES.filter((c) => c.use === "battle" && c.sold.some((x) => x.level === 1)).map((c) => c.id);
 
-/** Pickpocket the Reaper (§12.6): CT from the target, bosses half, to the most hurt ally standing. */
+/** Swindle the Reaper (§12.6, was Pickpocket the Reaper): CT from the target, bosses half, to the most hurt ally standing. */
 function reap(b: Battle, u: Combatant, t: Combatant, n: number): void {
   if (t.mods.readinessImmune) return;
   const took = Math.min(t.ct, Math.round(n * (t.boss ? C.bossReadiness : 1)));

@@ -37,7 +37,7 @@ Canonical terms. Code identifiers, UI text and the spec use these spellings. **S
 | Standing | The rough tier of another House's Ascendancy you can see (Waning/Steady/Rising/Ascendant). | ✅ |
 | Ambition | Secret per-House scoring modifier (doubles one category, halves one). | ✅ |
 | Sovereign | The House with the highest Ascendancy when the campaign is won. | ✅ |
-| Mandatory expedition | Do-or-die expedition at a fixed point in the timeline. | ✅ |
+| Mandatory expedition | Do-or-die expedition at a fixed point in the timeline. Shown to players as **Fated Encounter** (Josh 2026-12-02); `mandatory` in code. | ✅ |
 | Resource expedition | Optional expedition for building/crafting materials and shop unlocks. | ✅ |
 | Crisis | Settlement event needing private pledges from Houses; withholding is the subtle-sabotage mechanic. | ✅ |
 | Unrest | Solo-play replacement for Accord: the common folk's patience; at 0 they revolt. | ✅ |

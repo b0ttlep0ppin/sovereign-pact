@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10a): Josh's feedback, first batch
+- Josh's playtest list (2026-12-02); the plan lives in the "Sovereign Pact feedback plan" doc. This batch:
+- **Provoke** drew only monsters that pick by rank, about one move in five; the rest hunt the lowest HP, the weakest armor or Sanity and ignored it. Now any foe picking a single target goes for a Provoker 60% of the time (`TUNING.combat.provokePct`), whatever its rule. Rules that aim at a place (densest row, empty cell, a Part, the back rank) and ones that answer a status (Marked, Rooted, charging) are left alone.
+- **Injury Years**: an injury was counted down by the Reckoning of the Year it was taken, so a "2 Years" injury lasted one Year after it. A lasting injury is now stored with one more Reckoning (`lastingInjury`), so it lasts the two Years after, and the roster says "heals after Year N". The save format is unchanged; injuries already taken keep their old count.
+- **Promotions** have no limit a Year (`TUNING.promotion.unlimited`); each still costs 20 Gold (Josh: "20 gold is the cost anyway").
+- **The Commons starts stocked**: 30 Gold, 15 grain, 10 timber, 10 stone, 5 iron, 2 Essence (first pass), so the early events and Crises have something to soften them with.
+- **Bots build before they shop.** Watching the bots with a stocked Commons showed a long-standing fault: a bot bought gear and consumables first, then had too little Gold left over its reserve to build, some Years for a whole campaign (solo seed 14 built nothing). Building now comes right after the Crisis and the Rift Gate card.
+- **Names and numbers**: Pickpocket the Reaper is Swindle the Reaper and costs 50 CT; Ward of Thorns costs 9 MP; the Soldier's Cleave (the line) is Impale and Sweep (the row) is Cleave, keeping their ids `cleave` and `sweep` so saves and gambits hold; Envenom says "weapon strikes"; the mandatory expeditions show as Fated Encounter.
+
 ## 2026-11-30 (implementation, Milestone 9i): no turn clock unless the host picks one
 - Josh, setting up his House on Vibe Pulse: "constantly asking me 'are you there? We'll make a move for you'". Vibe Pulse gives a game with `timeoutMove` 30 seconds a turn at a Standard pace, and public tables start Standard. Founding a House or reading a settlement takes minutes.
 - A table now starts Relaxed, with no turn clock, public or private (`startPace`). A host who picks Standard gives each turn 5 minutes, and Quick gives 2.5 (`TUNING.campaign.turnSeconds`). Someone who leaves still loses their seat to a bot, which Vibe Pulse handles apart from the clock.

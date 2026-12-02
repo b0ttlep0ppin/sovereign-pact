@@ -7,7 +7,7 @@ import { Emblem } from "./Emblem";
 type Card = NonNullable<SovView["gate"]>["cards"][number];
 
 export const CARD_TYPES: Record<Card["type"], { name: string; blurb: string; glyph: string }> = {
-  mandatory: { name: "Mandatory", blurb: "Do or die: failing it costs the kingdom dearly.", glyph: "☠" },
+  mandatory: { name: "Fated Encounter", blurb: "Do or die: failing it costs the kingdom dearly.", glyph: "☠" },
   forced: { name: "Forced", blurb: "The Gate gives no choice this Year.", glyph: "⚠" },
   resource: { name: "Resource", blurb: "Materials, shop unlocks and recipes.", glyph: "⛏" },
   hunt: { name: "Hunt", blurb: "A named monster: Valor and a trophy.", glyph: "➹" },

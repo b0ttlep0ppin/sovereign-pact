@@ -112,8 +112,8 @@ export const TUNING = {
     botRetreatHp: 30,
   },
 
-  /** §6.5 [PROPOSED numbers]: a promotion's Gold, ceremony slots a Year, and the Chapel's extra slot; the bot promotes while under its target of Scions. */
-  promotion: { gold: 20, slots: 1, chapelSlots: 1, botScions: [8, 5, 4, 4] as ByHouses },
+  /** §6.5 [PROPOSED numbers]: a promotion's Gold, whether ceremonies are unlimited (Josh 2026-12-02: "Unlimited Scion Promotions per year, 20 gold is the cost anyway") or else the slots a Year, and the Chapel's extra slot; the bot promotes while under its target of Scions. */
+  promotion: { gold: 20, unlimited: true, slots: 1, chapelSlots: 1, botScions: [8, 5, 4, 4] as ByHouses },
 
   /** §5.1 [PROPOSED]: how often a Random House takes a Bloodline. */
   founding: { bloodlinePct: 25, /** Volunteers in the opening draft beyond the picks, per House. */ musterExtra: 1, /** Q94 (Josh): the muster is a public showing, every volunteer read in full (Insight 3, §6.4) by every House. */ musterInsight: 3 },
@@ -211,6 +211,9 @@ export const TUNING = {
 
   /** §8.5 shared projects, first pass. */
   commons: {
+    /** What the Commons holds at the start (Josh 2026-12-02: "some buffer of supplies for early events"), first pass: about one event's worth. */
+    startGold: 30,
+    startStores: { grain: 15, timber: 10, stone: 10, iron: 5, essence: 2 },
     /**
      * The Commons tech tree's Fortune branch (Josh 2026-11-03), first pass. Rift Assayers: per level, % that a
      * find or a shop lot comes one tier finer (never past Masterwork). Bell of Saviours: per level, % that an
@@ -423,6 +426,8 @@ export const TUNING = {
     tinkerer: { rigParts: 3, rigItems: ["ether", "mana_crystal", "oil_of_haste", "firebomb", "frost_flask", "shock_jar", "scroll_of_firestorm", "scroll_of_glacier", "scroll_of_tempest", "scroll_of_mending_rain", "mirror_shard", "ember_oil", "brine", "stormwax"] as readonly string[] },
     /** The Knight's passives (§12.4): Commanding Presence lends Sagacity/5 % accuracy, Shieldbearer adds Resilience/4 % guard, Bodyguard shifts 30% of single-target weight. */
     knight: { presenceDiv: 5, shieldbearerDiv: 4, bodyguardPct: 30 },
+    /** Provoke (Josh 2026-12-02, first pass): % chance a foe's single-target pick goes to a Provoker whatever its rule. */
+    provokePct: 60,
     /** The Soldier's passives (§12.5): Grizzled's step per 20 Might on the body's injury tables. */
     soldier: { grizzledPer: 20 },
     /** The Vagabond (§12.6): Vanish's Backstab +50%, Knife Flurry's chance Guile/4 %. */

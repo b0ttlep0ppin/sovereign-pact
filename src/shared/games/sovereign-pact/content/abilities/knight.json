@@ -2,7 +2,7 @@
   "job": "knight",
   "actives": [
     {"id": "en_garde", "name": "En Garde", "jp": 100, "text": "Attack; counter chance +40% for 500 ticks.", "shape": "single", "side": "foe", "power": 1, "tp": 20, "self": {"statuses": [{"id": "counter_up", "ticks": 500, "value": 40}]}},
-    {"id": "challenger", "name": "Challenger", "jp": 100, "text": "Provoke: enemies' single-target weight on you ×3 for 300 ticks.", "shape": "self", "side": "self", "power": 0, "kind": "support", "tp": 15, "cost": 60, "statuses": [{"id": "provoke", "chance": 100, "ticks": 300}]},
+    {"id": "challenger", "name": "Challenger", "jp": 100, "text": "Provoke for 300 ticks: foes aiming at one of your side go for you 60% of the time.", "shape": "self", "side": "self", "power": 0, "kind": "support", "tp": 15, "cost": 60, "statuses": [{"id": "provoke", "chance": 100, "ticks": 300}]},
     {"id": "guardian_shout", "name": "Guardian Shout", "jp": 200, "text": "Protect for 300 ticks on allies in the burst.", "shape": "burst:3x3", "side": "ally", "power": 0, "kind": "support", "mp": 25, "statuses": [{"id": "protect", "chance": 100, "ticks": 300}]},
     {"id": "soothing_voice", "name": "Soothing Voice", "jp": 100, "text": "Sanity +10% to adjacent allies.", "shape": "adjacent", "side": "ally", "power": 0, "kind": "support", "mp": 15, "sanityPct": 10},
     {"id": "interpose", "name": "Interpose", "jp": 200, "text": "Until your next turn, hits on that ally strike you instead.", "shape": "single", "side": "ally", "power": 0, "kind": "support", "tp": 20, "interpose": true},

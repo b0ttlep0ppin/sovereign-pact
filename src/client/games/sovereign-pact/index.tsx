@@ -84,7 +84,7 @@ function Timeline({ view }: { view: SovView }) {
             title={entries.map((e) => (e.id === "?" ? "Something waits" : e.id)).join(", ") || undefined}
           >
             <span>{year}</span>
-            {mandatory ? <span className="sp-timeline__mark" aria-label="mandatory expedition">☠</span> : null}
+            {mandatory ? <span className="sp-timeline__mark" aria-label="Fated Encounter" title="Fated Encounter: do or die">☠</span> : null}
           </li>
         );
       })}

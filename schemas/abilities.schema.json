@@ -519,7 +519,7 @@
         "ctToAlly": {
           "type": "integer",
           "minimum": 1,
-          "description": "CT taken from the target and given to the most hurt ally (Pickpocket the Reaper)"
+          "description": "CT taken from the target and given to the most hurt ally (Swindle the Reaper)"
         },
         "leap": {
           "type": "boolean",

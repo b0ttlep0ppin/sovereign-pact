@@ -16,7 +16,7 @@ import { battle, die, halt, home, lose, marching, person, succeed } from "./jour
 import { gainJp, gainXp, jobStats, passiveBudget, passiveMods, passivePoints } from "./progression.ts";
 import { jobStat } from "./formulas.ts";
 import { ascendancy } from "./score.ts";
-import { GEAR_SLOTS, LOCATIONS, STATS, type HistKey, type NodeKind, type Person, type ScoreCategory, type SovState, type Then, type Told } from "./state.ts";
+import { GEAR_SLOTS, LOCATIONS, STATS, lastingInjury, type HistKey, type NodeKind, type Person, type ScoreCategory, type SovState, type Then, type Told } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 import { log, note, withRng } from "./year.ts";
 import { change, unchange } from "./change.ts";
@@ -405,7 +405,7 @@ export function befall(s: SovState, at: number, fx: TripEffect, where = "in the 
     const r = withRng(s, (rng) => carriedRoll(rng, fx.injury!, 0, carried)).result;
     log(s, `${p.name}: ${r.name}.`);
     if (r.death || r.mortal) die(s, p, r.id, where);
-    else if (r.lasting) p.injuries.push({ id: r.id, years: r.lasting.years });
+    else if (r.lasting) p.injuries.push(lastingInjury(r.id, r.lasting.years));
   }
   const healed = fx.mend ? p.injuries.findIndex((x) => INJURY_BY_ID.get(x.id)?.band === "moderate") : -1;
   if (healed >= 0) log(s, `${p.name}'s ${INJURY_BY_ID.get(p.injuries.splice(healed, 1)[0]!.id)!.name.toLowerCase()} is mended.`);

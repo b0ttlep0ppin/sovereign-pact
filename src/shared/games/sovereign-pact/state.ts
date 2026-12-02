@@ -60,7 +60,10 @@ export type GearSlot = (typeof GEAR_SLOTS)[number];
 export const HIST_KEYS = ["kills", "expeditions", "led", "healing", "targeted", "bosses", "sorties", "devastating", "dead_comrades", "retired", "tarot_tokens"] as const;
 export type HistKey = (typeof HIST_KEYS)[number];
 
-/** A lasting injury result (§11.2). `years` −1 is permanent. */
+/**
+ * A lasting injury result (§11.2). `years` −1 is permanent; otherwise the Reckonings it has left, the
+ * Year it was taken in included, so it is gone after Year `year + years − 1`.
+ */
 export interface Injury {
   /** The injury table result's content id, e.g. "head_lost_eye". */
   id: string;
@@ -705,3 +708,10 @@ export type SovMove =
   | { type: "unequip"; person: number; slot: GearSlot }
   /** Set a person's Year assignment; "idle" clears it (§8.3). */
   | { type: "assign"; person: number; to: AssignmentKind | "idle"; at?: string; mentor?: number; job?: JobId };
+
+/**
+ * A lasting injury taken this Year (Josh 2026-12-02: Cracked skull said 2 Years and lasted one). The
+ * Reckoning that ends this Year counts one down, so it is stored with one more: "2 Years" then means the
+ * two Years after this one.
+ */
+export const lastingInjury = (id: string, years: number): Injury => ({ id, years: years > 0 ? years + 1 : years });

@@ -3,7 +3,7 @@ import { botAssign } from "./bot.ts";
 import { slots } from "./assign.ts";
 import { caps } from "./combat/build.ts";
 import { sovereignPact, type SovMove, type SovState } from "./index.ts";
-import type { Person } from "./state.ts";
+import { lastingInjury, type Person } from "./state.ts";
 import { applyEffects, guarded } from "./effects.ts";
 import { calm, campaign, playOut } from "./testing.ts";
 import { TUNING } from "./tuning.ts";
@@ -112,6 +112,20 @@ describe("Year assignments (§8.3)", () => {
       { id: "arms_sprained", years: 1 },
       { id: "head_lost_eye", years: -1 },
     ]);
+  });
+
+  it("keeps a 2 Year injury for the two Years after the one it was taken in (Josh 2026-12-02)", () => {
+    let s = calm(campaign(1, 5));
+    const a = scions(s)[0]!;
+    const taken = s.year;
+    a.injuries = [lastingInjury("head_cracked_skull", 2), lastingInjury("head_lost_eye", -1)];
+    s = seal(s);
+    expect(person(s, a.id).injuries).toEqual([
+      { id: "head_cracked_skull", years: 2 },
+      { id: "head_lost_eye", years: -1 },
+    ]);
+    // Gone after Year taken + 2.
+    expect(s.year + person(s, a.id).injuries[0]!.years - 1).toBe(taken + 2);
   });
 
   it("adds a worker's output to a producer", () => {

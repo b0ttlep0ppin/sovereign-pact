@@ -13,7 +13,7 @@ import { roster } from "./expedition.ts";
 import { band } from "./gate.ts";
 import { die, partyOf, person } from "./journey.ts";
 import { battlePay, gainJp, gainXp, grown } from "./progression.ts";
-import type { SovState, Stores } from "./state.ts";
+import { lastingInjury, type SovState, type Stores } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 import { log, withRng } from "./year.ts";
 
@@ -80,7 +80,7 @@ function settle(s: SovState, b: Battle, def: SortieDef, won: boolean): void {
     for (const ev of b.events) {
       if (ev.t !== "injury" || ev.target !== u.id) continue;
       const res = INJURY_BY_ID.get(ev.result);
-      if (res?.lasting) p.injuries.push({ id: res.id, years: res.lasting.years });
+      if (res?.lasting) p.injuries.push(lastingInjury(res.id, res.lasting.years));
     }
     if (u.dead) {
       die(s, p, `${def.id}_sortie`);

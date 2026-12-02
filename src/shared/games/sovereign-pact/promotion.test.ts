@@ -40,20 +40,17 @@ describe("promotion (§6.5)", () => {
     expect(view(s, "p1").people.filter((x) => x.host === 0 && x.status === "scion").at(-1)!.id).toBe(r.id);
   });
 
-  it("holds one ceremony a Year, two with a Chapel, and refuses what it cannot do", () => {
+  it("promotes as many recruits a Year as the House can pay for, and refuses what it cannot do (Josh 2026-12-02)", () => {
     let s = calm(campaign(2, 3));
     const [a, b, c] = recruits(s, 0);
     const scion = s.people.find((p) => p.host === 0 && p.status === "scion")!;
     expect(error(s, "p1", { type: "promote", person: scion.id, job: "soldier" })).toMatch(/recruits/);
     expect(error(s, "p2", { type: "promote", person: a!.id, job: "soldier" })).toMatch(/recruits/);
     expect(error(s, "p1", { type: "promote", person: a!.id, job: "ravager" })).toMatch(/base Job/);
+    s.houses[0]!.gold = 2 * TUNING.promotion.gold;
     s = move(s, "p1", { type: "promote", person: a!.id, job: "soldier" });
-    expect(error(s, "p1", { type: "promote", person: b!.id, job: "soldier" })).toMatch(/no ceremony/);
-    s.houses[0]!.buildings.chapel = 1;
     s = move(s, "p1", { type: "promote", person: b!.id, job: "soldier" });
-    expect(error(s, "p1", { type: "promote", person: c!.id, job: "soldier" })).toMatch(/no ceremony/);
-    s = move(move(s, "p1", { type: "seal" }), "p2", { type: "seal" });
-    s.houses[0]!.gold = 0;
+    expect(s.houses[0]!.gold).toBe(0);
     expect(error(s, "p1", { type: "promote", person: c!.id, job: "soldier" })).toMatch(/costs/);
   });
 

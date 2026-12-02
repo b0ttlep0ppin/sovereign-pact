@@ -101,7 +101,8 @@ export interface PrivateHouse {
   /** The Altar of Offerings, once it stands: this Year's offering, and each one with why it cannot be laid. */
   altar: { laid: Offering | null; offers: { gift: Offering; why: string | null }[] } | null;
   /** Promotions this Year (§6.5): what one costs, and how many ceremonies are left. */
-  promotion: { gold: number; left: number };
+  /** Ceremonies left this Year; missing when there is no limit. */
+  promotion: { gold: number; left?: number };
   /** Cure items in the stash and whom each can mend, with the injuries it mends (§9.8). */
   cures: { item: number; person: number; injuries: string[] }[];
   /** Scions who may draw a new Tarot, or drink a Passive Draught, from what the House holds (§13.7). */
@@ -406,7 +407,7 @@ export function view(s: SovState, playerId: PlayerId): SovView {
             })),
             levy: s.proposers.includes(me) ? "You have made your proposal for this Year." : cannotLevy(s),
             altar: built(s, "altar_of_offerings") ? { laid: own.offering ?? null, offers: OFFERINGS.map((gift) => ({ gift, why: cannotLay(s, me, gift) })) } : null,
-            promotion: { gold: TUNING.promotion.gold, left: Math.max(0, ceremonies(s, me) - (own.promotions ?? 0)) },
+            promotion: { gold: TUNING.promotion.gold, left: TUNING.promotion.unlimited ? undefined : Math.max(0, ceremonies(s, me) - (own.promotions ?? 0)) },
             cures: stash(s, me).flatMap((it) =>
               cureOf(it)
                 ? s.people.filter((p) => p.host === me && p.status !== "lost" && mends(it, p).length).map((p) => ({ item: it.id, person: p.id, injuries: mends(it, p) }))

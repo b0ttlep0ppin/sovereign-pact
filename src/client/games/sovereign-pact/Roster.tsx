@@ -64,7 +64,8 @@ export default function Roster({ view, sendMove, canAct, only }: Props & { only?
             </h3>
             {status === "recruit" ? (
               <p className="sp-event__status">
-                A promotion costs {mine.promotion.gold} Gold; {mine.promotion.left} {mine.promotion.left === 1 ? "ceremony" : "ceremonies"} left this Year.
+                A promotion costs {mine.promotion.gold} Gold
+                {mine.promotion.left === undefined ? "." : `; ${mine.promotion.left} ${mine.promotion.left === 1 ? "ceremony" : "ceremonies"} left this Year.`}
               </p>
             ) : null}
             <ul className="sp-people">
@@ -86,7 +87,7 @@ function Card({ p, view, sendMove, canAct }: Props & { p: Person }) {
   const ward = p.house !== p.host;
   const crunch = view.display === "crunch";
   const blood = p.status === "recruit" ? [] : (view.houses[p.house]?.traits ?? []);
-  const promote = mine.promotion.left < 1 ? "There is no ceremony left this Year." : mine.gold < mine.promotion.gold ? `A promotion costs ${mine.promotion.gold} Gold.` : null;
+  const promote = mine.promotion.left !== undefined && mine.promotion.left < 1 ? "There is no ceremony left this Year." : mine.gold < mine.promotion.gold ? `A promotion costs ${mine.promotion.gold} Gold.` : null;
   return (
     <li className="sp-person sp-person--portrait" aria-label={p.name}>
       <ScionSprite className="sp-person__portrait" look={lookOf(p, view.houses[p.house]?.colors, view.items)} crop={BUST} size={(64 * 64) / BUST[2]} />
@@ -161,7 +162,7 @@ function Card({ p, view, sendMove, canAct }: Props & { p: Person }) {
             return (
               <span key={i.id} title={def?.text}>
                 {def?.name ?? words(i.id)}
-                {i.years > 0 ? ` (${i.years} Year${i.years === 1 ? "" : "s"})` : ""}
+                {i.years > 0 ? ` (heals after Year ${view.year + i.years - 1})` : " (for life)"}
               </span>
             );
           })}
