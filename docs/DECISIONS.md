@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10e): the town reads more plainly
+- **Spending JP in any Job held before** (Josh: "Spend JP on job that is not currently main job"): abilities are bought with a Job's own JP from any Job the Scion has held, not only the primary one. JP is still earned only in the primary Job (SPEC §12.1); the change is in where it can be spent. A Job never taken has no JP, so it still has to be taken first.
+- **JP earned in each Job** shows on its icon and above its abilities ("70 JP to spend of 120 earned"), and a locked advanced Job says how far along each prerequisite is ("400 JP earned as a Soldier (120 so far)"). Reading: the prerequisites count JP earned, not JP spent, so the number shown is the earned total; Josh asked for "JP spent", and earned is the number that tells him whether he qualifies.
+- **More stats**: a fourth page in Readying lists the numbers a battle starts the Scion from: max HP, MP and Sanity, Speed, accuracy, spell accuracy, evasion, crit chance and how hard a crit lands, an Attack's damage plain and as a crit (and the off hand's), block, armor, counter, both resistances and Durability by place. They are built the way an expedition builds the Scion, the Commons and the House's offerings included; statuses, the rank stood in and the foe's own armor, evasion and affinity come on top. Shown only to the House that readies them, like the rest of Readying.
+- **Hovers in town**: a Scion's chit on the Town Map tells their level and Job, stats, HP/MP/Sanity and each injury with the Year it heals after; each Commons store says what it is for.
+
 ## 2026-12-02 (implementation, 10d): more of a battle explained
 - **Ailment rolls in the log**: an ailment whose landing was in doubt (under 100%, or the target resists it) leaves a line with its chance after resistance and whether it took ("Blind on the Skeleton: 28% chance, resisted"). A sure one says nothing new. These are new battle events (`roll`), kept only in the replay; the checkpoint never holds a fight.
 - **A combatant's sheet**: clicking a combatant (or their card) opens their HP, MP, TP, Sanity, Durability by place, statuses with what each does, and for a Scion their Job, level, stats (with what makes each), traits, injuries and affinities. A creature shows its ways, each move with its text. What a Commune read is shown once read; a creature's weak point and affinities are never shown before.

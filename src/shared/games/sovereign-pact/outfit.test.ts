@@ -36,7 +36,16 @@ describe("buying abilities", () => {
     expect(jpLeft(who(t, p.id), "soldier")).toBe(70);
     expect(refuse(t, "p1", { type: "learn", person: p.id, ability: "savage_strikes" })).toMatch(/costs 150 JP/);
     expect(refuse(t, "p1", { type: "learn", person: p.id, ability: "heavy_blow" })).toMatch(/already knows/);
-    expect(refuse(t, "p1", { type: "learn", person: p.id, ability: "ember" })).toMatch(/primary Job/);
+    expect(refuse(t, "p1", { type: "learn", person: p.id, ability: "ember" })).toMatch(/no JP in that Job/);
+  });
+
+  it("spends a former Job's JP after changing Jobs (Josh 2026-12-02)", () => {
+    const { s, p } = town(120);
+    const t = move(s, "p1", { type: "take_job", person: p.id, job: "magus" });
+    const u = move(t, "p1", { type: "learn", person: p.id, ability: "heavy_blow" });
+    expect(knows(who(u, p.id), "heavy_blow")).toBe(true);
+    expect(jpLeft(who(u, p.id), "soldier")).toBe(70);
+    expect(who(u, p.id).job).toBe("magus");
   });
 
   it("only for the House's own Scions, only in the Settlement Phase, and not once sealed", () => {

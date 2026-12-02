@@ -152,10 +152,10 @@ export function jpLeft(p: Person, job: JobId): number {
   return (p.jp[job] ?? 0) - p.learned.filter((id) => jobOfAbility(id) === job).reduce((n, id) => n + priceOf(id), 0);
 }
 
-/** Buys an active or passive of the primary Job with its JP; buying the last one masters the Job. */
+/** Buys an active or passive of a Job with that Job's JP, the primary or one held before (Josh 2026-12-02); the last one masters it. */
 export function learn(p: Person, id: string): Person {
   const job = jobOfAbility(id);
-  if (!job || job !== p.job) throw new Error(`${id} is not in ${p.name}'s Job`);
+  if (!job || (job !== p.job && p.jp[job] === undefined)) throw new Error(`${id} is not in ${p.name}'s Jobs`);
   if (knows(p, id)) throw new Error(`${p.name} already knows ${id}`);
   if (jpLeft(p, job) < priceOf(id)) throw new Error(`not enough JP for ${id}`);
   const learned = [...p.learned, id];

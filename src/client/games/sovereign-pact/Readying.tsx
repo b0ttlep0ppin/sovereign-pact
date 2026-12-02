@@ -4,8 +4,9 @@
 // paper doll: the Scion as they will stand, each slot beside them. All of it reads the view's `kit`,
 // which only the host House gets.
 import { Content, itemName, itemSheet, TIER_NAMES, type ItemStat, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Gambits from "./Gambits";
+import MoreStats from "./MoreStats";
 import Tabs from "./Tabs";
 import ScionFace from "./ScionFace";
 import { ItemLine } from "./Market";
@@ -164,6 +165,7 @@ function Scion({ p, view, sendMove, canAct }: Props & { p: Person }) {
             </>,
           ],
           ["gambits", "Gambits", <Gambits p={p} send={send} canAct={canAct} />],
+          ...(p.sheet ? [["more", "More stats", <MoreStats sheet={p.sheet} />] as [string, string, ReactNode]] : []),
         ]}
       />
     </div>
@@ -180,6 +182,9 @@ function Jobs({ p, send, canAct }: { p: Person; send: (m: SovMove) => void; canA
   const job = shown ? Content.JOB_BY_ID.get(shown) : undefined;
   const set = shown ? Content.ABILITY_SET_BY_JOB.get(shown) : undefined;
   const jpHere = shown ? (kit.jp[shown] ?? 0) : 0;
+  // Abilities are bought with any Job's JP once it has been held (Josh 2026-12-02), not the primary's only.
+  const held = (j: JobId) => kit.jp[j] !== undefined && !kit.mastered.includes(j);
+  const earned = (j: JobId) => kit.earned[j] ?? 0;
   return (
     <>
       <h3>Jobs</h3>
@@ -197,6 +202,8 @@ function Jobs({ p, send, canAct }: { p: Person; send: (m: SovMove) => void; canA
                 <PixelArt rows={JOB_ICONS[j.id]} size={30} color={st === "current" ? GILT : BONE} />
                 <span>{j.name}</span>
                 <small>{st === "mastered" ? "Mastered" : st === "locked" ? "Locked" : `${kit.jp[j.id] ?? 0} JP`}</small>
+                {/* All the JP earned there, which is what an advanced Job's prerequisites count (Josh 2026-12-02). */}
+                {earned(j.id) ? <small className="sp-jobs__earned">{earned(j.id)} earned</small> : null}
               </button>
             </li>
           );
@@ -207,11 +214,13 @@ function Jobs({ p, send, canAct }: { p: Person; send: (m: SovMove) => void; canA
           <h3>
             {job.name} abilities{" "}
             <small>
-              {state(job.id) === "current"
-                ? `${jpHere} JP to spend`
+              {held(job.id)
+                ? `${jpHere} JP to spend of ${earned(job.id)} earned`
                 : state(job.id) === "locked"
-                  ? `Opens with ${(job.requires ?? []).map((r) => `${r.jp} JP as a ${jobName(r.job)}`).join(" and ")}`
-                  : `${p.name} must take this Job to learn here`}
+                  ? `Opens with ${(job.requires ?? []).map((r) => `${r.jp} JP earned as a ${jobName(r.job)} (${earned(r.job)} so far)`).join(" and ")}`
+                  : state(job.id) === "mastered"
+                    ? `Mastered, ${earned(job.id)} JP earned`
+                    : `${p.name} must take this Job to earn JP here`}
             </small>
           </h3>
           {canAct && (state(job.id) === "open" || (state(job.id) === "mastered" && job.id !== p.job && open.has(job.id))) ? (
@@ -233,7 +242,7 @@ function Jobs({ p, send, canAct }: { p: Person; send: (m: SovMove) => void; canA
                   </span>
                   {has ? (
                     <small>Known</small>
-                  ) : job.id === p.job ? (
+                  ) : held(job.id) ? (
                     <button type="button" className="sp-button sp-button--quiet" data-sfx="learn learn_whisper" disabled={!canAct || a.jp > jpHere} onClick={() => send({ type: "learn", person: p.id, ability: a.id })}>
                       Learn, {a.jp} JP
                     </button>

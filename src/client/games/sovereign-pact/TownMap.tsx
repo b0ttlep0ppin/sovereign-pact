@@ -51,6 +51,23 @@ const BUILDING_TASK: Record<string, "chapel" | "infirmary" | "study" | "train" |
   mine: "work",
 };
 
+const STAT_SHORT = ["Mig", "Res", "Gui", "Acu", "Sag", "Spd"];
+
+/** A chit's hover: who they are, their stats, how they stand and what ails them (Josh 2026-12-02). */
+export function chitTip(view: SovView, p: Person): string {
+  if (p.status === "retired") return `${p.name}, retired`;
+  const lines = [`${p.name}, level ${p.level} ${(p.job ?? "").replace(/_/g, " ")}`];
+  if (p.stats) lines.push(p.stats.map((n, i) => `${STAT_SHORT[i]} ${n}`).join(" · "));
+  const pools = [p.hp ? `HP ${p.hp[0]}/${p.hp[1]}` : "", p.mp !== undefined ? `MP ${p.mp}` : "", p.sanity !== undefined ? `Sanity ${p.sanity}` : ""].filter(Boolean);
+  if (pools.length) lines.push(pools.join(" · "));
+  lines.push(
+    p.injuries.length
+      ? `Injuries: ${p.injuries.map((i) => `${Content.INJURY_BY_ID.get(i.id)?.name ?? i.id.replace(/_/g, " ")}${i.years > 0 ? ` (heals after Year ${view.year + i.years - 1})` : " (for life)"}`).join(", ")}`
+      : "No injuries",
+  );
+  return lines.join("\n");
+}
+
 /** Short marks for buildings and projects until their tiles exist. */
 /** The move that puts `p` at `place`, or null if it takes no one. */
 export function moveFor(view: SovView, p: Person, place: Place, sortie?: string): SovMove | null {
@@ -152,7 +169,7 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
         draggable={canAssign}
         disabled={!canAssign}
         aria-pressed={picked === p.id}
-        title={p.status === "retired" ? `${p.name}, retired` : `${p.name}, level ${p.level} ${(p.job ?? "").replace(/_/g, " ")}`}
+        title={chitTip(view, p)}
         onDragStart={(e) => e.dataTransfer.setData("text/plain", String(p.id))}
         onClick={(e) => {
           e.stopPropagation();

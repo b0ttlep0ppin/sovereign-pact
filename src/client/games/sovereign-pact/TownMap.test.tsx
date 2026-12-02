@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
-import TownMap, { moveFor, placeOf } from "./TownMap";
-const { campaign, found } = Testing;
+import TownMap, { chitTip, moveFor, placeOf } from "./TownMap";
+const { calm, campaign, found } = Testing;
 
 
 const town = () => {
@@ -25,6 +25,17 @@ describe("the Town Map (§15.6)", () => {
     render(<TownMap view={g.view(s, s.players[0]!)} sendMove={() => {}} canAssign />);
     expect(screen.getAllByTitle(/^Lumber Camp: Pending/).length).toBeGreaterThan(0);
     expect(screen.getAllByTitle(/^Training Ground, level 1: 1 Mentor seat/)[0]!.getAttribute("title")).toMatch(/Train or teach/);
+  });
+
+  it("tells a chit's stats, pools and injuries on hover (Josh 2026-12-02)", () => {
+    const s = calm(campaign(2, 3));
+    const i = s.people.findIndex((x) => x.host === 0 && x.status === "scion");
+    s.people[i] = { ...s.people[i]!, injuries: [{ id: "head_cracked_skull", years: 2 }] };
+    const v = g.view(s, "p1");
+    const tip = chitTip(v, v.people.find((x) => x.id === s.people[i]!.id)!);
+    expect(tip).toMatch(/Mig \d+ · Res \d+/);
+    expect(tip).toMatch(/Sanity \d+/);
+    expect(tip).toMatch(new RegExp(`Cracked skull \\(heals after Year ${s.year + 1}\\)`));
   });
 
   it("leaves recruits off the map: they work on their own (8ae)", () => {

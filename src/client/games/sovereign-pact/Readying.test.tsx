@@ -36,6 +36,26 @@ describe("readying Scions", () => {
     expect((within(dear).getByRole("button") as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("buys in a Job held before, and shows the JP earned in each (Josh 2026-12-02)", () => {
+    const { s, p } = town();
+    const i = s.people.findIndex((x) => x.id === p.id);
+    s.people[i] = { ...s.people[i]!, job: "magus", jp: { ...s.people[i]!.jp, magus: 0 } };
+    const sendMove = vi.fn();
+    render(<Readying view={g.view(s, "p1")} sendMove={sendMove} canAct />);
+    fireEvent.click(screen.getByRole("button", { name: /^Soldier/ }));
+    expect(screen.getByText(/120 JP to spend of 120 earned/)).toBeTruthy();
+    const row = screen.getByText("Heavy Blow").closest("li")!;
+    fireEvent.click(within(row).getByRole("button", { name: /Learn, 50 JP/ }));
+    expect(sendMove).toHaveBeenCalledWith({ type: "learn", person: p.id, ability: "heavy_blow" });
+  });
+
+  it("shows the numbers a battle starts them from (Josh 2026-12-02)", () => {
+    const { s } = town();
+    render(<Readying view={g.view(s, "p1")} sendMove={vi.fn()} canAct />);
+    page("More stats");
+    for (const name of ["Max HP", "Accuracy", "Crit", "Evasion", "Attack", "Max Sanity"]) expect(screen.getByText(name)).toBeTruthy();
+  });
+
   it("turns a passive on and off with a switch that lights its row (Josh 2026-11-10)", () => {
     const { s, p } = town();
     const i = s.people.findIndex((x) => x.id === p.id);
@@ -59,7 +79,7 @@ describe("readying Scions", () => {
     render(<Readying view={g.view(s, "p1")} sendMove={sendMove} canAct />);
     // The Job icons: Magus shows its abilities, and the Scion may take it.
     fireEvent.click(within(screen.getByRole("list", { name: "Jobs" })).getByRole("button", { name: /Magus/ }));
-    expect(screen.getByLabelText("Magus abilities").textContent).toContain("must take this Job to learn here");
+    expect(screen.getByLabelText("Magus abilities").textContent).toContain("must take this Job to earn JP here");
     fireEvent.click(screen.getByRole("button", { name: "Take Job" }));
     expect(sendMove).toHaveBeenCalledWith({ type: "take_job", person: p.id, job: "magus" });
     page("Gear");
@@ -122,7 +142,7 @@ describe("readying Scions", () => {
     render(<Readying view={g.view(s, "p1")} sendMove={vi.fn()} canAct />);
     fireEvent.click(within(screen.getByRole("list", { name: "Jobs" })).getByRole("button", { name: /Sword Saint/ }));
     const detail = screen.getByLabelText("Sword Saint abilities");
-    expect(detail.textContent).toContain("Opens with 400 JP as a Soldier and 400 JP as a Knight");
+    expect(detail.textContent).toContain("Opens with 400 JP earned as a Soldier (120 so far) and 400 JP earned as a Knight (0 so far)");
     expect(within(detail).queryByRole("button", { name: /Learn/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Take Job" })).toBeNull();
     page("Gear");
