@@ -325,6 +325,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
   if (scene === "founding" && prologue) {
     return (
       <div className="sp sp--founding">
+        {turnNote}
         <Prologue inline onDone={() => setPrologue(false)} />
       </div>
     );
