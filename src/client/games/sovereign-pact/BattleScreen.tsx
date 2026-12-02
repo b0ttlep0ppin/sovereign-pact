@@ -36,6 +36,8 @@ const DICE_READ_MS = 2000;
 const ROLL_MS = 1500;
 const AUTO_ROLL_MS = 1000;
 const INJURY_READ_MS = 3600;
+/** How long the last blow hangs before the ending comes up (Josh 2026-12-02: "wait a few seconds after final blow lands"). */
+export const ENDING_PAUSE_MS = 2000;
 export const SPEEDS = [1, 2, 4] as const;
 
 const words = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -183,8 +185,25 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   const held = !!injury && rolledAt !== at;
   // Until the die lands, its target stands as they stood before it (Josh 2026-11-11: the Scion collapsed
   // "while the dice model to roll was still up"): no fall, no new marks.
+  const strikes = useMemo(() => strikesOf(ev, units), [ev, units]);
+  // Each target keeps the HP it had until the blow that hurts it lands (Josh 2026-12-02: "Hp goes down
+  // before animations resolve"); a jump or a skip shows the result at once.
+  const lastBlow = Math.max(0, ...strikes.map(landsAt));
+  const [impacted, setImpacted] = useState(at);
+  useEffect(() => {
+    const t = setTimeout(() => setImpacted(at), lastBlow / speed);
+    return () => clearTimeout(t);
+  }, [at, lastBlow, speed]);
   const vit = useMemo(() => {
-    const now = states[at]!;
+    let now = states[at]!;
+    const before = states[at - 1];
+    if (impacted !== at && before && strikes.length) {
+      now = new Map(now);
+      for (const s of strikes) {
+        const was = before.get(s.to);
+        if (was) now.set(s.to, was);
+      }
+    }
     if (!held || injury?.t !== "injury") return now;
     const was = states[at - 1]?.get(injury.target);
     const v = now.get(injury.target);
@@ -192,7 +211,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     const out = new Map(now);
     out.set(injury.target, [v[0], v[1], v[2], v[3], v[4], v[5], v[6], was[7], v[8], was[9]]);
     return out;
-  }, [states, at, held, injury]);
+  }, [states, at, held, injury, impacted, strikes]);
   // A turn waiting on this seat's command is the one on screen.
   const commanding = live?.turn && at >= last ? live.turn : null;
   const actor = commanding?.unit ?? actorOf(ev);
@@ -202,7 +221,6 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   // The turn order (§10.4): a battle being fought forecasts it; one being watched knows it.
   const order = live && at >= last ? (live.order ?? []) : replay.frames.slice(at).flatMap((f) => f.ev.filter((e) => e.t === "turn").map((e) => ({ unit: e.unit, charge: false }))).slice(0, 8);
   const warned = useMemo(() => telegraphed(replay, at, vit), [replay, at, vit]);
-  const strikes = useMemo(() => strikesOf(ev, units), [ev, units]);
   // A number pops as the blow that made it lands; the turn lasts until the last blow has been read.
   const landed = new Map<number, number>();
   for (const s of strikes) if (!landed.has(s.to)) landed.set(s.to, landsAt(s));
@@ -240,6 +258,18 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     const t = setTimeout(() => setAt((i) => Math.min(last, i + 1)), (injury ? INJURY_READ_MS : turnMs) / speed);
     return () => clearTimeout(t);
   }, [playing, live, at, last, speed, injury, turnMs, intro, held]);
+  // The ending waits a beat after the last blow plays, unless the player jumped there.
+  const [readyAt, setReadyAt] = useState(at >= last ? at : -1);
+  useEffect(() => {
+    if (at < last) return;
+    const t = setTimeout(() => setReadyAt(at), lastBlow / speed + ENDING_PAUSE_MS);
+    return () => clearTimeout(t);
+  }, [at, last, lastBlow, speed]);
+  const endReady = readyAt === at;
+  const skipToEnd = () => {
+    setAt(last);
+    setReadyAt(last);
+  };
   // A command aimed at a cell; it is dropped once the battle moves on.
   const [aiming, setAiming] = useState<Aiming | null>(null);
   // The combatant under the mouse, on the field or in a list: both light up (Josh 2026-11-03).
@@ -460,7 +490,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     if (e.key === " ") setPlaying((p) => !p);
     else if (e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowLeft") step(-1);
-    else if (e.key === "End") setAt(last);
+    else if (e.key === "End") skipToEnd();
     else if (e.key === "Escape") onClose();
     else return;
     e.preventDefault();
@@ -566,7 +596,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
         />
       </div>
       {intro ? <Intro replay={replay} onGo={() => setIntro(false)} /> : null}
-      {!live && at >= last && end ? <Ending replay={replay} vit={vit} end={end} onClose={onClose} again={() => { setAt(0); setPlaying(true); }} waiting={waiting} /> : null}
+      {!live && at >= last && endReady && end ? <Ending replay={replay} vit={vit} end={end} onClose={onClose} again={() => { setAt(0); setPlaying(true); }} waiting={waiting} /> : null}
       <div className="sp-battle__foot">
       {live ? (
         <div className="sp-battle__controls">
@@ -611,7 +641,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
               </button>
             ))}
           </span>
-          <button type="button" className="sp-button sp-button--quiet" onClick={() => setAt(last)} title="Jump to how the battle ended">
+          <button type="button" className="sp-button sp-button--quiet" onClick={skipToEnd} title="Jump to how the battle ended">
             Skip to the end
           </button>
           <input type="range" min={0} max={last} value={at} aria-label="Turn" onChange={(e) => step(Number(e.target.value) - at)} />

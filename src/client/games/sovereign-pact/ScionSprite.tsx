@@ -179,7 +179,8 @@ export function armsOf(gear: Person["gear"], items: readonly SeenItem[]): ScionL
 }
 
 export function kitOf(gear: Person["gear"], items: readonly SeenItem[]): ScionLook["kit"] {
-  const kit: NonNullable<ScionLook["kit"]> = { weapon: "", armor: "" };
+  // No shield unless one is carried (Josh 2026-12-02), whatever the Job would wear.
+  const kit: NonNullable<ScionLook["kit"]> = { weapon: "", armor: "", shield: "" };
   for (const slot of ["main", "off", "head", "body"] as const) {
     const item = gear?.[slot] === undefined ? undefined : items.find((i) => i.id === gear[slot]);
     const piece = item ? KIT[item.base] : undefined;
@@ -250,8 +251,8 @@ const outfitOf = (look: ScionLook): Partial<Record<Slot, string>> => {
     // A Jerkin keeps the leathers the Job already wears (a Vagabond's open gambeson).
     else if (slot === "armor" && LEATHERN.has(piece) && jobArmor && LEATHERN.has(jobArmor)) continue;
     else if (piece) out[slot] = piece;
-    // Bare-handed or unarmored: no weapon or armor; a helmless head keeps its Job's hat.
-    else if (slot === "weapon" || slot === "armor") delete out[slot];
+    // Bare-handed, unarmored or without a shield: none drawn; a helmless head keeps its Job's hat.
+    else if (slot === "weapon" || slot === "armor" || slot === "shield") delete out[slot];
     // Out of their Job's armor, they are out of its plate arms and metal shoulders too.
     if (slot === "armor" && piece !== jobArmor) {
       delete out.arms;

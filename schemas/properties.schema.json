@@ -35,6 +35,10 @@
           "minLength": 1,
           "maxLength": 40
         },
+        "weapons": {
+          "enum": ["one_hand", "close", "melee", "thrown"],
+          "description": "The weapons it can roll on: one-handers, anything but ranged, melee reach only, or thrown."
+        },
         "on": {
           "type": "array",
           "minItems": 1,

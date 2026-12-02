@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10b): what the town and the battle show, second batch
+- **Weapon properties fit their weapon** (Josh: "2 handed weapons shouldn't be twinned, other trait sanity checks"). A property can now name the weapons it rolls on (`weapons`): Twinned only on one-handers, Returning only on thrown weapons, Reaching only on blades of melee reach, Riposting on anything but a ranged weapon. Items already made keep what they rolled. Twinned and Returning still wait on their effect.
+- **Buildings say what they do**: hovering one gives its level's text, the upgrade under way, and what a Scion stationed there gains. The building's own title had been hiding the station text.
+- **Pending works**: a building started this Year stands on its House's plots marked Pending; one being upgraded is marked Upgrading.
+- **Long building names wrap** inside their plot ("Training Ground" no longer spills into the Keep).
+- **Training vs. a Sortie** is spelled out in both hover texts: training is safe with a level cap; a Sortie pays more but can injure.
+- **The ending waits** 2 seconds after the last blow lands before Victory or defeat comes up; Skip to the end and the End key still go straight there.
+- **HP falls when the blow lands**: a struck unit keeps its HP, bar and marks until the hit's animation reaches it.
+- **No shield unless one is carried**: a Soldier or Knight without a shield equipped is drawn without one. Reading: the off-hand weapon is not drawn yet; the sprite set has no left-hand weapon layers, so that waits on new cuts.
+
 ## 2026-12-02 (implementation, 10a): Josh's feedback, first batch
 - Josh's playtest list (2026-12-02); the plan lives in the "Sovereign Pact feedback plan" doc. This batch:
 - **Provoke** drew only monsters that pick by rank, about one move in five; the rest hunt the lowest HP, the weakest armor or Sanity and ignored it. Now any foe picking a single target goes for a Provoker 60% of the time (`TUNING.combat.provokePct`), whatever its rule. Rules that aim at a place (densest row, empty cell, a Part, the back rank) and ones that answer a status (Marked, Rooted, charging) are left alone.

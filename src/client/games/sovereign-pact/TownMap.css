@@ -50,7 +50,11 @@
 .sp-bld--commons { background: #2e2a24; }
 .sp-bld--rising { border-style: dashed; color: var(--muted); }
 .sp-bld__icon { display: block; }
-.sp-bld__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-bld__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+/* A long name ("Training Ground") wraps inside its plot rather than spilling into the Keep (Josh 2026-12-02). */
+.sp-map__district .sp-bld { overflow: hidden; }
+.sp-map__district .sp-bld__name { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+.sp-bld__pending { color: var(--muted); font-style: italic; }
 [data-target="yes"] { cursor: pointer; outline: 1px dashed transparent; outline-offset: -1px; }
 [data-target="yes"]:hover, [data-over="yes"] { outline-color: var(--accent); background-color: #3a3024; }
 .sp-pips { display: flex; gap: 2px; }
