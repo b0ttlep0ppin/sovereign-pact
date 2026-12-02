@@ -624,7 +624,7 @@
         },
         "jp": {
           "type": "integer",
-          "minimum": 100,
+          "minimum": 50,
           "maximum": 300
         },
         "text": {

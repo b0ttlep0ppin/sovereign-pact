@@ -158,14 +158,8 @@
     {
       "id": "instrument",
       "name": "Lute",
-      "slot": "main",
-      "type": "instrument",
-      "hands": 2,
-      "power": 40,
-      "acc": 90,
-      "crit": 0,
-      "reach": "melee",
-      "aims": []
+      "slot": "acc",
+      "type": "instrument"
     },
     {
       "id": "throwing_knives",

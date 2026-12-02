@@ -121,6 +121,8 @@ export function gearTotals(s: Pick<SovState, "items">, p: Person): GearTotals {
       t.weight += T.armorWeight[b.armor];
     } else if (b.type === "shield") t.weight += b.weight ?? 0;
     else if (b.power !== undefined) t.weight += T.weaponWeight[(b.hands ?? 1) - 1]!;
+    // An instrument lifts the songs its wearer plays (combat/songs.ts).
+    if (b.type === "instrument") t.mods.songPct = (t.mods.songPct ?? 0) + T.instrumentSongPct;
     t.spellPct += b.spellPct ?? 0;
     t.mpPct += b.mpPct ?? 0;
   }
@@ -183,6 +185,7 @@ export function equipStarter(s: SovState, p: Person): void {
   const [type, hands] = job.weapons.find((w) => w !== "unarmed")?.split(":") ?? [];
   const weapon = (job.starter ? ITEM_BASE_BY_ID.get(job.starter) : undefined) ?? [...ITEM_BASE_BY_ID.values()].find((b) => b.slot === "main" && b.type === type && (!hands || `${b.hands}h` === hands));
   if (weapon) equip(s, p, mint(s, weapon.id, p.host, 1), "main");
+  if (job.starterAcc && ITEM_BASE_BY_ID.has(job.starterAcc)) equip(s, p, mint(s, job.starterAcc, p.host, 1), "acc1");
   const cls = job.armor === "heavy" ? "medium" : job.armor;
   for (const loc of ["body", "head"] as const satisfies readonly Location[]) {
     const piece = [...ITEM_BASE_BY_ID.values()].find((b) => b.slot === loc && b.armor === cls);
@@ -195,6 +198,8 @@ export function equipStarter(s: SovState, p: Person): void {
 export function propertyKinds(item: Pick<Item, "base">): PropertyOn[] {
   const b = baseOf(item);
   if (b.type === "shield") return ["shield"];
+  // An instrument is worn as an accessory (Josh 2026-12-02) and may ring with a weapon's properties: its notes carry them.
+  if (b.type === "instrument") return ["accessory", "instrument"];
   if (b.slot === "acc") return ["accessory"];
   if (b.armor && b.slot !== "main" && b.slot !== "off") return ["armor", b.slot as Location];
   return ["weapon"];
@@ -318,6 +323,7 @@ export function itemSheet(item: Item): { stats: ItemStat[]; notes: string[]; pro
     if (w.aims?.length) notes.push(`Aims for the ${w.aims.join(" and ")}`);
   }
   if (b.type === "shield") stats.push({ key: "guard", label: "Guard", value: b.guard ?? 0 });
+  if (b.type === "instrument") notes.push(`Songs its wearer plays ${T.instrumentSongPct}% stronger`);
   if (b.armor && b.slot !== "main" && b.slot !== "off" && b.slot !== "acc") {
     const loc = b.slot as Location;
     stats.push(

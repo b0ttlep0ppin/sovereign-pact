@@ -410,6 +410,7 @@ export interface JobDef {
   name: string;
   /** The item base of a newly promoted Scion's weapon (§13.4). */
   starter?: string;
+  starterAcc?: string;
   set: string;
   advanced: boolean;
   requires?: { job: JobId; jp: number }[];
@@ -457,7 +458,7 @@ export const ITEM_BASES = itemsJson.bases as readonly ItemBase[];
 export const ITEM_BASE_BY_ID: ReadonlyMap<string, ItemBase> = new Map(ITEM_BASES.map((b) => [b.id, b]));
 
 /** What an item property rolls on: a kind of item, or an armor location. */
-export type PropertyOn = "weapon" | "armor" | "shield" | "accessory" | Location;
+export type PropertyOn = "weapon" | "armor" | "shield" | "accessory" | "instrument" | Location;
 
 /** An item property (§13.4–13.5): battle mods per point of its rolled value; `@` in a key is the piece's location. */
 export interface PropertyDef {

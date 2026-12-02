@@ -24,7 +24,7 @@ export const LOADOUTS: Record<JobId, { main: string; off?: string; col: 0 | 1 | 
   soothsayer: { main: "staff", col: 2 },
   vagabond: { main: "bow", col: 2 },
   pugilist: { main: "knuckles", col: 0 },
-  minstrel: { main: "instrument", col: 2 },
+  minstrel: { main: "bow", col: 2 },
   gambler: { main: "crossbow", col: 2 },
   ravager: { main: "greataxe", col: 0 },
   sword_saint: { main: "greatsword", col: 0 },

@@ -36,6 +36,7 @@
         "set": { "type": "string", "minLength": 1, "maxLength": 24, "description": "The ability set's name (Warfare, Sorcery…)" },
         "advanced": { "type": "boolean" },
         "starter": { "$ref": "defs.schema.json#/definitions/id", "description": "The item base of the weapon a newly promoted Scion is given (§13.4: starting gear)" },
+        "starterAcc": { "$ref": "defs.schema.json#/definitions/id", "description": "An accessory a newly promoted Scion is given too (a Minstrel's instrument)" },
         "requires": {
           "type": "array",
           "items": {
@@ -63,7 +64,7 @@
         "weapons": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "pattern": "^(unarmed|sword|axe|mace|spear|knife|knuckles|bow|crossbow|thrown|staff|instrument)(:(1h|2h))?$" }
+          "items": { "type": "string", "pattern": "^(unarmed|sword|axe|mace|spear|knife|knuckles|bow|crossbow|thrown|staff)(:(1h|2h))?$" }
         },
         "armor": { "enum": ["light", "medium", "heavy"], "description": "The heaviest class allowed" },
         "shields": { "type": "boolean" },

@@ -26,6 +26,7 @@
     {"id": "skullsplitter", "name": "Skullsplitter", "points": 2, "jp": 200, "text": "Might's influence on physical damage +50% with an axe.", "mods": {"skullsplitter": 50}},
     {"id": "grizzled", "name": "Grizzled", "points": 2, "jp": 200, "text": "Injury rolls for physical locations +1 step per 20 Might.", "mods": {"grizzled": 1}},
     {"id": "veteran", "name": "Veteran", "points": 2, "jp": 150, "text": "A Guile % chance to shrug off a bad event outcome once per expedition.", "mods": {"veteran": 1}},
+    {"id": "hold_fast", "name": "Hold Fast", "points": 1, "jp": 50, "text": "Defending restores 5% of max HP.", "mods": {"defendHpPct": 5}},
     {"id": "weapon_drill", "name": "Weapon Drill", "points": 1, "jp": 100, "text": "Accuracy +5% with melee weapons.", "mods": {"meleeAccuracy": 5}},
     {"id": "battle_hardened", "name": "Battle Hardened", "points": 2, "jp": 200, "text": "TP gain +25% when hit.", "mods": {"tpWhenHitPct": 25}}
   ]
