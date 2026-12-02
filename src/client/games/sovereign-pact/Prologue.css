@@ -7,6 +7,8 @@
     radial-gradient(ellipse 100% 60% at 50% 110%, rgba(110, 20, 16, 0.4), transparent 60%),
     #070606;
 }
+/* Inside the game's own play area, where the table has no menu to play it before. */
+.sp-prologue--inline { position: relative; inset: auto; z-index: auto; min-height: 100cqh; }
 /* The rift torn in the sky, in the shape of a crown (RiftCrown). */
 .sp-prologue__rift { position: absolute; top: 20px; left: 50%; width: min(40vw, 380px); height: auto; transform: translateX(-50%); opacity: 0.9; filter: drop-shadow(0 0 30px rgba(150, 80, 220, 0.45)); }
 .sp-prologue__embers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }

@@ -1,6 +1,7 @@
 // The splash before the first screen (SPEC §1): how the capital fell through the rift, why the King's
 // chair is empty, and why the Great Houses must swear a pact they each mean to win. The lines rise one
-// by one; a click, Enter or Escape skips to the end, and the button goes on.
+// by one; a click, Enter or Escape skips to the end, and the button goes on. The standalone host plays it
+// before its menu; a table without that menu (Vibe Pulse) plays it as the game opens on founding.
 import RiftCrown from "./RiftCrown";
 import { useEffect, useState } from "react";
 import "./Prologue.css";
@@ -15,7 +16,15 @@ export const PROLOGUE: string[] = [
 
 const STEP_MS = 2200;
 
-export default function Prologue({ onDone }: { onDone: () => void }) {
+// Once per page: a host that has played it already keeps the founding screen from playing it again.
+let told = false;
+export const prologueTold = () => told;
+
+export default function Prologue({ onDone: done, inline }: { onDone: () => void; inline?: boolean }) {
+  const onDone = () => {
+    told = true;
+    done();
+  };
   const [shown, setShown] = useState(1);
   const all = shown >= PROLOGUE.length;
   useEffect(() => {
@@ -26,7 +35,7 @@ export default function Prologue({ onDone }: { onDone: () => void }) {
   const skip = () => (all ? onDone() : setShown(PROLOGUE.length));
   return (
     <div
-      className="sp-prologue"
+      className={inline ? "sp-prologue sp-prologue--inline" : "sp-prologue"}
       role="dialog"
       aria-label="The Sovereign Pact"
       tabIndex={-1}

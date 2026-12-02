@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10k): the prologue plays at founding
+- Josh: "Did the 'intro cutscene' get cut on vibe pulse?" It had: the prologue played only before the standalone host's New campaign menu, and Vibe Pulse's lobby stands in for that menu. The game's own screen now plays it as a campaign opens on founding, inside the play area, once per page; the standalone host still plays it before its menu, and its founding screen does not play it again. Reading: a player who reloads during founding sees it again (it skips with one click); one who joins after founding never does.
+
 ## 2026-12-02 (implementation, 10j): artifacts score Relics
 - Josh, on the decision card "Which score category should artifacts count toward?": **Relics**. The nine artifacts that scored Lore (the Idols' relics, the Gatebreaker's Horn, Mother's Cord, the Village God's Eye) now score Relics, at the same points. The few artifacts made to score another category keep it: the Crown and the Iron Saint's Crown (Lineage), the Foundation Stone's Heart (Holdings) and the Twelfth House Signet (Intrigue). Lore keeps discoveries and bestiary entries.
 

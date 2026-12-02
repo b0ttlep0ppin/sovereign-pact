@@ -23,6 +23,7 @@ import Tabs from "./Tabs";
 import ScionFace from "./ScionFace";
 import Satchel, { fitted, type Pack } from "./Satchel";
 import Market from "./Market";
+import Prologue, { prologueTold } from "./Prologue";
 import HouseDesigner from "./HouseDesigner";
 import Readying from "./Readying";
 import Roster from "./Roster";
@@ -153,6 +154,9 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
   // A fight hidden and opened again picks up at the turn being fought.
   const [resumed, setResumed] = useState(false);
   if (resumed && !fight) setResumed(false);
+  // The story so far, as a campaign opens on founding, unless this page has told it already (Josh 2026-12-02:
+  // the intro was missing on Vibe Pulse, whose lobby stands in for the standalone menu that played it).
+  const [prologue, setPrologue] = useState(() => view.phase === "founding" && !view.muster && !prologueTold());
   const homecoming = useHomecoming(view);
   const camp = useCamp(view);
   const told = useTold(view);
@@ -317,6 +321,14 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
       }}
     />
   ) : null;
+
+  if (scene === "founding" && prologue) {
+    return (
+      <div className="sp sp--founding">
+        <Prologue inline onDone={() => setPrologue(false)} />
+      </div>
+    );
+  }
 
   if (scene === "founding") {
     return (
