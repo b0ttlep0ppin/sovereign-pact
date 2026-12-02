@@ -14,6 +14,7 @@ import { econ } from "./houses.ts";
 import { fallen } from "./lifecycle.ts";
 import { dueEvents } from "./timeline.ts";
 import type { PendingEvent, SovState, Stat, Told } from "./state.ts";
+import { luckLine, townWorth } from "./luck.ts";
 import { snap, tell } from "./told.ts";
 import { TUNING } from "./tuning.ts";
 import { log, note, trackName, withRng } from "./year.ts";
@@ -201,28 +202,36 @@ export function outcome(s: SovState, ev: TownEventDef, opt: TownOption, subject:
   // A champion's test picks which outcomes may fall: those for a pass, or those for a fall.
   let pool = opt.outcomes;
   let tested = "";
+  const dice: string[] = [];
   if (opt.champion && champion !== undefined) {
-    const pass = withRng(s, (rng) => rng.int(100)) < championPct(s, champion, opt.champion);
+    const roll = withRng(s, (rng) => rng.int(100));
+    const need = championPct(s, champion, opt.champion);
+    const pass = roll < need;
     const name = s.people.find((p) => p.id === champion)?.name ?? "Their champion";
     tested = pass ? ` ${name} comes through.` : ` ${name} fails.`;
+    // The test's dice too (Josh 2026-12-02: "so you know whether an outcome is good or not").
+    dice.push(`${name}'s test: ${need}% to pass; the dice came up ${roll + 1} of 100.`);
     pool = opt.outcomes.filter((o) => (o.when ?? (pass ? "pass" : "fail")) === (pass ? "pass" : "fail"));
     if (!pool.length) pool = opt.outcomes;
   }
   const total = pool.reduce((n, o) => n + o.w, 0);
+  let rolled = 0;
   const out = withRng(s, (rng) => {
-    let roll = rng.int(total);
+    let roll = (rolled = rng.int(total));
     return pool.find((o) => (roll -= o.w) < 0)!;
   });
+  const luck = luckLine(pool, out, rolled, (o) => townWorth(o.effects));
+  if (luck) dice.push(luck);
   if (home !== undefined) note(s, home, `${ev.title}: ${opt.label} ${out.text}`);
   else log(s, `${ev.title}: ${subject === null ? "" : `House ${s.houses[subject]!.name} — `}${opt.label} ${out.text}`);
   const named = target === undefined ? "" : ` (House ${s.houses[target]!.name})`;
-  recordOmen(s, ev.id, home, subject, opt.label + named, (tested ? tested.trim() + " " : "") + out.text, () => applyEffects(s, out.effects, subject, true, target, champion));
+  recordOmen(s, ev.id, home, subject, opt.label + named, (tested ? tested.trim() + " " : "") + out.text, () => applyEffects(s, out.effects, subject, true, target, champion), dice);
 }
 
 /** Runs an outcome's effects and keeps the account of what they changed, for the Omens' card (Josh's
  *  playtest, 2026-11-02: "explain what it did"). The tracks and buildings are open to all; the rest
  *  as told.ts tells it. */
-export function recordOmen(s: SovState, id: string, house: number | undefined, by: number | null, label: string, text: string, run: () => void): void {
+export function recordOmen(s: SovState, id: string, house: number | undefined, by: number | null, label: string, text: string, run: () => void, dice: string[] = []): void {
   const all = s.houses.map((_, i) => i);
   const before = snap(s, s.people.filter((p) => p.status === "scion" || p.status === "retired").map((p) => p.id), all);
   const was = {
@@ -235,7 +244,8 @@ export function recordOmen(s: SovState, id: string, house: number | undefined, b
     consumables: s.houses.map((h) => ({ ...(h.consumables ?? {}) })),
   };
   run();
-  const lines: Told[] = [];
+  // The dice first, as open as the event: a House's own event only to it.
+  const lines: Told[] = dice.map((text) => ({ text, of: house ?? by, open: house === undefined }));
   const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
   if (s.accord !== was.accord) lines.push({ text: `${trackName(s)} ${signed(s.accord - was.accord)}.`, of: null, open: true });
   if (s.doom !== was.doom) lines.push({ text: `Doom ${signed(s.doom - was.doom)}.`, of: null, open: true });
