@@ -13,6 +13,8 @@ describe("the prologue on a table without the standalone menu (Josh 2026-12-02)"
     const first = render(game());
     expect(screen.getByRole("dialog", { name: "The Sovereign Pact" })).toBeTruthy();
     expect(screen.queryByText("Found your House")).toBeNull();
+    // The turn announcer stays on the page under it.
+    expect(screen.getByRole("status").textContent).toMatch(/^Your turn/);
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(screen.getByText("Found your House")).toBeTruthy();
     first.unmount();
