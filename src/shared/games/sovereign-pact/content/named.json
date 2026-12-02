@@ -13,7 +13,7 @@
       "text": "Hacked from the Siege Beast's skull. It still hums when the Rift Gate opens.",
       "boss": "siege_beast",
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 6
       }
     },
@@ -47,7 +47,7 @@
       "text": "A loop of something that was alive in the Nest. It tightens when the wearer starts to drift.",
       "boss": "unknown_mother",
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 8
       }
     },
@@ -146,7 +146,7 @@
       "text": "It looks out of the amulet, and it looks at you. The faceless people worshipped it for this.",
       "boss": "village_evil_god",
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 4
       }
     },
@@ -1221,7 +1221,7 @@
       "boss": "idol_thunderer",
       "minLevel": 6,
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 8
       }
     },
@@ -1239,7 +1239,7 @@
       "boss": "idol_lord_below",
       "minLevel": 6,
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 8
       }
     },
@@ -1257,7 +1257,7 @@
       "boss": "idol_weigher",
       "minLevel": 6,
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 8
       }
     },
@@ -1275,7 +1275,7 @@
       "boss": "idol_ten_headed_king",
       "minLevel": 6,
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 8
       }
     },
@@ -1293,7 +1293,7 @@
       "boss": "idol_serpent_king",
       "minLevel": 6,
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 8
       }
     },
@@ -1311,7 +1311,7 @@
       "boss": "idol_bull_demon_king",
       "minLevel": 6,
       "artifact": {
-        "category": "lore",
+        "category": "relics",
         "points": 8
       }
     },
