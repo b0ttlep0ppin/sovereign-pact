@@ -120,20 +120,30 @@ export function freePassives(p: Person): JobDef["innate"][] {
   return out;
 }
 
-/** Whether `p`'s primary Job may wield a weapon type (and hands) or wear an armor class (§12.3). */
+/** Whether an equipped passive grants `key` (an Equip passive: `wield.axe`, `wear.heavy`, Josh 2026-12-02). */
+const granted = (p: Person, key: string): boolean => passiveMods(p).some((m) => !!m[key]);
+
+/** Whether `p`'s primary Job, or an equipped Equip passive, lets them wield a weapon type (and hands) (§12.3). */
 export function mayWield(p: Person, type: string, hands: 1 | 2): boolean {
   const job = jobOf(p);
   if (!job) return type === "unarmed";
+  if (granted(p, `wield.${type}`)) return true;
   return job.weapons.some((w) => {
     const [t, h] = w.split(":");
     return t === type && (!h || h === `${hands}h`);
   });
 }
 
+/** Whether they may carry a shield: the Job's leave, or Equip Shields. */
+export const mayShield = (p: Person): boolean => !!jobOf(p)?.shields || (!!jobOf(p) && granted(p, "wield.shield"));
+
 const ARMOR_ORDER = ["light", "medium", "heavy"] as const;
+/** Whether they may wear an armor class: up to the Job's, or the heaviest an Equip passive opens. */
 export function mayWear(p: Person, cls: (typeof ARMOR_ORDER)[number]): boolean {
   const job = jobOf(p);
-  return !!job && ARMOR_ORDER.indexOf(cls) <= ARMOR_ORDER.indexOf(job.armor);
+  if (!job) return false;
+  const most = Math.max(ARMOR_ORDER.indexOf(job.armor), ...ARMOR_ORDER.filter((c) => granted(p, `wear.${c}`)).map((c) => ARMOR_ORDER.indexOf(c)));
+  return ARMOR_ORDER.indexOf(cls) <= most;
 }
 
 /** The Job an active or passive belongs to. */

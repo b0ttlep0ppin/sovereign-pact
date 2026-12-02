@@ -19,6 +19,7 @@
     {"id": "knife_flurry", "name": "Knife Flurry", "points": 2, "jp": 200, "text": "A Guile/4 % chance of an extra hit with knives.", "mods": {"knifeFlurry": 1}},
     {"id": "cutthroat", "name": "Cutthroat", "points": 2, "jp": 200, "text": "Crit damage ×1.75 instead of ×1.5.", "mods": {"critMult": 25}},
     {"id": "light_step", "name": "Light Step", "points": 1, "jp": 100, "text": "Movement CT −5 per cell.", "mods": {"moveCostPerCell": -5}},
-    {"id": "sixth_sense", "name": "Sixth Sense", "points": 2, "jp": 200, "text": "The party cannot be ambushed, and sees hidden traps on its grid.", "mods": {"sixthSense": 1}}
+    {"id": "sixth_sense", "name": "Sixth Sense", "points": 2, "jp": 200, "text": "The party cannot be ambushed, and sees hidden traps on its grid.", "mods": {"sixthSense": 1}},
+    {"id": "equip_bows", "name": "Equip Bows", "points": 1, "jp": 100, "text": "Wield bows in any Job.", "mods": {"wield.bow": 1}}
   ]
 }

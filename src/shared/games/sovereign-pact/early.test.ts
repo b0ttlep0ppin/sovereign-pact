@@ -22,7 +22,7 @@ describe("new Scions", () => {
       const b = ITEM_BASE_BY_ID.get(j.starter!)!;
       expect(b, j.id).toBeDefined();
       expect(b.slot).toBe("main");
-      const p = { job: j.id } as Parameters<typeof mayWield>[0];
+      const p = { job: j.id, passives: [] as string[] } as unknown as Parameters<typeof mayWield>[0];
       expect(mayWield(p, b.type, b.hands ?? 1), j.id).toBe(true);
     }
   });

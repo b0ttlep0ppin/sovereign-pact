@@ -16,6 +16,7 @@
     {"id": "lucky_streak", "name": "Lucky Streak", "points": 2, "jp": 200, "text": "Each 7+ Cast Lots roll in a row adds +2% crit (resets on 6 or less).", "mods": {"luckyStreak": 2}},
     {"id": "weighted", "name": "Weighted", "points": 2, "jp": 200, "text": "Cast Lots rolls of 2 become 3.", "mods": {"weighted": 1}},
     {"id": "risk_taker", "name": "Risk Taker", "points": 1, "jp": 100, "text": "Double Down fizzles one point later.", "mods": {"fizzleAt": 1}},
-    {"id": "fortune_favors", "name": "Fortune Favors", "points": 3, "jp": 300, "text": "A 10% chance that an event this Scion is caught in goes the way best for them.", "mods": {"fortuneFavors": 1}}
+    {"id": "fortune_favors", "name": "Fortune Favors", "points": 3, "jp": 300, "text": "A 10% chance that an event this Scion is caught in goes the way best for them.", "mods": {"fortuneFavors": 1}},
+    {"id": "equip_crossbows", "name": "Equip Crossbows", "points": 1, "jp": 100, "text": "Wield crossbows in any Job.", "mods": {"wield.crossbow": 1}}
   ]
 }

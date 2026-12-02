@@ -18,9 +18,18 @@ function readied(s: SovState, house: number, id: unknown): Person | undefined {
   return p && p.host === house && (p.status === "scion" || p.status === "retired") ? p : undefined;
 }
 
-const put = (s: SovState, p: Person): void => {
+const put = (s: SovState, p: Person): Person => {
   s.people[s.people.indexOf(s.people.find((x) => x.id === p.id)!)] = p;
+  return p;
 };
+
+/** Gear they may no longer wear goes back to the stash (a cursed piece stays on). */
+function shed(s: SovState, q: Person): void {
+  for (const k of SLOTS) {
+    const it = itemById(s, q.gear[k]);
+    if (it && !it.cursed && cannotEquip(s, q, it, k)) delete q.gear[k];
+  }
+}
 
 /** Why House `house` cannot make this outfitting move, or null. */
 export function cannotOutfit(s: SovState, house: number, m: OutfitMove): string | null {
@@ -79,21 +88,14 @@ export function outfit(s: SovState, house: number, m: OutfitMove): void {
   const p = readied(s, house, m.person)!;
   switch (m.type) {
     case "learn":
-      return put(s, learn(p, m.ability));
-    case "take_job": {
-      const q = changeJob(p, m.job);
-      put(s, q);
-      // Gear the new Job may not wear goes back to the stash (a cursed piece stays on).
-      for (const k of SLOTS) {
-        const it = itemById(s, q.gear[k]);
-        if (it && !it.cursed && cannotEquip(s, q, it, k)) delete q.gear[k];
-      }
-      return;
-    }
+      return void put(s, learn(p, m.ability));
+    case "take_job":
+      return shed(s, put(s, changeJob(p, m.job)));
     case "secondary":
-      return put(s, setSecondary(p, m.job ?? undefined));
+      return void put(s, setSecondary(p, m.job ?? undefined));
     case "passive":
-      return put(s, m.on ? equipPassive(p, m.ability) : unequipPassive(p, m.ability));
+      // An Equip passive taken off takes its gear with it.
+      return m.on ? void put(s, equipPassive(p, m.ability)) : shed(s, put(s, unequipPassive(p, m.ability)));
     case "equip":
       return equip(s, p, itemById(s, m.item)!, m.slot);
     case "unequip":
@@ -145,6 +147,9 @@ export function kitOf(s: SovState, house: number, p: Person): Kit {
   };
 }
 
+/** An Equip passive: it only opens a weapon or armor to the Job (Josh 2026-12-02). */
+const opensGear = (a: { mods?: Record<string, number> }): boolean => !!a.mods && Object.keys(a.mods).every((k) => k.startsWith("wield.") || k.startsWith("wear."));
+
 /** How good an item is to the bot: its tier, then the level it was made for. */
 const worth = (it: Item | undefined): number => (it ? it.tier * 100 + it.ilvl : -1);
 
@@ -158,12 +163,13 @@ export function botOutfit(s: SovState, house: number): OutfitMove | null {
   for (const p of mine) {
     const set = p.job ? ABILITY_SET_BY_JOB.get(p.job) : undefined;
     // Cheapest first (actives before passives at a price), so a Scion soon has a few of each.
-    const shop = [...(set?.actives ?? []), ...(set?.passives ?? [])].sort((a, b) => a.jp - b.jp);
+    // Equip passives are for a person's own builds; the bot leaves them be.
+    const shop = [...(set?.actives ?? []), ...(set?.passives ?? []).filter((a) => !opensGear(a))].sort((a, b) => a.jp - b.jp);
     for (const a of shop) {
       const m: OutfitMove = { type: "learn", person: p.id, ability: a.id };
       if (!a.later && !cannotOutfit(s, house, m)) return m;
     }
-    for (const a of set?.passives ?? []) {
+    for (const a of (set?.passives ?? []).filter((x) => !opensGear(x))) {
       const m: OutfitMove = { type: "passive", person: p.id, ability: a.id, on: true };
       if (!a.later && !cannotOutfit(s, house, m)) return m;
     }

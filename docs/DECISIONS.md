@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10h): Equip passives
+- Josh: "Equip Sword/Axe/Dagger etc etc and Equip Heavy / Equip Light / Equip Medium armor passives for purchase depending on class". Each base Job now teaches passives that open its own gear to every Job while equipped, priced and costed like a plain bonus:
+  - Soldier: Equip Axes (100 JP, 1 pt), Equip Heavy Armor (200 JP, 2 pt).
+  - Knight: Equip Swords, Equip Spears (100 JP, 1 pt each), Equip Shields (150 JP, 1 pt).
+  - Magus: Equip Staves. Soothsayer: Equip Maces, Equip Medium Armor. Vagabond: Equip Bows. Pugilist: Equip Knuckles. Minstrel: Equip Knives. Gambler: Equip Crossbows (100 JP, 1 pt each).
+- Reading: a Job teaches what it is known for, and there is no Equip Light Armor since every Job wears light. A weapon passive opens both one- and two-handed weapons of the type. Taking the passive off sends what it opened back to the stash, as changing Jobs does. The bots leave Equip passives alone.
+
 ## 2026-12-02 (implementation, 10g): instruments worn, and two cheap defend passives
 - **Instruments are accessories** (Josh: "Make Instruments an Accessory, so minstrels can use bows/knives/crossbows or whatever they normally use"). A Minstrel now wields knives, bows or crossbows and starts with a bow (they stand in the Back) and a Lute in an accessory slot. Reading: since songs never needed an instrument, a worn instrument now lifts the songs its wearer plays by **20%** (`items.instrumentSongPct`, first pass), and Crushed fingers or a mangled hand (which already said "cannot play instruments") take that lift away. The named instruments keep their properties (Holy and Dark edges, Dreadful, Surging and the rest) through a new `instrument` property kind; those act on the wearer's weapon blows as on any gear. An old save's Minstrel still holding a Lute in the main hand fights bare-handed until it is moved to an accessory slot; its song lift still counts.
 - **Quiet Mind** (Magus, 50 JP, 1 point): Defending restores 5% of max MP. **Hold Fast** (Soldier, 50 JP, 1 point): Defending restores 5% of max HP. Josh asked for "a cheap passive that restores a little mp on defend (50 jp or so, probably magus?)" and the same for HP on a Soldier; the names are mine and can change. The passive price floor in the content schema drops from 100 to 50 JP for them.

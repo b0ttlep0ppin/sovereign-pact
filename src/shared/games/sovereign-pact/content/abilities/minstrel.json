@@ -18,6 +18,7 @@
     {"id": "carrying_voice", "name": "Carrying Voice", "points": 1, "jp": 100, "text": "Songs also reach Deaf allies at half effect.", "mods": {"carryingVoice": 1}},
     {"id": "crescendo", "name": "Crescendo", "points": 2, "jp": 200, "text": "Each layer that has played 300 ticks swells 50% stronger, once.", "mods": {"crescendo": 1}},
     {"id": "heartstring", "name": "Heartstring", "points": 2, "jp": 200, "text": "Replacing a layer restores 5% Sanity to every ally.", "mods": {"heartstring": 5}},
-    {"id": "finale", "name": "Finale", "points": 3, "jp": 300, "text": "With all three layers playing, the Finale: drop them all at once for 2.0x Sagacity damage to every enemy.", "mods": {"finale": 1}}
+    {"id": "finale", "name": "Finale", "points": 3, "jp": 300, "text": "With all three layers playing, the Finale: drop them all at once for 2.0x Sagacity damage to every enemy.", "mods": {"finale": 1}},
+    {"id": "equip_knives", "name": "Equip Knives", "points": 1, "jp": 100, "text": "Wield knives in any Job.", "mods": {"wield.knife": 1}}
   ]
 }
