@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10i): more consumables, and the dice on every outcome
+- **More consumables** (Josh: "More consumables (mp restore, other things)"). Ether and Mana Crystal already restored MP but were sold only at a Shrine or the Curio Dealer, so most Houses never saw them early. Now: **Sage Tea** (MP +15%, 7 Gold, Apothecary 1 and Farm 1), Ether also at the Apothecary from stock tier 2, **Hearth Broth** (15% HP to a 3×3 of allies), **Smoke Pot** (a 3×3 of foes, 40% each to Blind for 200 ticks, before resist), **Holy Water** (holy 0.8× in a 3×3 by Acuity, ×2 on the undead) and **Ironbark Tonic** (Protect for 300 ticks). All use effects the satchel already had; prices and shops are first pass.
+- **The dice on every outcome** (Josh: "Dice rolls for town and expedition events, so you know whether an outcome is good or not"). Each town and expedition outcome drawn from a table of more than one now opens its account with the roll and where it fell: "The dice: 37 of 100. 20% would have gone better, 40% worse." or "The best that could fall". A champion's test shows its odds and roll too ("Bob's test: 55% to pass; the dice came up 31 of 100"). Reading: "better" and "worse" are a rough count of boons less banes for those the outcome falls on (`luck.ts`); what a town outcome does to a House named as its target counts nothing. A House's own event shows its dice only to that House, like the rest of its account. Fortune Favors, when it tips the outcome, says "Fortune chose it" in place of a roll.
+
 ## 2026-12-02 (implementation, 10h): Equip passives
 - Josh: "Equip Sword/Axe/Dagger etc etc and Equip Heavy / Equip Light / Equip Medium armor passives for purchase depending on class". Each base Job now teaches passives that open its own gear to every Job while equipped, priced and costed like a plain bonus:
   - Soldier: Equip Axes (100 JP, 1 pt), Equip Heavy Armor (200 JP, 2 pt).

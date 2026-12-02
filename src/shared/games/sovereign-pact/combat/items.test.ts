@@ -31,6 +31,27 @@ const rng = () => createRng(9);
 const unitOf = (b: Battle, id: number) => b.units.find((u) => u.id === id)!;
 
 describe("using a consumable (§13.7)", () => {
+  it("has the new draughts and pots work (Josh 2026-12-02: \"More consumables\")", () => {
+    const b = fight(["hearth_broth", "sage_tea", "holy_water"], scion(1, 0, 0), scion(2, 0, 1), enemy(9, 0, 0), enemy(10, 0, 1));
+    const [u, ally] = [unitOf(b, 1), unitOf(b, 2)];
+    u.hp = 10;
+    ally.hp = 10;
+    act(b, rng(), u, { do: "item", item: "hearth_broth", target: cellOf(ally) });
+    expect(u.hp).toBe(10 + Math.round(u.maxHp * 0.15));
+    expect(ally.hp).toBe(10 + Math.round(ally.maxHp * 0.15));
+    b.actor = 2;
+    b.acted = false;
+    ally.mp = 0;
+    act(b, rng(), ally, { do: "item", item: "sage_tea", target: cellOf(ally) });
+    expect(ally.mp).toBe(Math.round(ally.maxMp * 0.15));
+    b.actor = 1;
+    b.acted = false;
+    const foe = unitOf(b, 9);
+    const before = foe.hp;
+    act(b, rng(), u, { do: "item", item: "holy_water", target: cellOf(foe) });
+    expect(foe.hp).toBeLessThan(before);
+  });
+
   it("heals from the satchel for 100 CT, and the satchel remembers", () => {
     const b = fight(["tonic", "tonic"], scion(1, 0, 0), scion(2, 0, 1), enemy(9, 0, 0));
     const t = unitOf(b, 2);

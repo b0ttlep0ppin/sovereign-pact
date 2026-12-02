@@ -35,6 +35,7 @@
         "reach": { "enum": ["melee", "reach", "ranged"] },
         "kind": { "enum": ["physical", "magic", "heal", "support"] },
         "element": { "enum": ["holy", "dark", "fire", "water", "earth", "wind"] },
+        "vs": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 }, "description": "Damage multiplier against foes with a tag (undead ×2)." },
         "restore": {
           "type": "object",
           "additionalProperties": false,
