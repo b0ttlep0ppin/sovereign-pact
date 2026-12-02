@@ -48,6 +48,9 @@ export function renderUnits(b: Battle): string {
 }
 
 /** One event as a log line. */
+/** "guard_up" → "Guard Up". */
+const words = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
 export function describeEvent(b: Battle, e: BattleEvent): string {
   const n = (id: number) => {
     const u = b.units.find((x) => x.id === id);
@@ -78,6 +81,8 @@ export function describeEvent(b: Battle, e: BattleEvent): string {
       return `${e.quiet ? `${n(e.target)} regains ${e.amount} Durability (${e.loc})` : `${n(e.unit)} mends ${n(e.target)}'s ${e.loc} (+${e.amount} Durability)`}${e.unbroken ? ", no longer Broken" : ""}`;
     case "sanity":
       return `${n(e.target)} loses ${e.amount} Sanity`;
+    case "roll":
+      return `${words(e.status)} on ${n(e.target)}: ${e.chance}% chance, ${e.landed ? "it takes" : "resisted"}`;
     case "status":
       return statusLine(n(e.target), e.status, e.on);
     case "injury":

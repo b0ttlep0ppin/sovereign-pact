@@ -4,6 +4,7 @@
 import { areaCells, fitsPattern, type Aim, type Cell, type Choice, type ComboView, type Command, type TurnView } from "@vibepulse/shared/games/sovereign-pact";
 import { Content, TUNING } from "@vibepulse/shared/games/sovereign-pact";
 import { useState } from "react";
+import StatusWords from "./StatusWords";
 
 /** A choice waiting for its cell: the cells it may go to, the one under the cursor, and what it sends. */
 export interface Aiming {
@@ -226,7 +227,12 @@ export default function CommandBar({ turn, name, at, aiming, aim, send, preview 
           <>
             <strong>{about.name}</strong>
             {about.cost ? <small> {about.cost}</small> : null}
-            {about.text ? <> · {about.text}</> : null}
+            {about.text ? (
+              <>
+                {" "}
+                · <StatusWords text={about.text} />
+              </>
+            ) : null}
             {about.why ? <em> Cannot now: {about.why}.</em> : null}
           </>
         ) : (

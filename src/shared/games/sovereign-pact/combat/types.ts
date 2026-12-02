@@ -374,6 +374,8 @@ export type BattleEvent =
   /** Durability put back on one location (Knit Bone, a salve, Durability regen); `unbroken` when it was Broken and holds again. */
   | { t: "mend"; unit: number; target: number; loc: Location; amount: number; unbroken?: true; quiet?: true }
   | { t: "sanity"; target: number; amount: number }
+  /** An ailment's chance against its target (after resistance), and whether it took. */
+  | { t: "roll"; target: number; status: string; chance: number; landed: boolean }
   | { t: "status"; target: number; status: string; on: boolean; /** Who tore it away (a Siphon). */ by?: number }
   | { t: "injury"; target: number; table: string; roll: number; total: number; result: string; rerolled?: number; tooth?: true; rite?: true }
   | { t: "steeled"; target: number; loc: Location | "sanity" }

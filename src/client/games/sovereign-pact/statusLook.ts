@@ -138,6 +138,9 @@ const ABOUT: Record<string, string> = {
   communed: "Read by a Soothsayer: its weak point and elements are known.",
 };
 
+/** Every status a tooltip knows, for marking them in ability text (StatusWords). */
+export const STATUS_IDS: readonly string[] = Object.keys(ABOUT).filter((id) => !id.startsWith("song_"));
+
 /** A status's tooltip: its name and what it does; a song or Form says what it is. */
 export function statusAbout(s: string): string {
   const [id, ticks] = s.split("@");

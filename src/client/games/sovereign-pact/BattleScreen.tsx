@@ -18,6 +18,7 @@ import { playTurnChime } from "./songs";
 import { uiSound } from "./uiSound";
 import { telegraphed, windingUp } from "./telegraph";
 import { moveTip } from "./moves";
+import UnitSheet from "./UnitSheet";
 import "./BattleScreen.css";
 
 type Event = Replay["frames"][number]["ev"][number];
@@ -304,6 +305,8 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   // An area choice lights everything it would cover from the cell under the cursor.
   // A line under the pointer lights its row before it is chosen (Josh 2026-12-02).
   const [preview, setPreview] = useState<Cell[] | null>(null);
+  // A click on a combatant opens their sheet (Josh 2026-12-02).
+  const [sheet, setSheet] = useState<number | null>(null);
   const splash = aiming?.covers ? aiming.covers(aiming.cells[aiming.cursor]!) : aiming ? [] : (preview ?? []);
   const splashed = (c: Cell) => splash.some((x) => same(x, c));
   /** The cell a click on `u` aims at: the first of theirs the choice can go to. */
@@ -394,7 +397,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
       <div
         key={u.id}
         data-unit={u.id}
-        onClick={aimed ? () => fire(aimed) : undefined}
+        onClick={aimed ? () => fire(aimed) : aiming ? undefined : () => setSheet(u.id)}
         onMouseEnter={() => {
           setHover(u.id);
           if (aimed && aiming) moveCursor(aiming.cells.findIndex((c) => same(c, aimed)));
@@ -574,7 +577,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
       {/* A big party's cards go in two columns, the field drawing in toward the log to make room (Josh 2026-11-11). */}
       <div className={`sp-battle__field${side("party").length > 4 ? " is-big-party" : ""}`}>
         <div className="sp-battle__side">
-          <Panel title="Enemies" units={side("enemy").filter((u) => !u.hazard)} vit={vit} actor={actor} hover={hover} onHover={setHover} />
+          <Panel title="Enemies" units={side("enemy").filter((u) => !u.hazard)} vit={vit} actor={actor} hover={hover} onHover={setHover} onPick={setSheet} />
         </div>
         <div className="sp-battle__planes" ref={planes}>
           {grid("enemy")}
@@ -621,11 +624,17 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
           actor={actor}
           hover={hover}
           onHover={setHover}
+          onPick={setSheet}
+          soon={(id) => {
+            const i = order.findIndex((o) => o.unit === id && !o.charge);
+            return i < 0 ? undefined : i;
+          }}
           color={color}
           badge={(u) => (u.house !== undefined && view.houses[u.house] ? <Emblem emblem={view.houses[u.house]!.emblem} colors={view.houses[u.house]!.colors} size={18} /> : null)}
         />
       </div>
       {intro ? <Intro replay={replay} onGo={() => setIntro(false)} /> : null}
+      {sheet !== null && units.get(sheet) && vit.get(sheet) ? <UnitSheet unit={units.get(sheet)!} v={vit.get(sheet)!} view={view} onClose={() => setSheet(null)} /> : null}
       {!live && at >= last && endReady && end ? <Ending replay={replay} vit={vit} end={end} onClose={onClose} again={() => { setAt(0); setPlaying(true); }} waiting={waiting} /> : null}
       <div className="sp-battle__foot">
       {live ? (
@@ -703,7 +712,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
 }
 
 /** One side's cards. The title is for screen readers only (Josh: "'The Party' kinda hard to read, you can just remove that text"). */
-function Panel({ title, units, vit, actor, hover, onHover, color, badge }: { title: string; units: ReplayUnit[]; vit: Map<number, Vitals>; actor?: number; hover: number | null; onHover: (id: number | null) => void; color?: (u: ReplayUnit) => string | undefined; badge?: (u: ReplayUnit) => React.ReactNode }) {
+function Panel({ title, units, vit, actor, hover, onHover, onPick, soon, color, badge }: { title: string; units: ReplayUnit[]; vit: Map<number, Vitals>; actor?: number; hover: number | null; onHover: (id: number | null) => void; onPick?: (id: number) => void; soon?: (id: number) => number | undefined; color?: (u: ReplayUnit) => string | undefined; badge?: (u: ReplayUnit) => React.ReactNode }) {
   return (
     <section className="sp-battle__panel" aria-label={title}>
       <ul>
@@ -716,6 +725,7 @@ function Panel({ title, units, vit, actor, hover, onHover, color, badge }: { tit
               style={color?.(u) ? { borderColor: color(u) } : undefined}
               onMouseEnter={() => onHover(u.id)}
               onMouseLeave={() => onHover(null)}
+              onClick={onPick ? () => onPick(u.id) : undefined}
             >
               <strong>
                 {badge ? <span className="sp-battle__badge">{badge(u)}</span> : null}
@@ -729,6 +739,12 @@ function Panel({ title, units, vit, actor, hover, onHover, color, badge }: { tit
                   <Bar kind="tp" label="TP" tip="Tension, built by striking and being struck; spent on techniques. It resets each battle." value={tp} max={100} />
                   <Bar kind="sanity" label="San" tip="Sanity: at 0 the mind breaks" value={sanity} max={u.maxSanity} />
                   <Durability dur={dur} max={u.maxDur ?? []} />
+                  {/* How soon they act (Josh 2026-12-02: "CT count visible on party member"), from the turn order. */}
+                  {soon?.(u.id) !== undefined ? (
+                    <small className="sp-panel__soon" title="Turns before theirs, by the turn order">
+                      {soon(u.id) === 0 ? "Acts next" : `Acts in ${soon(u.id)}`}
+                    </small>
+                  ) : null}
                 </>
               ) : null}
               {statuses.length ? (
