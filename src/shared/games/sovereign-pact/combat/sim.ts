@@ -2,7 +2,7 @@
 // end from its seed, and a summary comes back for balance tests and `npm run sim`.
 import { createRng, type Rng } from "../../../rng.ts";
 import { INJURY_BY_ID } from "../content.ts";
-import { act, advance, move } from "./battle.ts";
+import { act, advance, endTurn, move } from "./battle.ts";
 import { decide } from "./gambits.ts";
 import type { Battle, BattleOutcome, Combatant } from "./types.ts";
 
@@ -26,6 +26,8 @@ export function autoTurn(b: Battle, strict = false): boolean {
 
 /** `u`'s turn, by its gambits: the move it plans, then the action (a Defend if the rules refuse it). */
 export function autoAct(b: Battle, rng: Rng, u: Combatant, strict = false): void {
+  // A commanded turn left open after its action: the gambits only close it.
+  if (b.acted && b.actor === u.id) return endTurn(b, rng, u);
   const plan = decide(b, rng, u);
   if (plan.move) {
     try {

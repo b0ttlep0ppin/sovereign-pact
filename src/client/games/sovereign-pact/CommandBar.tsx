@@ -1,6 +1,7 @@
 // The command bar (SPEC §15.5): when a battle waits on one of your Scions, what they can do from where
 // they stand. A choice aimed at the Scion goes at once; one aimed at someone, or at an area, asks for
-// the cell (click it, or move through them with the arrows and press Enter). Moving first keeps the turn.
+// the cell (click it, or move through them with the arrows and press Enter). A move may come before the
+// action or after it (§10.4): after it, the bar offers only the move or the turn's end.
 import { areaCells, fitsPattern, type Aim, type Cell, type Choice, type ComboView, type Command, type TurnView } from "@vibepulse/shared/games/sovereign-pact";
 import { Content, TUNING } from "@vibepulse/shared/games/sovereign-pact";
 import { useState } from "react";
@@ -28,7 +29,8 @@ const ABOUT: Record<string, string> = {
   // Josh 2026-12-02: "Tooltips/explanations for mouse hovering actions in combat (what does defend do etc)"
   // and "Does Dual wielding currently work? … Should say this somewhere."
   attack: `A blow with the weapon in hand; every hit builds TP. A one-handed weapon with the other hand empty hits ${TUNING.combat.freeHandPct}% harder. With a weapon in each hand, the off hand strikes the same foe after the main hand, at ${TUNING.combat.dualWield.offPower}% power (${TUNING.combat.dualWield.mastery}% with Dual Wield Mastery); skills use the main hand only.`,
-  move: "Step to another cell. They can still act after moving.",
+  move: "Step to another cell, before acting or after.",
+  end: "End the turn where they stand.",
   defend: `Brace until their next turn: physical blows deal ${TUNING.combat.defend}% less and injury rolls go a step easier. It costs ${TUNING.combat.cost.defend} CT rather than ${TUNING.combat.cost.action}, so their next turn comes sooner.`,
   combo: "Chain moves into one strike, paying TP for each; a finisher ends it.",
   gambits_turn: "Let their gambits choose this one turn for them.",
@@ -147,6 +149,24 @@ export default function CommandBar({ turn, name, at, aiming, aim, send, preview 
         <button type="button" className="sp-button sp-button--quiet" onClick={() => aim(null)}>
           Back
         </button>
+      </div>
+    );
+  if (turn.acted)
+    return (
+      <div className="sp-command" role="group" aria-label={`${name}'s turn`}>
+        <span>
+          <strong>{name}</strong> has acted: move now, or end the turn where they stand?
+        </span>
+        <span className="sp-actions">
+          {!turn.moved && turn.moves.length ? (
+            <button type="button" className="sp-button sp-command__choice" title={ABOUT.move} onClick={() => aim({ label: "Move", cells: turn.moves.map(([col, row]) => ({ side: "party", col, row })), cursor: 0, send: (c) => ({ move: [c.col, c.row] }) })}>
+              Move
+            </button>
+          ) : null}
+          <button type="button" className="sp-button sp-command__choice is-plain" data-sfx="ui_confirm" title={ABOUT.end} autoFocus onClick={() => send({ end: true })}>
+            End the turn
+          </button>
+        </span>
       </div>
     );
   if (chain && turn.combo)

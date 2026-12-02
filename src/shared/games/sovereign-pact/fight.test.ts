@@ -178,6 +178,10 @@ describe("a battle by hand", () => {
     for (let i = 0; i < 500 && s.expedition?.fight; i++) {
       const who = s.players[awaited(s)!]!;
       const t = view(s, who).expedition!.fight!.turn!;
+      if (t.acted) {
+        s = move(s, who, { type: "command", end: true });
+        continue;
+      }
       const pick = [...t.abilities, ...t.items].find((c) => !c.why);
       const target = !pick ? null : pick.aim === "unit" ? pick.targets[0]! : pick.aim === "area" ? { side: pick.side, col: 0, row: 0 } : s.expedition!.fight!.b.units.find((u) => u.id === t.unit)!;
       const action = !pick || !target ? { do: "defend" as const } : t.items.includes(pick as never) ? { do: "item" as const, item: pick.id, target: { side: target.side, col: target.col, row: target.row } } : { do: "ability" as const, ability: pick.id, target: { side: target.side, col: target.col, row: target.row } };
@@ -200,6 +204,33 @@ describe("a battle by hand", () => {
       const after = move(s, who, { type: "command", move: t.moves[0]! });
       expect(view(after, who).expedition!.fight!.turn).toMatchObject({ moved: true, moves: [] });
     }
+  });
+
+  it("moves after the action, or ends the turn without moving (§10.4, Josh 2026-12-02)", () => {
+    let s = underway();
+    s.expedition!.chain = ["encounter", "boss"];
+    s = move(s, "p2", { type: "press_on" });
+    const who = s.players[awaited(s)!]!;
+    const t = view(s, who).expedition!.fight!.turn!;
+    const foe = t.abilities.find((c) => c.id === "attack" && c.aim === "unit" && c.targets.length) as { targets: { side: "enemy"; col: number; row: number }[] } | undefined;
+    expect(foe && t.moves.length).toBeTruthy();
+    const action = { do: "ability" as const, ability: "attack", target: foe!.targets[0]! };
+    const acted = move(s, who, { type: "command", action });
+    const after = view(acted, who).expedition!.fight!.turn!;
+    expect(after).toMatchObject({ unit: t.unit, acted: true, abilities: [], items: [] });
+    expect(g.applyMove(acted, who, { type: "command", action }).ok).toBe(false);
+    // A move after the action ends the turn; so does ending it where they stand.
+    const to = after.moves[0]!;
+    const moved = move(acted, who, { type: "command", move: to });
+    const b = moved.expedition!.fight?.b;
+    if (b && !b.outcome) expect(b.units.find((u) => u.id === t.unit)).toMatchObject({ col: to[0], row: to[1] });
+    expect(moved.expedition!.fight?.unit).not.toBe(t.unit);
+    const ended = move(acted, who, { type: "command", end: true });
+    expect(ended.expedition!.fight?.unit).not.toBe(t.unit);
+    // Defend ends the turn at once, and an open turn cannot be ended before acting.
+    expect(g.applyMove(s, who, { type: "command", end: true }).ok).toBe(false);
+    const defended = move(s, who, { type: "command", action: { do: "defend" } });
+    expect(defended.expedition!.fight?.unit).not.toBe(t.unit);
   });
 
   it("hands the rest of the battle to a House's gambits: it waits only on the others", () => {

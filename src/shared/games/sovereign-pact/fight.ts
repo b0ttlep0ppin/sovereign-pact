@@ -2,7 +2,7 @@
 // turns, then stops on a Scion's and waits for the Scion's House to say what they do. A House can hand
 // a turn, or the rest of the battle, to the Scion's gambits; a bot or a player who is away does that
 // every turn, so the gambit engine is the bot. A table that chose "gambits" never stops at all.
-import { abilityOf, act, advance, ATTACK, cannotMove, cannotUse, move, mpCost, tpCost, unit, type Action } from "./combat/battle.ts";
+import { abilityOf, act, advance, ATTACK, cannotMove, cannotUse, endTurn, move, mpCost, tpCost, unit, type Action } from "./combat/battle.ts";
 import { fizzleMargin, throwDice } from "./combat/dice.ts";
 import { unitAt } from "./combat/grid.ts";
 import { CONSUMABLE_BY_ID } from "./content.ts";
@@ -30,6 +30,8 @@ export interface Command {
   auto?: "turn" | "battle";
   /** A Gambler's dice on the table: keep the total, or Double Down and throw again (§12.2). */
   dice?: "keep" | "double";
+  /** After the action, end the turn without moving (§10.4). */
+  end?: true;
 }
 
 const MAX_DOUBLE = TUNING.combat.dice.maxDoubleDown;
@@ -99,8 +101,10 @@ export function cannotCommand(s: SovState, house: number, c: Command): string | 
     return "The dice are on the table: keep them or Double Down.";
   }
   if (c.dice) return "No dice are on the table.";
+  if (c.end) return f.b.acted ? null : "They have not acted yet.";
   if (!c.action && !c.move) return "Choose what the Scion does.";
   if (c.move && f.b.moved) return "They have already moved this turn.";
+  if (c.action && f.b.acted) return "They have already acted this turn.";
   return null;
 }
 
@@ -124,7 +128,7 @@ export function command(s: SovState, house: number, c: Command): string | null {
           if (rolls.at(-1)!.total - total >= fizzleMargin(u)) {
             b.events.push({ t: "fizzle", unit: u.id, total, dice });
             delete f.dice;
-            return act(b, rng, u, { ...action, rolled: null });
+            return act(b, rng, u, { ...action, rolled: null }, true);
           }
           b.events.push({ t: "lots", unit: u.id, total, dice, double: rolls.length });
           rolls.push({ dice, total });
@@ -132,9 +136,14 @@ export function command(s: SovState, house: number, c: Command): string | null {
           return;
         }
         delete f.dice;
-        return act(b, rng, u, { ...action, rolled: rolls.at(-1)!.total });
+        return act(b, rng, u, { ...action, rolled: rolls.at(-1)!.total }, true);
       }
       if (c.auto) return autoAct(b, rng, u);
+      if (c.end) return endTurn(b, rng, u);
+      if (c.move && b.acted) {
+        move(b, u, c.move[0], c.move[1]);
+        return endTurn(b, rng, u);
+      }
       if (c.move) move(b, u, c.move[0], c.move[1]);
       const a = c.action;
       if (a && throwsFirst(b, u, a)) {
@@ -148,12 +157,13 @@ export function command(s: SovState, house: number, c: Command): string | null {
         thrown = true;
         return;
       }
-      if (c.action) act(b, rng, u, c.action);
+      if (c.action) act(b, rng, u, c.action, true);
     });
   } catch (e) {
     return `That cannot be done: ${(e as Error).message}.`;
   }
-  if (thrown || (!c.auto && !c.action && !c.dice)) {
+  // A move before the action, or an action with a move still to come, keeps the turn.
+  if (thrown || b.actor === u.id) {
     framed(f);
     return null;
   }
@@ -197,6 +207,8 @@ export interface Choice {
 export interface TurnView {
   unit: number;
   moved: boolean;
+  /** They have acted, and may still move before the turn ends (§10.4). */
+  acted: boolean;
   moves: [col: number, row: number][];
   abilities: (Choice & Aim)[];
   items: (Choice & Aim & { left: number })[];
@@ -268,6 +280,7 @@ function stuck(b: Battle, u: Combatant, ab: AbilityDef, aim: Aim): string | null
 function turnView(b: Battle, u: Combatant): TurnView {
   const moves: [number, number][] = [];
   for (let col = 0; col < COLS; col++) for (let row = 0; row < ROWS; row++) if (!cannotMove(b, u, col, row)) moves.push([col, row]);
+  if (b.acted) return { unit: u.id, moved: !!b.moved, acted: true, moves, abilities: [], items: [] };
   const abilities = [ATTACK, ...u.abilities.filter((a) => !a.move?.finisher)].map((ab) => {
     const aim = aimOf(b, u, ab);
     const ailments = ab.side === "self" || ab.side === "ally" ? [] : (ab.statuses ?? []).filter((x) => x.chance < 100).map((x) => ({ status: x.id, chance: Math.min(100, ailmentChance(u, ab, x.chance)) }));
@@ -301,7 +314,7 @@ function turnView(b: Battle, u: Combatant): TurnView {
         })),
       }
     : undefined;
-  return { unit: u.id, moved: !!b.moved, moves, abilities, items, ...(combo ? { combo } : {}) };
+  return { unit: u.id, moved: !!b.moved, acted: false, moves, abilities, items, ...(combo ? { combo } : {}) };
 }
 
 function diceView(d: NonNullable<LiveFight["dice"]>, u: Combatant): NonNullable<TurnView["dice"]> {

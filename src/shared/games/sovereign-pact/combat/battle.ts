@@ -19,7 +19,7 @@ import { cannotUseItem, itemAbility, spendItem } from "./items.ts";
 import { addStatus, endSongs, extraOf, meta, removeStatus, statusValue } from "./status.ts";
 import { CONSUMABLES } from "../content.ts";
 import { cellOf, isSingle, resolveTargets, rushCol, singleTargets } from "./targets.ts";
-import type { AbilityDef, Battle, Cell, Combatant } from "./types.ts";
+import { COLS, ROWS, type AbilityDef, type Battle, type Cell, type Combatant } from "./types.ts";
 
 const C = TUNING.combat;
 
@@ -183,8 +183,11 @@ export function move(b: Battle, u: Combatant, col: number, row: number): void {
   b.events.push({ t: "move", unit: u.id, col, row });
 }
 
-/** The actor's action; ends the turn. */
-export function act(b: Battle, rng: Rng, u: Combatant, action: Action): void {
+/**
+ * The actor's action. It ends the turn, unless `stay` (a commanded turn) and the actor has not moved and
+ * still could: then the turn stays open for a move after the action, or `endTurn` (§10.4, Josh 2026-12-02).
+ */
+export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = false): void {
   if (b.actor !== u.id || b.acted) throw new Error("not this combatant's action");
   if (b.moved) springTrap(b, rng, u);
   keepParts(u, action.keep);
@@ -263,6 +266,21 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action): void {
   if (hasStatus(u, "quickened")) cost = Math.round(cost / 2);
   u.ct = Math.max(0, u.ct - cost);
   b.acted = true;
+  if (!(stay && mayMoveAfter(b, u, action))) b.actor = null;
+  checkEnd(b);
+}
+
+/** A move may follow the action unless the action ends the turn by its nature (Wait, Defend, a charge). */
+function mayMoveAfter(b: Battle, u: Combatant, action: Action): boolean {
+  if (b.moved || b.outcome || u.dead || u.down || u.charge || action.do === "wait" || action.do === "defend") return false;
+  for (let col = 0; col < COLS; col++) for (let row = 0; row < ROWS; row++) if (!cannotMove(b, u, col, row)) return true;
+  return false;
+}
+
+/** Ends a turn left open after its action, with a move after it or none; a trap where they stepped springs. */
+export function endTurn(b: Battle, rng: Rng, u: Combatant): void {
+  if (b.actor !== u.id || !b.acted) throw new Error("not this combatant's turn to end");
+  if (b.moved) springTrap(b, rng, u);
   b.actor = null;
   checkEnd(b);
 }
