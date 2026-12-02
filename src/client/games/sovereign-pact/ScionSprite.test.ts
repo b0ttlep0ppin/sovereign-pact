@@ -154,6 +154,8 @@ describe("Scion sprites", () => {
     const soldier = lookOf({ ...person(9, { job: "soldier" }), gear: { main: 6 } } as never, undefined, [{ id: 6, base: "sword" }]);
     expect(piecesOf(soldier).find((p) => p.layer.slot === "armor")).toBeUndefined();
     expect(piecesOf(soldier).find((p) => p.layer.slot === "shirt")?.layer.option).toBe("tshirt");
+    // No shield unless one is carried (Josh 2026-12-02), though a Soldier's outfit has one.
+    expect(piecesOf(soldier).find((p) => p.layer.slot === "shield")).toBeUndefined();
   });
 
   it("gives a finer weapon a finer metal, and a named one a glow (Josh 2026-11-10)", () => {

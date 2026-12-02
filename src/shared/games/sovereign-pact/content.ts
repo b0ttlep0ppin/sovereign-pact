@@ -472,6 +472,11 @@ export interface PropertyDef {
   curse?: boolean;
   /** Works outside battle (campaign) or waits on a later system. */
   effect?: "campaign" | "later";
+  /**
+   * The weapons it can roll on (Josh 2026-12-02: "2 handed weapons shouldn't be twinned"): one-handers, anything
+   * but a ranged weapon (close), blades with melee reach only, or thrown weapons.
+   */
+  weapons?: "one_hand" | "close" | "melee" | "thrown";
   eventTag?: string;
 }
 

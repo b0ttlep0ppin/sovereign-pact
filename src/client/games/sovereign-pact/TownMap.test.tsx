@@ -18,6 +18,15 @@ describe("the Town Map (§15.6)", () => {
     for (const name of ["The Commons", "The Rift Gate", "The walls"]) expect(screen.getByLabelText(name)).toBeTruthy();
   });
 
+  it("shows a building started this Year as Pending on its House's plots, and says what each building does (Josh 2026-12-02)", () => {
+    const { s } = town();
+    s.houses[0]!.buildings.training_ground = 1;
+    s.houses[0]!.works = ["lumber_camp"];
+    render(<TownMap view={g.view(s, s.players[0]!)} sendMove={() => {}} canAssign />);
+    expect(screen.getAllByTitle(/^Lumber Camp: Pending/).length).toBeGreaterThan(0);
+    expect(screen.getAllByTitle(/^Training Ground, level 1: 1 Mentor seat/)[0]!.getAttribute("title")).toMatch(/Train or teach/);
+  });
+
   it("leaves recruits off the map: they work on their own (8ae)", () => {
     const { view } = town();
     render(<TownMap view={view} sendMove={() => {}} canAssign />);

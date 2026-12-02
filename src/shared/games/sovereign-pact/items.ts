@@ -217,10 +217,26 @@ export interface RollOpts {
   cursed?: boolean;
 }
 
+/** Whether a weapon property makes sense on this base: Twinned only on a one-hander, Returning only thrown… */
+export function suits(x: PropertyDef, b: ItemBase): boolean {
+  switch (x.weapons) {
+    case "one_hand":
+      return b.hands !== 2;
+    case "close":
+      return b.reach !== "ranged";
+    case "melee":
+      return b.reach === "melee";
+    case "thrown":
+      return b.type === "thrown";
+    default:
+      return true;
+  }
+}
+
 /** Rolls `item`'s properties for its tier: weighted, no two of a group, values in their range. */
 export function rollProps(rng: Rng, item: Item, opts: RollOpts = {}): Item {
   const kinds = propertyKinds(item);
-  const fits = (x: PropertyDef) => x.on.some((k) => kinds.includes(k)) && (x.minTier ?? 0) <= item.tier;
+  const fits = (x: PropertyDef) => x.on.some((k) => kinds.includes(k)) && (x.minTier ?? 0) <= item.tier && suits(x, baseOf(item));
   const props: [string, number][] = [];
   const draw = (pool: readonly PropertyDef[]) => {
     const open = pool.filter((x) => fits(x) && !props.some(([id]) => id === x.id || (x.group && PROPERTY_BY_ID.get(id)?.group === x.group)));

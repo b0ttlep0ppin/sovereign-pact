@@ -3,7 +3,7 @@ import { createRng } from "../../rng.ts";
 import { scionCombatant } from "./combat/build.ts";
 import { promote, rollRecruit } from "./generate.ts";
 import { sovereignPact } from "./index.ts";
-import { baseOf, cannotEquip, carry, equip, equipStarter, gearTotals, itemSheet, mint, stash, weaponOf } from "./items.ts";
+import { baseOf, cannotEquip, carry, equip, equipStarter, gearTotals, itemSheet, mint, rollProps, stash, weaponOf } from "./items.ts";
 import { ITEM_BASES } from "./content.ts";
 import type { BASE_JOBS, Person, SovState } from "./state.ts";
 import { campaign } from "./testing.ts";
@@ -128,5 +128,21 @@ describe("an item's sheet (Josh 2026-11-03: gear stats from a dropdown are hard 
       { name: "Keen", value: 9, text: "Crit chance up", bad: false },
       { name: "Massive crits", text: "Crits deal ×2.5 instead of ×1.5", bad: false },
     ]);
+  });
+});
+
+describe("properties that fit their weapon (Josh 2026-12-02: \"2 handed weapons shouldn't be twinned\")", () => {
+  it("never roll Twinned on a two-hander, Returning off a thrown weapon, Reaching on a bow or Riposting at range", () => {
+    const s = campaign(1);
+    const seen = (base: string) => {
+      const out = new Set<string>();
+      for (let seed = 1; seed <= 300; seed++) for (const [id] of rollProps(createRng(seed), mint(s, base, 0, 5, 5)).props ?? []) out.add(id);
+      return out;
+    };
+    for (const base of ["greatsword", "greataxe", "maul", "staff", "bow"]) expect(seen(base).has("twinned"), base).toBe(false);
+    expect(seen("knife").has("twinned")).toBe(true);
+    expect(seen("sword").has("returning")).toBe(false);
+    expect(seen("bow").has("reaching")).toBe(false);
+    expect(seen("bow").has("riposting")).toBe(false);
   });
 });

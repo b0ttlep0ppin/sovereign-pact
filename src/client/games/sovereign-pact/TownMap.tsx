@@ -29,11 +29,11 @@ const PLACE_TEXT: Record<string, string> = {
   rest: "Rest: recover 25% Sanity; injuries heal at the usual pace. Room for everyone.",
   guard: "Guard the walls: each guard turns aside a quarter of the harm an Omen aims at your House (lost stores, gold and Sanity; a building ruined or a recruit lost may be saved). 2 places.",
   oversee: "Oversee works: each Scion here lets your House start one more building or upgrade this Year, on top of the one your masons manage. Up to 3. They stay until the Year's works stand.",
-  sortie: "Sortie through the Rift Gate: up to 4 Scions not on the expedition fight 1–2 battles on their own (by their gambits) as the expedition comes home, a level easier than the Year's. XP and JP for each battle won, more for every foe slain and growing with the Years; JP if they come through; finds for your House. Injuries no worse than Moderate.",
+  sortie: "Sortie through the Rift Gate: up to 4 Scions not on the expedition fight 1–2 battles on their own (by their gambits) as the expedition comes home, a level easier than the Year's. XP and JP for each battle won, more for every foe slain and growing with the Years; JP if they come through; finds for your House. Pays more than training, with no level cap, but the fights are real: injuries up to Moderate.",
   chapel: "Chapel: Sanity fully restored and mental ailments cured. 2, 4 or 6 places by its level.",
   infirmary: "Infirmary: one injury heals a Year sooner, and disease is cured. 1, 2 or 4 places by its level.",
   scriptorium: "Study: JP in their current Job without a Mentor (slower than training).",
-  training_ground: "Train or teach: a Scion trains for JP and XP under a Mentor (XP up to the Mentor's level − 1); a Retired Scion here teaches.",
+  training_ground: "Train or teach: a Scion trains for JP and XP under a Mentor (XP up to the Mentor's level − 1); a Retired Scion here teaches. Safe and steady: no fights, no injuries, but less than a Sortie pays.",
   work: "Work: adds 4 to this building's output this Year.",
 };
 const placeText = (place: Place): string =>
@@ -246,7 +246,11 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
               </header>
               <District
                 seat={h.seat}
-                built={Content.BUILDINGS.filter((b) => (h.buildings[b.id] ?? 0) > 0)}
+                built={[
+                  ...Content.BUILDINGS.filter((b) => (h.buildings[b.id] ?? 0) > 0),
+                  // This Year's new buildings stand Pending on a plot of their own (Josh 2026-12-02).
+                  ...Content.BUILDINGS.filter((b) => !(h.buildings[b.id] ?? 0) && h.works.includes(b.id)),
+                ]}
                 hall={(style) => (
                   <div {...target(`keep${h.index}`, { kind: "rest" }, own)} className="sp-map__keep" style={style}>
                     <PixelArt className="sp-map__seat-art" rows={SEAT_ART[h.seat] ?? SEAT_ART.keep} size={56} color={inkOf(h.colors) ?? BONE} />
@@ -255,13 +259,25 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
                   </div>
                 )}
                 plot={(b, style) => {
+                  const level = h.buildings[b.id] ?? 0;
+                  const rising = h.works.includes(b.id);
+                  if (!level)
+                    return (
+                      <div key={b.id} className="sp-bld sp-bld--rising" style={style} title={`${b.name}: Pending, it stands at the Reckoning. ${b.levels[0] ?? ""}`}>
+                        <PixelArt className="sp-bld__icon" rows={BUILDING_ICONS[b.id]} size={22} />
+                        <span className="sp-bld__name">{b.name}</span>
+                        <small className="sp-bld__pending">Pending</small>
+                      </div>
+                    );
                   const place: Place = { kind: "building", id: b.id };
                   const takes = own && BUILDING_TASK[b.id] !== undefined;
+                  const about = [`${b.name}, level ${level}: ${b.levels[level - 1] ?? ""}`, rising ? `Rising to level ${level + 1} this Year: ${b.levels[level] ?? ""}` : "", takes ? placeText(place) : ""];
                   return (
-                    <div key={b.id} {...target(`${h.index}:${b.id}`, place, takes)} className="sp-bld" style={style} title={`${b.name}, level ${h.buildings[b.id]}`}>
+                    <div key={b.id} {...target(`${h.index}:${b.id}`, place, takes)} className={`sp-bld${rising ? " is-rising" : ""}`} style={style} title={about.filter(Boolean).join("\n")}>
                       <PixelArt className="sp-bld__icon" rows={BUILDING_ICONS[b.id]} size={22} />
                       <span className="sp-bld__name">{b.name}</span>
-                      <Pips level={h.buildings[b.id] ?? 0} />
+                      <Pips level={level} />
+                      {rising ? <small className="sp-bld__pending">Upgrading</small> : null}
                       {own ? <div className="sp-chits">{chits(place)}</div> : null}
                     </div>
                   );
