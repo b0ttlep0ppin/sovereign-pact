@@ -2,7 +2,7 @@
 // same props Vibe Pulse's room gives a game). Milestone 0 is a plain read-out of the campaign so the
 // rules can be watched in play; Milestone 8 gives it screens: founding, the town, the expedition, battle.
 import type { GameClientProps } from "@vibepulse/shared";
-import { Content, nominable, TIER_NAMES, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, nominable, TIER_NAMES, TUNING, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
 import { useEffect, useRef, useState } from "react";
 import AccessPanel, { accessAttrs, useAccess } from "./Access";
 import BattleScreen from "./BattleScreen";
@@ -350,7 +350,9 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
         </div>
         <Track label={view.track} value={view.accord} danger={view.accord <= 25} />
         <Track label="Doom" value={view.doom} danger={view.doom >= 75} />
-        <span className="sp-top__commons">Commons: {view.commons.gold} Gold</span>
+        <span className="sp-top__commons" title="The Commons: the city's own Gold and stores, filled by every House's tithe and spent by vote on projects and Crises.">
+          Commons: {view.commons.gold} Gold
+        </span>
         {view.phase === "settlement" && mine ? (
           isMyTurn ? (
             sealAsk && idle.length ? (
@@ -637,11 +639,23 @@ function Oath({ dealt, swear }: { dealt: NonNullable<NonNullable<SovView["mine"]
 const BASICS = ["grain", "timber", "stone", "iron", "essence"] as const;
 const titled = (k: string) => Content.RARE_MATERIALS.find((m) => m.id === k)?.name ?? k[0]!.toUpperCase() + k.slice(1);
 
+const U = TUNING.economy.upkeep;
+/** What each resource is for, on hover (Josh 2026-12-02: "Resources along the top (mouse hover for descriptions)"). */
+const STORE_ABOUT: Record<string, string> = {
+  gold: `Gold: buildings, promotions (${TUNING.promotion.gold} each), gear and orders. Each Scion costs ${U.scionGold} at the Reckoning; what you cannot pay becomes Debt, paid back out of later Gold.`,
+  grain: `Grain: food. Each Scion and recruit eats ${U.scionGrain} at the Reckoning; when it runs out, your Scions go Hungry.`,
+  timber: "Timber: the first material of every building and upgrade; Commons projects and Crises ask for it too.",
+  stone: "Stone: walls and the larger buildings and upgrades; Commons projects and Crises ask for it too.",
+  iron: "Iron: the forge, harder buildings and some orders; Crises ask for it too.",
+  essence: "Essence: what the otherworld leaves behind, found on expeditions; for the stranger works and cures.",
+};
+const storeAbout = (k: string) => STORE_ABOUT[k] ?? `${titled(k)}: a rare material from the otherworld, for named works and the finest gear.`;
+
 /** Your House's treasury and stores in one band under the header. */
 function Stores({ mine }: { mine: NonNullable<SovView["mine"]> }) {
   const rare = Object.entries(mine.stores).filter(([k, n]) => !(BASICS as readonly string[]).includes(k) && n);
   const chip = (k: string, n: number, extra?: string) => (
-    <li key={k} className={`sp-stores__item sp-stores__item--${k}`}>
+    <li key={k} className={`sp-stores__item sp-stores__item--${k}`} title={storeAbout(k)}>
       <span className="sp-stores__pip" aria-hidden="true" />
       <strong>{n}</strong> {titled(k)}
       {extra ? <small> {extra}</small> : null}

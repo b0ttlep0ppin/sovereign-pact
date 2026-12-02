@@ -50,6 +50,7 @@ import { cannotOpen } from "./satchel.ts";
 import { ceremonies } from "./promotion.ts";
 import { cureOf, mends } from "./cures.ts";
 import { stash } from "./items.ts";
+import { sheetOf, type ScionSheet } from "./sheet.ts";
 import { shownStats } from "./stats.ts";
 import { TUNING } from "./tuning.ts";
 import { campaignYears, mandatoryYears, trackName } from "./year.ts";
@@ -179,6 +180,8 @@ export interface PersonView {
   gear?: Partial<Record<GearSlot, number>>;
   /** Jobs, JP, abilities, passives and the gear that fits: the host House's own Scions and Retired only. */
   kit?: Kit;
+  /** The numbers a battle starts them from (sheet.ts): beside `kit`. */
+  sheet?: ScionSheet;
 }
 
 /** A volunteer in the opening draft, as much as the viewer's Insight shows (§6.4). */
@@ -334,7 +337,7 @@ export function view(s: SovState, playerId: PlayerId): SovView {
   const insight = own?.buildings.scriptorium ?? 0;
   const people = s.people.flatMap((p) => {
     const v = personView(p, me, insight);
-    if (v && me !== null && p.host === me && (p.status === "scion" || p.status === "retired")) v.kit = kitOf(s, me, p);
+    if (v && me !== null && p.host === me && (p.status === "scion" || p.status === "retired")) Object.assign(v, { kit: kitOf(s, me, p), sheet: sheetOf(s, p) });
     // Stats with every bonus applied, where the viewer sees every trait and the Tarot (a recruit at Insight 3).
     if (v?.base && (p.status !== "recruit" || insight >= 3)) {
       const shown = shownStats(s, p, me !== null && p.host === me);

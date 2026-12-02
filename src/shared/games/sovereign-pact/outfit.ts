@@ -31,7 +31,8 @@ export function cannotOutfit(s: SovState, house: number, m: OutfitMove): string 
       const id = m.ability;
       const job = ACTIVE_BY_ID.get(id)?.job ?? JOB_PASSIVE_BY_ID.get(id)?.job;
       if (!job) return "There is no such ability.";
-      if (job !== p.job) return "Abilities are bought in the primary Job.";
+      // Any Job they have earned JP in, not the primary only (Josh 2026-12-02).
+      if (job !== p.job && p.jp[job] === undefined) return `${p.name} has no JP in that Job; take it first.`;
       if (knows(p, id)) return `${p.name} already knows it.`;
       const price = ACTIVE_BY_ID.get(id)?.jp ?? JOB_PASSIVE_BY_ID.get(id)!.jp;
       return jpLeft(p, job) < price ? `It costs ${price} JP; ${p.name} has ${jpLeft(p, job)}.` : null;
@@ -106,6 +107,8 @@ export interface Kit {
   secondary: JobId | null;
   /** JP left to spend, by Job. */
   jp: Partial<Record<JobId, number>>;
+  /** JP ever earned, by Job: what an advanced Job's prerequisites count. */
+  earned: Partial<Record<JobId, number>>;
   mastered: JobId[];
   /** Every active and passive bought, a mastered Job's included. */
   known: string[];
@@ -129,6 +132,7 @@ export function kitOf(s: SovState, house: number, p: Person): Kit {
   return {
     secondary: p.secondary ?? null,
     jp: Object.fromEntries((Object.keys(p.jp) as JobId[]).map((j) => [j, jpLeft(p, j)])),
+    earned: p.jp,
     mastered: p.mastered,
     known,
     passives: p.passives,

@@ -512,6 +512,11 @@
 .sp-jobs__job { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 6px 4px; font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); border-radius: 3px; cursor: pointer; }
 .sp-jobs__job span { font-size: 0.74rem; text-align: center; line-height: 1.1; }
 .sp-jobs__job small { font-size: 0.66rem; color: var(--muted); }
+.sp-jobs__job small.sp-jobs__earned { font-size: 0.6rem; opacity: 0.8; }
+.sp-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; margin: 0 0 10px; }
+.sp-more > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); border-radius: 3px; cursor: help; }
+.sp-more dt { color: var(--muted); font-size: 0.8rem; }
+.sp-more dd { margin: 0; font-variant-numeric: tabular-nums; }
 .sp-jobs__job.is-current { border-color: var(--gold, #d7b45a); }
 .sp-jobs__job.is-mastered small { color: var(--gold, #d7b45a); }
 .sp-jobs__job.is-locked { opacity: 0.45; }
