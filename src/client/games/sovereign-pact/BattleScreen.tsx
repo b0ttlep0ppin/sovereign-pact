@@ -13,9 +13,11 @@ import ScionSprite, { animFor, lookOf, type Anim } from "./ScionSprite";
 import { spriteOf } from "./battleSprites";
 import { BattleLine } from "./LogIcons";
 import { statusAbout, statusLook, tintOf } from "./statusLook";
-import { injuryCue, playSounds, soundsOf } from "./sfx";
+import { canPlay, injuryCue, playSounds, soundsOf } from "./sfx";
+import { playTurnChime } from "./songs";
 import { uiSound } from "./uiSound";
-import { telegraphed } from "./telegraph";
+import { telegraphed, windingUp } from "./telegraph";
+import { moveTip } from "./moves";
 import "./BattleScreen.css";
 
 type Event = Replay["frames"][number]["ev"][number];
@@ -41,6 +43,17 @@ export const ENDING_PAUSE_MS = 2000;
 export const SPEEDS = [1, 2, 4] as const;
 
 const words = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** "TP: Aldric +12, Mara +5": who gained TP between two vitals snapshots, or "". */
+export function tpGains(before: ReadonlyMap<number, Vitals> | undefined, after: ReadonlyMap<number, Vitals> | undefined, name: (id: number) => string): string {
+  if (!before || !after) return "";
+  const up: string[] = [];
+  for (const [id, v] of after) {
+    const gain = v[3] - (before.get(id)?.[3] ?? v[3]);
+    if (gain > 0) up.push(`${name(id).split(" ")[0]} +${gain}`);
+  }
+  return up.length ? `TP: ${up.join(", ")}` : "";
+}
 /** An ability's name: a Job's active or an item by its content name, anything else from its id. */
 export const abilityName = (id: string): string => Content.ACTIVE_BY_ID.get(id)?.name ?? Content.CONSUMABLE_BY_ID.get(id)?.name ?? words(id.replace(/^item:/, ""));
 
@@ -214,6 +227,11 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   }, [states, at, held, injury, impacted, strikes]);
   // A turn waiting on this seat's command is the one on screen.
   const commanding = live?.turn && at >= last ? live.turn : null;
+  // A soft chime as one of this seat's Scions comes up to act (Josh 2026-12-02).
+  const chimeFor = commanding ? `${at}:${commanding.unit}` : null;
+  useEffect(() => {
+    if (chimeFor && sound && canPlay()) playTurnChime(sound);
+  }, [chimeFor, sound]);
   const actor = commanding?.unit ?? actorOf(ev);
   const name = (id: number) => units.get(id)?.name ?? "someone";
   const pops = popsOf(ev, at, units);
@@ -244,12 +262,15 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     .flatMap((f, i) => {
       const turn = logFrom + i;
       const upTo = held && turn === at - 1 ? f.ev.indexOf(injury!) : -1;
-      return (upTo >= 0 ? f.ev.slice(0, upTo) : f.ev).map((e) => [turn, e] as const);
-    })
-    .filter(([, e]) => e.t !== "turn");
+      const shown: (readonly [number, Event | string])[] = (upTo >= 0 ? f.ev.slice(0, upTo) : f.ev).filter((e) => e.t !== "turn").map((e) => [turn, e] as const);
+      // The TP the turn brought (Josh 2026-12-02: "TP Gains in Combat Log"), read off the vitals.
+      const gains = upTo >= 0 ? "" : tpGains(states[turn], states[turn + 1], name);
+      return gains ? [...shown, [turn, gains] as const] : shown;
+    });
 
   // Its card stays until it is put away (Josh 2026-11-03: it stayed "til someone else takes a turn").
   const [doneAt, setDoneAt] = useState(-1);
+  const winding = useMemo(() => windingUp(replay, at), [replay, at]);
   const mine = injury?.t === "injury" && units.get(injury.target)?.house === (view.me ?? 0);
   useEffect(() => {
     // A fight being fought only plays forward (Josh 2026-11-03: "I don't know if we need all this replay
@@ -281,7 +302,9 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   }
   const aimable = (c: Cell) => (aiming ? aiming.cells.findIndex((x) => same(x, c)) : -1);
   // An area choice lights everything it would cover from the cell under the cursor.
-  const splash = aiming?.covers ? aiming.covers(aiming.cells[aiming.cursor]!) : [];
+  // A line under the pointer lights its row before it is chosen (Josh 2026-12-02).
+  const [preview, setPreview] = useState<Cell[] | null>(null);
+  const splash = aiming?.covers ? aiming.covers(aiming.cells[aiming.cursor]!) : aiming ? [] : (preview ?? []);
   const splashed = (c: Cell) => splash.some((x) => same(x, c));
   /** The cell a click on `u` aims at: the first of theirs the choice can go to. */
   const aimOn = (u: ReplayUnit): Cell | undefined => {
@@ -440,7 +463,8 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
         const x = i % COLS;
         const row = Math.floor(i / COLS);
         const col = s === "enemy" ? COLS - 1 - x : x;
-        const marked = warned.has(`${s}:${col}:${row}`);
+        const coming = warned.get(`${s}:${col}:${row}`);
+        const marked = coming !== undefined;
         const k = aimable({ side: s, col, row });
         const cls = `sp-cell${marked ? " is-telegraphed" : ""}${k >= 0 ? " is-target" : ""}${k >= 0 && k === aiming?.cursor ? " is-cursor" : ""}${splashed({ side: s, col, row }) ? " is-splash" : ""}`;
         return (
@@ -448,6 +472,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             key={i}
             className={cls}
             style={{ gridColumn: x + 1, gridRow: row + 1 }}
+            title={coming ? `Coming: ${moveTip(coming)}` : undefined}
             onClick={k >= 0 ? () => fire({ side: s, col, row }) : undefined}
             onMouseEnter={k >= 0 && aiming && k !== aiming.cursor ? () => moveCursor(k) : undefined}
           />
@@ -532,9 +557,14 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             const look = scionOf ? lookOf(scionOf, view.houses[scionOf.house]?.colors, view.items) : null;
             const sprite = spriteOf(u);
             return (
-              <li key={i} className={`sp-order__slot sp-order__slot--${u.side}${i === 0 ? " is-now" : ""}`} title={`${u.name}${o.charge ? ": a spell lands" : ""}`}>
+              <li
+                key={i}
+                className={`sp-order__slot sp-order__slot--${u.side}${i === 0 ? " is-now" : ""}${o.charge ? " is-charge" : ""}`}
+                title={o.charge ? `${u.name}'s ${winding.get(u.id) ? moveTip(winding.get(u.id)!.ability) : "charged move"} lands here` : u.name}
+              >
                 {look ? <ScionSprite look={look} size={28} /> : sprite ? <img src={sprite.url} alt="" draggable={false} /> : <span>{initials(u.name)}</span>}
-                {o.charge ? <i aria-hidden="true">✦</i> : null}
+                {/* A charging move holds its place on the turn order (Josh 2026-12-02: "a little glowing C icon"). */}
+                {o.charge ? <i className="sp-order__charge" aria-label="charging">C</i> : null}
                 <small>{u.name.split(" ")[0]}</small>
               </li>
             );
@@ -553,15 +583,15 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             <DiceTray key={at} ev={ev} name={name} speed={speed} />
             <ol className={`sp-battle__log${fullLog ? " is-full" : ""}`} aria-label="Battle log" ref={log}>
               {lines.map(([turn, e], i) => (
-                <li key={`${turn}:${i}`} className={`sp-logline${turn === at - 1 ? " is-now" : ""}`}>
+                <li key={`${turn}:${i}`} className={`sp-logline${turn === at - 1 ? " is-now" : ""}${typeof e === "string" ? " is-tp" : ""}`} title={typeof e !== "string" && (e.t === "use" || e.t === "charge") ? moveTip(e.ability) : undefined}>
                   <small>{turn + 1}. </small>
-                  <BattleLine
+                  {typeof e === "string" ? <span className="sp-logline__text">{e}</span> : <BattleLine
                     e={e}
                     text={replayLine(replay, e).replace(/\b(uses|begins) ([a-z_:]+)/, (_, v: string, id: string) => `${v} ${abilityName(id)}`)}
                     replay={replay}
                     view={view}
                     ability={usedIn(replay.frames[turn]?.ev)}
-                  />
+                  />}
                 </li>
               ))}
             </ol>
@@ -653,6 +683,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             turn={commanding}
             name={name(commanding.unit)}
             at={{ side: "party", col: vit.get(commanding.unit)?.[5] ?? 0, row: vit.get(commanding.unit)?.[6] ?? 0 }}
+            preview={setPreview}
             aiming={aiming}
             aim={setAiming}
             send={(c) => {

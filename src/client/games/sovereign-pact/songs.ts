@@ -141,3 +141,34 @@ export function playSong(id: string, volume: number): void {
     }
   });
 }
+
+/**
+ * A slight chime when one of your Scions' turns comes up in a battle you command (Josh 2026-12-02): two soft
+ * bell tones a fifth apart, dying away in under a second, quieter than the blows.
+ */
+export function playTurnChime(volume: number): void {
+  if (volume <= 0) return;
+  mixer.play((a, dest, start) => {
+    const out = a.createGain();
+    out.gain.value = Math.min(1, volume) * 0.12;
+    out.connect(dest);
+    [659.25, 987.77].forEach((hz, i) => {
+      const t = start + i * 0.09;
+      const env = a.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(1, t + 0.005);
+      env.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+      env.connect(out);
+      for (const [mult, g] of [[1, 0.7], [2.76, 0.18]] as const) {
+        const o = a.createOscillator();
+        o.type = "sine";
+        o.frequency.setValueAtTime(hz * mult, t);
+        const gg = a.createGain();
+        gg.gain.value = g;
+        o.connect(gg).connect(env);
+        o.start(t);
+        o.stop(t + 1);
+      }
+    });
+  });
+}

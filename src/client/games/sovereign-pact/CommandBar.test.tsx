@@ -129,3 +129,15 @@ describe("commanding a turn (§15.5)", () => {
     expect(send).toHaveBeenCalledWith({ action: { do: "combo", moves: ["jab", "jab", "jab", "flurry"], target: foe } });
   });
 });
+
+describe("showing where a move lands (Josh 2026-12-02)", () => {
+  it("lights the enemy row a line move runs along while it is under the pointer", () => {
+    setup((unit, foe) => ({ ...turnOf(unit, foe), abilities: [...turnOf(unit, foe).abilities, { id: "cleave", name: "Impale", mp: 0, tp: 25, why: null, aim: "self" }] }));
+    fireEvent.click(screen.getByRole("button", { name: "Warfare ▸" }));
+    const before = document.querySelectorAll(".sp-grid--enemy .sp-cell.is-splash").length;
+    fireEvent.mouseEnter(screen.getByRole("button", { name: /^Impale/ }));
+    expect(document.querySelectorAll(".sp-grid--enemy .sp-cell.is-splash").length).toBe(before + 3);
+    fireEvent.mouseLeave(screen.getByRole("button", { name: /^Impale/ }));
+    expect(document.querySelectorAll(".sp-grid--enemy .sp-cell.is-splash").length).toBe(before);
+  });
+});

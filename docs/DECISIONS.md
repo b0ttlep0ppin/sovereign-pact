@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-02 (implementation, 10c): reading a battle
+- **Warned attacks say what is coming**: hovering a striped cell gives the move's name and what it does ("Pile On: 90% damage to the front of every row; winds up first."). A creature's moves carry no text in the content, so it is read off their data (`moves.ts`); a Job's abilities use their own text. Log lines for a move used or begun carry the same hover.
+- **Charging on the turn order**: a move being charged holds its place with a small glowing C, and its hover says whose move lands there.
+- **TP in the log**: each turn ends with one line of who gained TP ("TP: Aldric +12, Mara +5"), read off the vitals, so nothing is added to a save.
+- **Attack and Defend explain themselves**, with the numbers from tuning: Defend halves physical blows, eases injury rolls a step and costs 60 CT. Attack says how dual wielding works: on a plain Attack the off hand strikes the same foe at 50% power (80% with Dual Wield Mastery); skills use the main hand. The other plain commands carry a hover too.
+- **A turn chime**: two soft bell tones when one of your Scions comes up to act in a fight you command, at the sound effects volume. Reading: synthesized, since BOOM's construction kits have no bell, and Josh's no-chimes ruling was for learning abilities.
+- **Where a move lands**: a line move (Impale, Lance) lights the enemy row it runs along while it is under the pointer; a row, rank, band or burst aimed at one foe lights everything it covers while aiming.
+
 ## 2026-12-02 (implementation, 10b): what the town and the battle show, second batch
 - **Weapon properties fit their weapon** (Josh: "2 handed weapons shouldn't be twinned, other trait sanity checks"). A property can now name the weapons it rolls on (`weapons`): Twinned only on one-handers, Returning only on thrown weapons, Reaching only on blades of melee reach, Riposting on anything but a ranged weapon. Items already made keep what they rolled. Twinned and Returning still wait on their effect.
 - **Buildings say what they do**: hovering one gives its level's text, the upgrade under way, and what a Scion stationed there gains. The building's own title had been hiding the station text.

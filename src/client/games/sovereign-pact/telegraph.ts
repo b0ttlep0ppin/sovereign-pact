@@ -26,23 +26,27 @@ export function telegraphCells(shape: string | undefined, at: Cell, userRow?: nu
   return cells.length ? cells : [at];
 }
 
-/** Every cell marked by a telegraphed attack still winding up after `at` frames, as "side:col:row". */
-export function telegraphed(replay: Replay, at: number, vit: ReadonlyMap<number, Vitals>): Set<string> {
-  const winding = new Map<number, { ability: string; target: Cell }>();
+/** What each unit is winding up after `at` frames: its ability, and whether it was telegraphed. */
+export function windingUp(replay: Replay, at: number): Map<number, { ability: string; target: Cell; telegraph: boolean }> {
+  const winding = new Map<number, { ability: string; target: Cell; telegraph: boolean }>();
   for (const f of replay.frames.slice(0, at)) {
     for (const e of f.ev) {
-      if (e.t === "charge") {
-        if (e.telegraph) winding.set(e.unit, e);
-        else winding.delete(e.unit);
-      } else if (e.t === "use") winding.delete(e.unit);
+      if (e.t === "charge") winding.set(e.unit, { ability: e.ability, target: e.target, telegraph: e.telegraph });
+      else if (e.t === "use" || e.t === "cancel") winding.delete(e.unit);
     }
   }
-  const out = new Set<string>();
-  for (const [unit, c] of winding) {
+  return winding;
+}
+
+/** Every cell marked by a telegraphed attack still winding up after `at` frames, as "side:col:row", with the ability that will strike it. */
+export function telegraphed(replay: Replay, at: number, vit: ReadonlyMap<number, Vitals>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [unit, c] of windingUp(replay, at)) {
+    if (!c.telegraph) continue;
     const v = vit.get(unit);
     // Struck down, frozen or broken out of it: the wind-up is lost.
     if (!v || !(v[7] & FLAG.charging)) continue;
-    for (const cell of telegraphCells(SHAPES.get(c.ability), c.target, v[6])) out.add(`${cell.side}:${cell.col}:${cell.row}`);
+    for (const cell of telegraphCells(SHAPES.get(c.ability), c.target, v[6])) out.set(`${cell.side}:${cell.col}:${cell.row}`, c.ability);
   }
   return out;
 }
