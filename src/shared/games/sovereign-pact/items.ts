@@ -4,7 +4,7 @@
 import type { Rng } from "../../rng.ts";
 import { CHANGE_BY_ID, ITEM_BASE_BY_ID, NAMED_BY_ID, PROPERTIES, PROPERTY_BY_ID, type ArmorClass, type ItemBase, type PropertyDef, type PropertyOn } from "./content.ts";
 import { jobStat } from "./formulas.ts";
-import { jobOf, mayWear, mayWield } from "./progression.ts";
+import { jobOf, mayShield, mayWear, mayWield } from "./progression.ts";
 import { type GearSlot, type Item, type ItemTier, type Location, type Person, type SovState } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 import type { Weapon } from "./combat/types.ts";
@@ -152,7 +152,7 @@ export function cannotEquip(s: Pick<SovState, "items">, p: Person, item: Item, s
   // A Change takes some slots away: a Wyrmling has no hands for a sword (§9.6).
   if (p.change && !CHANGE_BY_ID.get(p.change.id)?.slots.includes(slot)) return "the Change leaves no room for it";
   if (b.slot === "main" && !mayWield(p, b.type, b.hands ?? 1)) return "the Job forbids it";
-  if (b.type === "shield" && !jobOf(p)?.shields) return "the Job forbids shields";
+  if (b.type === "shield" && !mayShield(p)) return "the Job forbids shields";
   if (b.type === "thrown" && !mayWield(p, "thrown", 1)) return "the Job forbids it";
   if (b.armor && !mayWear(p, b.armor as ArmorClass)) return "too heavy for the Job";
   if (slot === "off") {

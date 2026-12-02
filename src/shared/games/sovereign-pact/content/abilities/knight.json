@@ -19,6 +19,9 @@
     {"id": "commanding_presence", "name": "Commanding Presence", "points": 2, "jp": 200, "text": "Allies in your column: physical accuracy +Sagacity/5 %.", "mods": {"commandingPresence": 1}},
     {"id": "shieldbearer", "name": "Shieldbearer", "points": 1, "jp": 100, "text": "Guard chance +Resilience/4 % with a shield.", "mods": {"shieldbearer": 1}},
     {"id": "heavy_step", "name": "Heavy Step", "points": 1, "jp": 150, "text": "No evasion penalty from heavy armor.", "mods": {"heavyStep": 1}},
-    {"id": "bodyguard", "name": "Bodyguard", "points": 3, "jp": 300, "text": "Adjacent allies' single-target weight −30%, yours +30%.", "mods": {"bodyguard": 1}}
+    {"id": "bodyguard", "name": "Bodyguard", "points": 3, "jp": 300, "text": "Adjacent allies' single-target weight −30%, yours +30%.", "mods": {"bodyguard": 1}},
+    {"id": "equip_swords", "name": "Equip Swords", "points": 1, "jp": 100, "text": "Wield swords in any Job.", "mods": {"wield.sword": 1}},
+    {"id": "equip_spears", "name": "Equip Spears", "points": 1, "jp": 100, "text": "Wield spears in any Job.", "mods": {"wield.spear": 1}},
+    {"id": "equip_shields", "name": "Equip Shields", "points": 1, "jp": 150, "text": "Carry a shield in any Job.", "mods": {"wield.shield": 1}}
   ]
 }

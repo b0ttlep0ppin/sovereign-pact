@@ -28,6 +28,8 @@
     {"id": "veteran", "name": "Veteran", "points": 2, "jp": 150, "text": "A Guile % chance to shrug off a bad event outcome once per expedition.", "mods": {"veteran": 1}},
     {"id": "hold_fast", "name": "Hold Fast", "points": 1, "jp": 50, "text": "Defending restores 5% of max HP.", "mods": {"defendHpPct": 5}},
     {"id": "weapon_drill", "name": "Weapon Drill", "points": 1, "jp": 100, "text": "Accuracy +5% with melee weapons.", "mods": {"meleeAccuracy": 5}},
-    {"id": "battle_hardened", "name": "Battle Hardened", "points": 2, "jp": 200, "text": "TP gain +25% when hit.", "mods": {"tpWhenHitPct": 25}}
+    {"id": "battle_hardened", "name": "Battle Hardened", "points": 2, "jp": 200, "text": "TP gain +25% when hit.", "mods": {"tpWhenHitPct": 25}},
+    {"id": "equip_axes", "name": "Equip Axes", "points": 1, "jp": 100, "text": "Wield axes in any Job.", "mods": {"wield.axe": 1}},
+    {"id": "equip_heavy_armor", "name": "Equip Heavy Armor", "points": 2, "jp": 200, "text": "Wear heavy armor in any Job.", "mods": {"wear.heavy": 1}}
   ]
 }

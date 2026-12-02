@@ -21,6 +21,7 @@
     {"id": "quickcast", "name": "Quickcast", "points": 3, "jp": 300, "text": "Charge times −25%.", "mods": {"chargePct": -25}},
     {"id": "glass_cannon", "name": "Glass Cannon", "points": 1, "jp": 150, "text": "Spell damage +15%; Head Durability −20%.", "mods": {"spellPct": 15, "headDurabilityPct": -20}},
     {"id": "quiet_mind", "name": "Quiet Mind", "points": 1, "jp": 50, "text": "Defending restores 5% of max MP.", "mods": {"defendMpPct": 5}},
-    {"id": "mana_font", "name": "Mana Font", "points": 2, "jp": 200, "text": "MP +2 per 100 ticks.", "mods": {"mpPer100": 2}}
+    {"id": "mana_font", "name": "Mana Font", "points": 2, "jp": 200, "text": "MP +2 per 100 ticks.", "mods": {"mpPer100": 2}},
+    {"id": "equip_staves", "name": "Equip Staves", "points": 1, "jp": 100, "text": "Wield staves in any Job.", "mods": {"wield.staff": 1}}
   ]
 }

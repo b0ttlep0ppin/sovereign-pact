@@ -48,6 +48,19 @@ describe("buying abilities", () => {
     expect(who(u, p.id).job).toBe("magus");
   });
 
+  it("lets an Equip passive open a weapon or armor to any Job, and takes the gear off with it (Josh 2026-12-02)", () => {
+    const { s, p } = town(0);
+    const i = s.people.findIndex((x) => x.id === p.id);
+    s.people[i] = { ...s.people[i]!, job: "magus", jp: { ...s.people[i]!.jp, magus: 0 }, learned: ["equip_axes"], gear: {} };
+    const axe = mint(s, "axe", 0, 1);
+    expect(refuse(s, "p1", { type: "equip", person: p.id, item: axe.id, slot: "main" })).toMatch(/forbids/);
+    let t = move(s, "p1", { type: "passive", person: p.id, ability: "equip_axes", on: true });
+    t = move(t, "p1", { type: "equip", person: p.id, item: axe.id, slot: "main" });
+    expect(who(t, p.id).gear.main).toBe(axe.id);
+    t = move(t, "p1", { type: "passive", person: p.id, ability: "equip_axes", on: false });
+    expect(who(t, p.id).gear.main).toBeUndefined();
+  });
+
   it("only for the House's own Scions, only in the Settlement Phase, and not once sealed", () => {
     const { s, p } = town(500);
     expect(refuse(s, "p2", { type: "learn", person: p.id, ability: "heavy_blow" })).toMatch(/own Scions/);
