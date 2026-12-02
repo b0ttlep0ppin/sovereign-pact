@@ -8,6 +8,9 @@ import type { AbilityDef, Battle, Combatant, SongLayer } from "./types.ts";
 
 const scaled = (mods: Record<string, number>, k: number) => Object.fromEntries(Object.entries(mods).map(([m, v]) => [m, Math.round(v * k)]));
 
+/** An instrument's lift to a singer's songs; none with hands that cannot play (Crushed fingers, a mangled hand). */
+export const songMult = (u: Combatant): number => (u.mods.noInstruments ? 1 : 1 + (u.mods.songPct ?? 0) / 100);
+
 /** Crescendo (§12.11): at the Minstrel's turn, each layer that has played 300 ticks swells by half, once. */
 export function crescendo(b: Battle, u: Combatant): void {
   if (!u.mods.crescendo || !u.songs) return;
@@ -18,7 +21,7 @@ export function crescendo(b: Battle, u: Combatant): void {
     (u.swelled ??= []).push(layer);
     for (const t of b.units) {
       const s = t.statuses.find((x) => x.id === id && x.src === u.id);
-      if (s) addStatus(b, t, id, 0, { src: u.id, mods: scaled(song.mods, (hasStatus(t, "deaf") ? 0.5 : 1) * (1 + TUNING.combat.minstrel.crescendoPct / 100)) });
+      if (s) addStatus(b, t, id, 0, { src: u.id, mods: scaled(song.mods, (hasStatus(t, "deaf") ? 0.5 : 1) * songMult(u) * (1 + TUNING.combat.minstrel.crescendoPct / 100)) });
     }
   }
 }
@@ -40,7 +43,7 @@ export function playSong(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef): voi
   const hearers = standing(b, side).filter((t) => carries || !hasStatus(t, "deaf"));
   for (const t of hearers) {
     const half = hasStatus(t, "deaf") ? 0.5 : 1;
-    addStatus(b, t, ab.id, 0, { src: u.id, mods: scaled(mods, half) });
+    addStatus(b, t, ab.id, 0, { src: u.id, mods: scaled(mods, half * songMult(u)) });
     for (const s of ab.statuses ?? []) if (!s.tag || t.tags.includes(s.tag)) tryStatus(b, rng, t, s.id, s.chance, s.ticks, s.value);
   }
   // Heartstring: replacing a layer steadies every ally.

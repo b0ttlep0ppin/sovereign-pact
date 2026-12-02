@@ -1169,7 +1169,7 @@ Enemies have a role and a small priority list, the same gambit format Sorties us
 
 - [DECIDED] **Base Jobs** (available at promotion): Soldier, Knight, Magus, Soothsayer, Vagabond, Pugilist, Minstrel, Gambler.
 - **Advanced Jobs** unlock per Scion by JP in prerequisites: **Ravager** (Soldier 400), **Sword Saint** (Soldier 400 + Knight 400), **Abjurer** (Soothsayer 400 + Magus 200), **Conjurer** (Magus 400 + Soothsayer 200), **Tinkerer** (Vagabond 400 + Gambler 200), **Alterer** (Soothsayer 400 + Vagabond 400, *or* any Bloodline, *or* an event). Mentors can teach an advanced Job's JP directly, so **trained Scions reach advanced Jobs much sooner** [DECIDED]: a recruit who studies under a Sword Saint Mentor can be promoted already holding the prerequisite JP.
-- **JP** [DECIDED]: earned in the current primary Job: ~50 per battle won, ~150 per expedition (halved by Josh 2026-11-02), 25 per Sortie, Study/Train per §8.3. Actives cost 50–400 JP, passives 100–300. A Job is **mastered** at all abilities bought (about 2,500 JP). Mastery grants the Job's **mastery passive** permanently (free, no budget).
+- **JP** [DECIDED]: earned in the current primary Job: ~50 per battle won, ~150 per expedition (halved by Josh 2026-11-02), 25 per Sortie, Study/Train per §8.3. Actives cost 50–400 JP, passives 100–300 (the defend passives Quiet Mind and Hold Fast 50, Josh 2026-12-02). A Job is **mastered** at all abilities bought (about 2,500 JP). Mastery grants the Job's **mastery passive** permanently (free, no budget).
 - **Passive budget** [DECIDED]: **5 points at level 1, +1 every 6 levels** (6 at level 6, 7 at 12, 8 at 18, 9 at 24, **10 at level 30**), +1 from The World, +1 from certain consumables and events, −1 from some Curses. Passives cost **1–3 points**: most are 1–2 (a plain bonus is 1, a strong conditional bonus is 2), and 3 is reserved for build-defining ones (Quickcast, Bodyguard, Lifeline, One Cut, Counterspell, Quick Rites, Hybrid, Finale, Fortune Favors). The primary Job's **innate passives** are free while in that Job. Tune by playtest; the implementer should expose the base and per-level values in the tuning table.
 - **Secondary set:** any Job with at least one active bought. Its actives use the Scion's current stats and the primary Job's multipliers (so a Magus using Warfare hits weakly).
 - **Costs:** MP (persists across the expedition), TP (per battle), sometimes HP; **CT** is 100 unless stated. **Charge** is in ticks before Acuity (§7.3).
@@ -1194,7 +1194,7 @@ Enemies have a role and a small priority list, the same gambit format Sorties us
 | Soothsayer | Sagacity ×1.2, MP ×1.15 | staves, maces; light/medium armor | Meditation: MP +3 per 100 ticks | Second Sight: injury rolls of adjacent allies +1 step |
 | Vagabond | Guile ×1.2, Speed +1 | knives, bows, swords (one-hand); light armor | Quick Hands: items cost 60 CT | Shadowstep: first Move each battle is free |
 | Pugilist | Might ×1.1, Guile ×1.1, Speed +1 | unarmed, knuckles, staves; light armor | Flow: TP +10 per hit instead of +10 shared | Iron Body: Arms and Legs Durability +15% |
-| Minstrel | Sagacity ×1.1, Guile ×1.1 | instruments (two-hand), knives; light armor | Perfect Pitch: songs cost 25 CT | Encore: a fourth layer slot |
+| Minstrel | Sagacity ×1.1, Guile ×1.1 | knives, bows, crossbows, with an instrument worn as an accessory (Josh 2026-12-02); light armor | Perfect Pitch: songs cost 25 CT | Encore: a fourth layer slot |
 | Gambler | Guile ×1.15, Acuity ×1.05 | knives, thrown, pistols-as-crossbows; light/medium armor | Cast Lots (§12.2) | House Edge: Double Down fizzles only at −5 or lower |
 | Ravager | Might ×1.3, HP ×1.15, Resilience ×0.9 | two-handed only (greatsword, greataxe, maul); medium armor, no shield | Ironhide: Body and Arms injury rolls +1 step | Deathless: once per battle survive a Death result as Mortal wound |
 | Sword Saint | Might ×1.2, Guile ×1.1 | swords only (one or two-hand); medium armor | Focus: TP +5 per 100 ticks | Iaijutsu: the first sword technique each battle costs no TP |
@@ -1590,7 +1590,7 @@ Each Job has a sprite outfit (LPC layers) applied over the Scion's body; the pla
 | Crossbow | 2h | 110 / 80 / 10 | ranged | even | Slow reload: 120 CT basic attack; Tinkerer Bolt ignores this |
 | Thrown (off-hand) | off | 70 / 90 / 5 | lob | even | Consumed unless retrieved; Gambler Knife Toss |
 | Staff | 2h | 60 / 90 / 2 | melee | even | +MP, +spell power |
-| Instrument | 2h | 40 / 90 / 0 | — | — | Enables songs; Minstrel damage is Sagacity-scaled |
+| Instrument | accessory | — | — | — | Worn, not wielded (Josh 2026-12-02): songs its wearer plays +20% |
 | Shield (off) | off | — | — | — | Guard chance 15–35% by size; Shield Bash, Shield Wall; heavy |
 
 - [DECIDED] **Dual wield any one-hand weapons:** a Scion whose Job allows dual wield may pair any two one-hand weapons (sword and axe, mace and knife, two swords), not only knives. The off-hand weapon hits at 50% (80% with Dual Wield Mastery); both weapons' on-hit effects and properties apply, which is the point of pairing a Bleeding knife with a Draining sword. Knives alone keep their +TP bonus when paired. Clumsy doubles the penalty, Ambidextrous removes it.

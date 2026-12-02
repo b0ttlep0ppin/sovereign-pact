@@ -172,14 +172,15 @@
     {
       "id": "minstrel",
       "name": "Minstrel",
-      "starter": "instrument",
+      "starter": "bow",
+      "starterAcc": "instrument",
       "set": "Symphony",
       "advanced": false,
       "mult": {
         "sagacity": 1.1,
         "guile": 1.1
       },
-      "weapons": ["instrument", "knife"],
+      "weapons": ["knife", "bow", "crossbow"],
       "armor": "light",
       "shields": false,
       "innate": {

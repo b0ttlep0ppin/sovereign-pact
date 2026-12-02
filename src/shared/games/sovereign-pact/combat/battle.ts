@@ -12,7 +12,7 @@ import { canShift, feralPick, graft, revert, shift } from "./forms.ts";
 import { keepParts, missingParts, offerParts, spendParts } from "./parts.ts";
 import { crescendo, playSong } from "./songs.ts";
 import { atCap, deathThroes, devour, hasRoom, openingSummons, raise, sacrifice, summon } from "./summons.ts";
-import { affinityMult, knit, offHandStrike, strike } from "./damage.ts";
+import { affinityMult, knit, mend, offHandStrike, strike } from "./damage.ts";
 import { hasStatus, isFree, standing } from "./grid.ts";
 import { kill } from "./injury.ts";
 import { cannotUseItem, itemAbility, spendItem } from "./items.ts";
@@ -201,6 +201,9 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action): void {
     cost = (u.mods.defendCost ?? C.cost.defend) + (u.mods.restCt ?? 0);
     u.defending = true;
     b.events.push({ t: "defend", unit: u.id });
+    // Quiet Mind and Hold Fast (Josh 2026-12-02): a cheap passive that gives back a little on Defend.
+    if (u.mods.defendMpPct && u.maxMp) u.mp = Math.min(u.maxMp, u.mp + Math.max(1, Math.round((u.maxMp * u.mods.defendMpPct) / 100)));
+    if (u.mods.defendHpPct) mend(b, u, u.id, Math.max(1, Math.round((u.maxHp * u.mods.defendHpPct) / 100)));
   } else if (action.do === "item") {
     cost = useItem(b, rng, u, action.item, action.target);
   } else if (action.do === "combo") {
