@@ -7,7 +7,8 @@ import { enemyCombatant, newBattle } from "./build.ts";
 import { chargeTicks, forecast, moveCost } from "./clock.ts";
 import { baseDamage, columnMod, hitChance, rollLocation, strike } from "./damage.ts";
 import { standardParty } from "./fixtures.ts";
-import { holds } from "./gambits.ts";
+import { choose, holds } from "./gambits.ts";
+import { knownCondition } from "./conditions.ts";
 import { meleeTargets, pickWeighted } from "./grid.ts";
 import { addStatus } from "./status.ts";
 import { singleTargets } from "./targets.ts";
@@ -286,5 +287,23 @@ describe("gambit conditions (§14.1)", () => {
     addStatus(b, u, "marked");
     expect(holds(b, e, "enemy.marked")).toBe(true);
     expect(holds(b, u, "nonsense")).toBe(false);
+  });
+
+  it("reads a body part's armor, and gambits aim at the ally most worn there (Josh 2026-12-04)", () => {
+    const u = scion(1, 0, 3);
+    const v = scion(2, 0, 4);
+    const b = battle(u, v, enemy(9, 0, 3));
+    expect(holds(b, u, "ally.arms<0.3")).toBe(false);
+    v.dur!.arms = Math.floor(v.maxDur!.arms * 0.2);
+    expect(holds(b, u, "ally.arms<0.3")).toBe(true);
+    expect(holds(b, u, "ally.dur<0.3")).toBe(true);
+    expect(holds(b, u, "ally.legs<0.3")).toBe(false);
+    expect(holds(b, u, "self.dur<0.3")).toBe(false);
+    expect(knownCondition("ally.head<0.3")).toBe(true);
+    const rng = createRng(1);
+    expect(choose(rng, u, [u, v], "ally_worst_arms")?.id).toBe(2);
+    expect(choose(rng, u, [u, v], "ally_lowest_durability")?.id).toBe(2);
+    u.dur!.legs = 0;
+    expect(choose(rng, u, [u, v], "ally_worst_legs")?.id).toBe(1);
   });
 });

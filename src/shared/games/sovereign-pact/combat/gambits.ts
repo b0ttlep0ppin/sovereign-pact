@@ -6,7 +6,7 @@ import { TUNING } from "../tuning.ts";
 import { abilityOf, cannotUse, type Action } from "./battle.ts";
 import { roomFor } from "./bosses.ts";
 import { canShift } from "./forms.ts";
-import { holds } from "./conditions.ts";
+import { durFrac, holds } from "./conditions.ts";
 import { cannotUseItem, itemAbility, itemPlan } from "./items.ts";
 import { fallen, hasRoom, prey } from "./summons.ts";
 
@@ -26,7 +26,7 @@ const frac = (u: Combatant) => (u.maxHp ? u.hp / u.maxHp : 1);
 const foes = (b: Battle, u: Combatant) => standing(b, other(allegiance(u)));
 
 /** Every gambit target rule `choose` knows (anything else falls back to the column rule). */
-export const TARGET_RULES = ["column_weighted", "lob", "nearest", "lowest_hp", "ally_lowest_hp", "lowest_sanity", "marked", "rooted", "charging", "ally_down", "highest_might", "lowest_durability", "densest_row", "densest_cluster", "part", "empty_cell", "back_random", "self", "random"];
+export const TARGET_RULES = ["column_weighted", "lob", "nearest", "lowest_hp", "ally_lowest_hp", "lowest_sanity", "marked", "rooted", "charging", "ally_down", "highest_might", "lowest_durability", "ally_lowest_durability", "ally_worst_head", "ally_worst_body", "ally_worst_arms", "ally_worst_legs", "densest_row", "densest_cluster", "part", "empty_cell", "back_random", "self", "random"];
 
 /** Picks one of `candidates` by a gambit target rule (§14.1). */
 export function choose(rng: Rng, u: Combatant, candidates: Combatant[], rule: string): Combatant | undefined {
@@ -60,6 +60,14 @@ export function choose(rng: Rng, u: Combatant, candidates: Combatant[], rule: st
     case "lowest_durability":
       // A bruiser goes for the weakest location it can reach (§14.3).
       return by((x) => Math.min(1, ...Object.entries(x.dur ?? {}).map(([k, v]) => v / (x.maxDur?.[k as Location] || 1))));
+    case "ally_lowest_durability":
+      return by((x) => durFrac(x));
+    case "ally_worst_head":
+    case "ally_worst_body":
+    case "ally_worst_arms":
+    case "ally_worst_legs":
+      // The ally whose armor at that place is most worn (Josh 2026-12-04: "targeting condition for body part durability").
+      return by((x) => durFrac(x, rule.slice("ally_worst_".length) as Location));
     case "densest_row":
     case "densest_cluster":
       // The one with the most of its side around it (rows for densest_row, the 3×3 for a cluster).
@@ -84,7 +92,7 @@ export function choose(rng: Rng, u: Combatant, candidates: Combatant[], rule: st
 }
 
 /** Rules that pick a place or a body rather than a foe to strike, which Provoke leaves alone. */
-const UNPROVOKED = new Set(["densest_row", "densest_cluster", "empty_cell", "back_random", "part", "self", "ally_lowest_hp", "ally_down", "charging", "marked", "rooted"]);
+const UNPROVOKED = new Set(["ally_lowest_durability", "ally_worst_head", "ally_worst_body", "ally_worst_arms", "ally_worst_legs", "densest_row", "densest_cluster", "empty_cell", "back_random", "part", "self", "ally_lowest_hp", "ally_down", "charging", "marked", "rooted"]);
 
 /**
  * Provoke (§12.4, Josh 2026-12-02): a foe picking a single target goes for a Provoker this % of the time,
