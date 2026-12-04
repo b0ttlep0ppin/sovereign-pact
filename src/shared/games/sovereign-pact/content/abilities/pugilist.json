@@ -7,7 +7,7 @@
     {"id": "high_kick", "name": "High Kick", "jp": 100, "text": "Head-aimed 90%. Combo: a kick toward Dragon Kick (kick, kick, jab).", "shape": "single", "side": "foe", "power": 0.9, "tp": 15, "move": {"tag": "kick"}, "aim": "head"},
     {"id": "grapple", "name": "Grapple", "jp": 150, "text": "The target cannot Move until its next turn. Combo: two Grapples make a Spine Breaker.", "shape": "single", "side": "foe", "power": 0.5, "tp": 15, "move": {"tag": "grapple"}, "statuses": [{"id": "rooted", "chance": 100, "ticks": 100}]},
     {"id": "throw", "name": "Throw", "jp": 150, "text": "80% damage (moving the target comes later). Combo: counts toward Hundred Fists.", "shape": "single", "side": "foe", "power": 0.8, "tp": 20, "move": {"tag": "grapple"}},
-    {"id": "breath", "name": "Breath", "jp": 100, "text": "Steady yourself: TP +15, and until your next turn Stun and Knockdown cannot take you. Combo: counts toward Hundred Fists.", "shape": "self", "side": "self", "power": 0, "kind": "support", "mp": 10, "move": {"tag": "breath"}, "cure": ["stun", "knockdown"], "ward": true, "tpGrant": 15},
+    {"id": "breath", "name": "Breath", "jp": 100, "text": "Steady yourself: TP +15, and the next Stun or Knockdown that would take you is turned away, however long it takes to come. Combo: counts toward Hundred Fists.", "shape": "self", "side": "self", "power": 0, "kind": "support", "mp": 10, "move": {"tag": "breath"}, "cure": ["stun", "knockdown"], "ward": true, "tpGrant": 15},
     {"id": "palm_strike", "name": "Palm Strike", "jp": 100, "text": "Body 100%; Readiness damage 15. Combo: counts toward Hundred Fists.", "shape": "single", "side": "foe", "power": 1, "tp": 15, "move": {"tag": "jab"}, "aim": "body", "readiness": 15},
     {"id": "flurry", "name": "Flurry", "jp": 200, "text": "Finisher (jab, jab, jab): 5 hits at 50%.", "shape": "single", "side": "foe", "power": 0.5, "tp": 20, "move": {"tag": "finisher", "finisher": "jab,jab,jab"}, "hits": 5},
     {"id": "dragon_kick", "name": "Dragon Kick", "jp": 250, "text": "Finisher (kick, kick, jab): 200% at the Legs; Knockdown.", "shape": "single", "side": "foe", "power": 2, "tp": 25, "move": {"tag": "finisher", "finisher": "kick,kick,jab"}, "aim": "legs", "statuses": [{"id": "knockdown", "chance": 100, "ticks": 0}]},
@@ -18,7 +18,7 @@
     {"id": "rising_spirit", "name": "Rising Spirit", "points": 2, "jp": 200, "text": "TP +20 at battle start.", "mods": {"tpStart": 20}},
     {"id": "counterpunch", "name": "Counterpunch", "points": 2, "jp": 200, "text": "Counter chance +25% unarmed.", "mods": {"unarmedCounter": 25}},
     {"id": "iron_fists", "name": "Iron Fists", "points": 1, "jp": 150, "text": "Unarmed weapon power = level × 2.", "mods": {"ironFists": 2}},
-    {"id": "second_breath", "name": "Second Breath", "points": 2, "jp": 200, "text": "Breath also cures Fear and Confusion, and wards against them until your next turn.", "mods": {"secondBreath": 1}},
+    {"id": "second_breath", "name": "Second Breath", "points": 2, "jp": 200, "text": "Breath also cures Fear and Confusion, and its ward turns away the next of those too.", "mods": {"secondBreath": 1}},
     {"id": "equip_knuckles", "name": "Equip Knuckles", "points": 1, "jp": 100, "text": "Wield knuckles in any Job.", "mods": {"wield.knuckles": 1}}
   ]
 }

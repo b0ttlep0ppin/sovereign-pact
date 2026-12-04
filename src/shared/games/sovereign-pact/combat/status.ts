@@ -118,6 +118,9 @@ export const STATUSES: Record<string, StatusMeta> = {
   cheat_death: { kind: "buff", ticks: 300 },
   // The Soothsayer's Commune (§12.9): the enemy is read for the rest of the battle.
   communed: { kind: "debuff", ticks: 0, fixed: true },
+  // The Pugilist's Breath (Josh 2026-12-04): turns away the next Stun or Knockdown (and Fear or Confusion with
+  // Second Breath), however long that takes; what it guards rides in its mods as `steady.<status>`.
+  breath: { kind: "buff", ticks: 0 },
 };
 
 // A Form's mods ride on a status of its own, which only Revert removes.
@@ -140,7 +143,7 @@ export function resistOf(u: Combatant, id: string): number {
 }
 
 export function isImmune(u: Combatant, id: string): boolean {
-  if (u.hazard || u.immune.includes(id) || u.mods[`immune.${id}`] || u.mods[`turn.immune.${id}`]) return true;
+  if (u.hazard || u.immune.includes(id) || u.mods[`immune.${id}`]) return true;
   if (u.boss && meta(id).bossImmune) return true;
   if (u.lastStand && id === "fear") return true;
   return false;
@@ -149,6 +152,11 @@ export function isImmune(u: Combatant, id: string): boolean {
 /** Puts a status on, replacing a weaker copy. Returns whether it took hold. Pushes the event. */
 export function addStatus(b: Battle, u: Combatant, id: string, ticks?: number, extra?: Partial<StatusInst>): boolean {
   if (u.dead || isImmune(u, id)) return false;
+  // Breath's ward spends itself on the first ailment it guards against.
+  if (u.mods[`steady.${id}`]) {
+    removeStatus(b, u, "breath");
+    return false;
+  }
   const m = meta(id);
   const inst: StatusInst = { id, ticks: ticks ?? m.ticks, ...extra };
   const i = u.statuses.findIndex((s) => s.id === id);

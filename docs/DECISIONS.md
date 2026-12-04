@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (Josh, 10v): Breath's ward waits for its blow
+- Josh: "Breath should probably block the next instance of one of those effects and just persist until it occurs or its kinda low value." Breath now leaves a Breath status for the rest of the battle that turns away the next Stun or Knockdown (and Fear or Confusion with Second Breath), whenever it comes, and is spent on it. Casting it again only renews the one ward; it does not stack. This replaces 10u's "until their next turn".
+
 ## 2026-12-04 (implementation, 10u): Breath wards; income beside the stores; deal notices; a quieter turn sound; one battle layout
 - Josh: "Is it even possible to use breath to cure stun and knockdown on yourself if you're stunned or knocked down?" It was not: Stun and Knockdown take the turn, so Breath never reached them on its user. Breath (`ward: true`) now also wards its cures until the Pugilist's next turn: Stun and Knockdown cannot take them, and with Second Breath neither can Fear or Confusion. The ward is a `turn.immune.<status>` mod, cleared as their turn begins.
 - Josh: "Resources income should show income in parentheses like Gold 42 (+8) ... as well as a detailed breakdown of the sources when hovering." Each store shows its net change at the next Reckoning, and its hover lists every line: producers and their workers (idle recruits included, as the Reckoning sets them to work), the Shrine, Vault interest, the House's income and traits, the Great Market, the Commons' tithe, upkeep by who eats, Debt repayment, stores lost to a Seat's flaw, a hosted project's perk, the Changed's upkeep. `ledger.ts` reads the same numbers the Reckoning does; a test holds them equal. The Mine's rare finds are luck and not shown. A net loss never shows as more than is held.
