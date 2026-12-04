@@ -28,4 +28,11 @@ describe("the battle sprites", () => {
     expect(spriteOf({})).toBeNull();
     expect(existsSync(join(DIR, "goblin_lord.webp"))).toBe(true);
   });
+
+  it("faces the other side: a foe drawn facing left is mirrored, a summon on the party's side is not (Josh 2026-12-04)", () => {
+    expect(spriteOf({ enemy: "tree_king", side: "enemy" })?.flip).toBe(true);
+    expect(spriteOf({ summon: "wyrmling", side: "party" })?.flip).toBe(false);
+    // A picture the pack already draws facing right stays as it is on the enemy side.
+    expect(spriteOf({ enemy: "pit_hellhound", side: "enemy" })?.flip).toBe(false);
+  });
 });
