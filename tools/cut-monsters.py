@@ -2,7 +2,7 @@
 """Cuts the enemy sprites the game ships from the Pixel Material Studio 1000-Monster Mega Packs.
 
 Reads content/sprites/manifest.json (each sprite's id, source file and flip), crops each source PNG to
-what it draws, mirrors it if flipped, applies its colour tweak if it has one (tools/sprite_tweak.py, the
+what it draws, applies its colour tweak if it has one (tools/sprite_tweak.py, the
 Bestiary's sliders), and writes public/sprites/sovereign-pact/enemies/<id>.webp
 (lossless). The packs themselves never go in the repo (their license forbids redistribution).
 
@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image
 
 from sprite_tweak import tweak
 
@@ -25,8 +25,7 @@ out.mkdir(parents=True, exist_ok=True)
 for s in manifest["sprites"]:
     im = Image.open(packs / s["source"]).convert("RGBA")
     im = im.crop(im.getbbox())
-    if s["flip"]:
-        im = ImageOps.mirror(im)
+    # `flip` is applied where the sprite is drawn (battleSprites.ts), so the cut keeps the pack's facing.
     im = tweak(im, s.get("tweak"))
     im.save(out / f"{s['id']}.webp", "WEBP", lossless=True, method=6)
 print(f"{len(manifest['sprites'])} sprites cut into {out}")

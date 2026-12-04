@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (implementation, 10n): foes face the party
+- Josh: "Put 'The Ancient Tree King' so he's facing right towards the party (and in general this should be the case, enemy models should face right towards the party)." The Mega Pack draws most monsters facing left, away from a party on the right. The manifest's `flip` now mirrors every sprite except 21 the pack draws facing right (hellhound, basilisk, boar, rhino, mammoth, werewolf, giant rat, hippo, banshee, dark wizard, vampire, kunoichi, whip commander, clockwork bat, weigher, demon recruit, trident demon, fire divine beast, flame beastman, flare armor) and the warped clock (its numerals). `flip` is applied where the sprite is drawn, not at cut time, and a summon on the party's side faces the other way. Front-facing pictures are mirrored too, which changes nothing that matters. If any still face away, a note in the Bestiary ("flip") fixes it.
+
 ## 2026-12-04 (implementation, 10m): Josh's 2026-12-04 list, first fixes
 - "Hymn of Iron: Tooltip is weird": a song on a unit showed as "Hymn Of Iron: A blessing on it." Reading: that status tooltip (on the field and the unit sheet) is the one meant. A status an ability leaves now goes by the ability's own name and says what it does ("A song: Allies take 15% less physical damage.").
 - "Popup text in combat should linger a bit longer": the numbers hold, readable, for about 1.3 s after landing (fade by 1.7 s, was 0.9 s), and a turn holds that long after its last blow.

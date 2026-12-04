@@ -15,7 +15,7 @@
         "properties": {
           "id": { "$ref": "defs.schema.json#/definitions/id" },
           "source": { "type": "string", "pattern": "^Mega Pack [12]/.+\\.png$" },
-          "flip": { "type": "boolean" },
+          "flip": { "type": "boolean", "description": "Drawn mirrored, so a sprite the pack draws facing left faces right, toward the party, on the enemy side." },
           "tweak": {
             "description": "The owner's colour tweak from the Bestiary, baked in by tools/cut-monsters.py: hue in degrees, the rest in percent",
             "type": "object",
