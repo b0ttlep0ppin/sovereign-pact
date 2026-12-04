@@ -2,6 +2,8 @@
 .sp-battle {
   position: fixed; inset: 0; z-index: 20; display: grid; grid-template-rows: auto; align-content: start; gap: 8px;
   padding: 12px 16px; background: #07060a; color: var(--text); overflow: auto;
+  /* One size whatever shows (Josh 2026-12-04: "no need to be dynamically changing this around"): the scrollbar's room is always kept. */
+  scrollbar-gutter: stable;
 }
 /* The backdrop (backdrop.ts): the region's sky, its ground under the planes, and a haze over both. */
 .sp-battle__backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -15,9 +17,13 @@
 .sp-battle__top strong { font: 400 1.8rem/1 var(--display); color: var(--gold); text-shadow: 0 2px 1px #000; }
 .sp-battle__top span { color: var(--muted); font-size: 0.85rem; }
 .sp-battle__turn { margin-left: auto; font-variant-numeric: tabular-nums; }
-.sp-battle__headline { margin: 0; min-height: 1.5em; text-align: center; font: 400 1.4rem/1.1 var(--display); color: var(--gold); letter-spacing: 0.02em; }
-.sp-battle__field { display: grid; grid-template-columns: minmax(150px, 220px) 1fr minmax(170px, 250px); gap: 12px; align-items: start; }
-.sp-battle__field.is-big-party { grid-template-columns: minmax(150px, 220px) 1fr minmax(340px, 480px); }
+.sp-battle__headline {
+  justify-self: center; box-sizing: border-box; max-width: 100%; height: 2.4rem; margin: 0; padding: 0 28px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 1px solid transparent; border-radius: 3px;
+  font: 400 1.5rem/1.1 var(--display); color: var(--gold); letter-spacing: 0.02em;
+}
+.sp-battle__field { display: grid; grid-template-columns: clamp(150px, 14vw, 220px) minmax(0, 1fr) clamp(170px, 16vw, 250px); gap: 12px; align-items: start; }
+.sp-battle__field.is-big-party { grid-template-columns: clamp(150px, 14vw, 220px) minmax(0, 1fr) clamp(340px, 30vw, 480px); }
 .sp-battle__field.is-big-party > .sp-battle__panel ul { grid-template-columns: 1fr 1fr; align-items: start; }
 .sp-battle__planes { position: relative; display: grid; grid-template-columns: 1fr clamp(170px, 16vw, 260px) 1fr; gap: 8px; align-items: center; perspective: 900px; min-width: 0; }
 /* Sized by the grids beside it, never by its own lines (Josh 2026-11-03: the log "seems to be growing window size"). */
@@ -347,9 +353,10 @@
 
 /* Whose turn, and whom you aim at (Josh 2026-11-02: "unclear to me who's turn it is, who i'm targeting"). */
 .sp-battle__headline.is-yours {
-  justify-self: center; padding: 6px 28px; border: 1px solid rgba(215, 180, 90, 0.55); border-radius: 3px;
+  /* Colour only: the box keeps the size it has on every other turn. */
+  border-color: rgba(215, 180, 90, 0.55);
   background: linear-gradient(90deg, transparent, rgba(60, 30, 18, 0.92) 15%, rgba(60, 30, 18, 0.92) 85%, transparent);
-  font-size: 1.6rem; box-shadow: 0 0 22px rgba(215, 180, 90, 0.25);
+  box-shadow: 0 0 22px rgba(215, 180, 90, 0.25);
 }
 .sp-unit__marker {
   position: absolute; top: -20px; left: 50%; width: 0; height: 0; margin-left: -9px; z-index: 2;
@@ -418,7 +425,7 @@
 .sp-command__about em { color: #e08a7a; font-style: normal; }
 
 /* The turn order (§10.4): who acts next, left to right. */
-.sp-order { display: flex; align-items: flex-end; justify-content: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sp-order { display: flex; align-items: flex-end; justify-content: center; gap: 4px; min-height: 52px; margin: 0; padding: 0; list-style: none; }
 .sp-order__label { align-self: center; margin-right: 6px; color: var(--muted, #a89a80); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
 .sp-order__slot { position: relative; display: grid; justify-items: center; width: 52px; padding: 2px 0 1px; border: 1px solid rgba(255, 255, 255, 0.12); border-bottom-width: 3px; border-radius: 3px; background: rgba(10, 6, 10, 0.75); }
 .sp-order__slot--party { border-bottom-color: #4f9a5a; }

@@ -51,6 +51,7 @@ export * as Testing from "./testkit.ts";
 export { itemName, TIER_NAMES } from "./loot.ts";
 export { itemSheet, type ItemStat } from "./items.ts";
 export { nominable } from "./events.ts";
+export { netOf, type Ledger, type LedgerLine } from "./ledger.ts";
 export { FLAG, replayLine, type Replay, type ReplayUnit, type Vitals } from "./combat/replay.ts";
 export { meta as statusMeta } from "./combat/status.ts";
 export { TUNING } from "./tuning.ts";

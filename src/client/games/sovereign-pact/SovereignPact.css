@@ -348,6 +348,8 @@
 .sp-stores__item { display: flex; align-items: center; gap: 6px; color: var(--muted); font-variant: small-caps; letter-spacing: 0.04em; }
 .sp-stores__item strong { color: var(--text); font: 400 1.25rem/1 var(--display); font-variant: normal; }
 .sp-stores__item small { color: var(--blood-hi); }
+.sp-stores__net { margin-left: -2px; color: #9fb58a; font-variant: normal; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.sp-stores__net.is-loss { color: var(--blood-hi); }
 .sp-stores__pip { --pip: #9a8a72; width: 10px; height: 10px; transform: rotate(45deg); background: var(--pip); box-shadow: 0 0 0 1px #000, 0 0 6px color-mix(in srgb, var(--pip) 60%, transparent); }
 .sp-stores__item--gold .sp-stores__pip { --pip: #dcb55e; }
 .sp-stores__item--grain .sp-stores__pip { --pip: #c9a24a; border-radius: 50% 0; }
@@ -689,3 +691,13 @@
 .sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A status named in ability text: set off in its color, with a hover (Josh 2026-12-02). */
 .sp-status-word { color: var(--c, inherit); border-bottom: 1px dotted currentColor; cursor: help; }
+
+/* A deal put to you (Josh 2026-12-04): a sealed note in the corner until you answer it or set it aside. */
+.sp-dealnotice {
+  position: fixed; right: 18px; bottom: 18px; z-index: 18; display: grid; gap: 6px; max-width: min(380px, calc(100vw - 36px));
+  padding: 12px 16px; border: 1px solid var(--line); border-left: 3px solid var(--blood-hi); border-radius: 2px;
+  background: linear-gradient(#1a1b1e, #0f1012); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75); animation: sp-fade-in 300ms ease-out;
+}
+.sp-dealnotice strong { font: 400 1.15rem/1.1 var(--display); color: var(--gold, #d7b45a); }
+.sp-dealnotice p { margin: 0; }
+.sp-dealnotice small { color: var(--muted); }
