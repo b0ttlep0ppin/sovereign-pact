@@ -2,6 +2,8 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import StatusWords from "./StatusWords";
 import { statusAbout, statusName } from "./statusLook";
+import { affinityText } from "./Stats";
+import { TUNING } from "@vibepulse/shared/games/sovereign-pact";
 
 describe("statuses marked in ability text (Josh 2026-12-02)", () => {
   it("sets off each status with a hover saying what it does", () => {
@@ -18,5 +20,14 @@ describe("a song carried as a status (Josh 2026-12-04: \"Hymn of Iron: Tooltip i
     expect(statusName("hymn_of_iron")).toBe("Hymn of Iron");
     expect(statusAbout("hymn_of_iron")).toBe("A song: Allies take 15% less physical damage.");
     expect(statusName("guard_up@120")).toBe("Guard Up");
+  });
+});
+
+describe("affinity's tooltip (Josh 2026-12-04)", () => {
+  it("says a positive affinity adds damage in its element as well as taking less", () => {
+    const edge = Math.round(50 * TUNING.combat.affinityOffense);
+    expect(affinityText("Fire", 50)).toBe(`+50: takes 50% less Fire damage, deals ${edge}% more`);
+    expect(affinityText("Water", -20)).toBe("-20: takes 20% more Water damage");
+    expect(affinityText("Wind", 0)).toBe("0: takes it as it comes");
   });
 });

@@ -1,5 +1,6 @@
 // The six stats on a character card (§7.2), each with its icon and, on hover, what it does and what
 // raised or lowered it; and the Tarot cards' symbols (§6.5). Pixel masks as in icons.ts.
+import { TUNING } from "@vibepulse/shared/games/sovereign-pact";
 import { BONE, GILT, PixelArt } from "./PixelArt";
 
 export const STATS = ["Might", "Resilience", "Guile", "Acuity", "Sagacity", "Speed"];
@@ -193,13 +194,24 @@ export const ELEMENT_ICONS: readonly (readonly string[])[] = [
 ];
 
 /** The six elements as symbols, each with its affinity: + takes less of that element, − takes more. */
+/**
+ * What a point of affinity does, both ways (Josh 2026-12-04: "if elemental affinity increases damage of that element,
+ * it should show that in a tooltip"): less of the element taken, and more dealt in it (combat/damage.ts affinityEdge).
+ */
+export function affinityText(el: string, n: number): string {
+  if (!n) return "0: takes it as it comes";
+  if (n < 0) return `${n}: takes ${Math.min(100, -n)}% more ${el} damage`;
+  const edge = Math.round(Math.min(100, n) * TUNING.combat.affinityOffense);
+  return `+${n}: takes ${Math.min(100, n)}% less ${el} damage${edge ? `, deals ${edge}% more` : ""}`;
+}
+
 export function AffinityRow({ aff, from }: { aff: readonly number[]; from?: readonly (readonly string[])[] }) {
   return (
     <ul className="sp-affinity" aria-label="Elemental affinity">
       {ELEMENT_NAMES.map((el, i) => {
         const n = aff[i] ?? 0;
         const lines = from?.[i] ?? [];
-        const tip = `${el} ${n > 0 ? `+${n}: takes ${Math.min(100, n)}% less ${el} damage` : n < 0 ? `${n}: takes ${-n}% more ${el} damage` : "0: takes it as it comes"}${lines.length ? `\n${lines.join(", ")}` : ""}`;
+        const tip = `${el} ${affinityText(el, n)}${lines.length ? `\n${lines.join(", ")}` : ""}`;
         return (
           <li key={el} title={tip} className={n > 0 ? "is-up" : n < 0 ? "is-down" : "is-none"} aria-label={tip}>
             <PixelArt rows={ELEMENT_ICONS[i]} size={13} color={ELEMENT_COLORS[i]} />

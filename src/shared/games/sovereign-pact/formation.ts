@@ -1,9 +1,13 @@
 // The formation (§10.12 step 1): where each Scion stands when a battle opens, set by their House on the
 // party's 3×8 grid (columns Front, Middle, Back; rows 0–7) and kept between expeditions. A Scion with no
-// post, or whose post another Scion already holds, stands in their Job's column in the first free row.
+// post, or whose post another Scion already holds, stands in their Job's column in the free row nearest the
+// middle (Josh 2026-12-04: foes stand toward the middle, and room above and below is room to dodge a telegraph).
 import { LOADOUTS } from "./combat/roster.ts";
 import { COLS, ROWS } from "./combat/types.ts";
 import type { Person, SovState } from "./state.ts";
+
+/** Rows from the middle outward: 3, 4, 2, 5, 1, 6, 0, 7. */
+export const MIDDLE_OUT: readonly number[] = Array.from({ length: ROWS }, (_, i) => i).sort((a, b) => Math.abs(a - (ROWS - 1) / 2) - Math.abs(b - (ROWS - 1) / 2) || a - b);
 
 export interface PostMove {
   person: number;
@@ -51,13 +55,13 @@ export function deploy(party: readonly Pick<Person, "post" | "job">[]): [col: nu
     const home = LOADOUTS[p.job!]?.col ?? 1;
     // Their Job's column first, then the nearest others.
     for (const col of [home, ...[0, 1, 2].filter((c) => c !== home).sort((a, b) => Math.abs(a - home) - Math.abs(b - home))]) {
-      for (let row = 0; row < ROWS; row++) {
+      for (const row of MIDDLE_OUT) {
         if (!taken.has(key(col, row))) {
           taken.add(key(col, row));
           return [col, row];
         }
       }
     }
-    return [home, 0];
+    return [home, MIDDLE_OUT[0]!];
   });
 }
