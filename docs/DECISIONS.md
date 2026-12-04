@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (implementation, 10t): an expedition event's choices show their [tags]
+- Josh: "maybe include [tags] on events, since certain traits etc. interact with them, would be cool to know which ones are being influenced." Under each choice of a party vote, its rule shows as tags in the order it looks: [Brave] [Might] for "the Brave one, else the strongest". Traits, Jobs, Tarot, stats, gear, Changed, injured and the rest each get one; the vote, the Leader and chance get none. The tag that takes hold now, because someone in the party fits it, is lit gold. The view carries `held` (which alternative holds, `heldBy` in events.ts) beside `ahead`. Its hover says whether nobody fits a tag or it is only a fallback.
+- Reading: "events" here means expedition events, the ones whose rules read traits. Town events pick by House and by champion stat, and are left as they are.
+
 ## 2026-12-04 (implementation, 10s): affinity's damage in its tooltip; default formations from the middle
 - Josh: "if elemental affinity increases damage of that element, it should show that in a tooltip." The affinity chips (Roster, Readying) and the battle card's Affinity line now say both halves: "+50: takes 50% less Fire damage, deals 15% more" (the bonus from `affinityOffense`; negative affinity adds nothing to damage dealt, as the rule has it).
 - Josh: "default formations should utilize the middle of the deployment area, instead of skewing towards the top, since enemies default towards the middle... you can move up and down vs telegraphed attacks." A Scion with no post now stands in their Job's column at the free row nearest the middle (3, 4, 2, 5, 1, 6, 0, 7), not the first free row from the top. Posts set by hand are untouched.

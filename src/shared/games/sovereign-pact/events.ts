@@ -142,6 +142,20 @@ export function foresee(s: SovState, rule: string): number | null {
   return got.house !== null && got.scions.length === 1 ? got.scions[0]! : null;
 }
 
+/**
+ * Which of a rule's `a|b` alternatives takes hold now (Josh 2026-12-04: "include [tags] on events, since certain
+ * traits etc. interact with them"): the first that finds someone. One by chance, the vote or the whole party always holds.
+ */
+export function heldBy(s: SovState, rule: string): number | null {
+  const alts = rule.split("|");
+  for (let i = 0; i < alts.length; i++) {
+    const r = alts[i]!;
+    if (r.includes("random") || !r.includes(":")) return i;
+    if (subjectOf(s, r)) return i;
+  }
+  return null;
+}
+
 type Subjects = { scions: number[]; house: number | null };
 
 /**

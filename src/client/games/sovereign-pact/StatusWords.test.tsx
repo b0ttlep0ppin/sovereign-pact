@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import StatusWords from "./StatusWords";
 import { statusAbout, statusName } from "./statusLook";
+import { ruleTags } from "./eventTags";
 import { affinityText } from "./Stats";
 import { TUNING } from "@vibepulse/shared/games/sovereign-pact";
 
@@ -29,5 +30,16 @@ describe("affinity's tooltip (Josh 2026-12-04)", () => {
     expect(affinityText("Fire", 50)).toBe(`+50: takes 50% less Fire damage, deals ${edge}% more`);
     expect(affinityText("Water", -20)).toBe("-20: takes 20% more Water damage");
     expect(affinityText("Wind", 0)).toBe("0: takes it as it comes");
+  });
+});
+
+describe("an event choice's tags (Josh 2026-12-04)", () => {
+  it("names what each part of the rule looks for, lighting the one that holds", () => {
+    expect(ruleTags("scion:trait:brave|scion:highest:might", 1)).toEqual([
+      { tag: "Brave", on: false },
+      { tag: "Might", on: true },
+    ]);
+    expect(ruleTags("vote", 0)).toEqual([]);
+    expect(ruleTags("scion:lowest:sanity|scion:random", 1)).toEqual([{ tag: "Lowest Sanity", on: false }]);
   });
 });
