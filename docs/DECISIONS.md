@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (implementation, 10r): gambits for the rest of a battle can be called off, and stop at a telegraph
+- Josh: "'Cancel' gambits that have been set in your normal expedition combats, locks out of movement (not rift battles), or maybe 'pause gambit on telegraph attack'." Both. "Gambits: the rest of the battle" on the command bar no longer hands the whole fight over in one move, which settled it at once and left nothing to cancel. It now hands each of that seat's turns to the gambits as it comes up, after a short beat (`PILOT_MS`, 700 ms), while a bar reads "The gambits command your Scions" with a Take command button that works at any point, playback included. When a foe begins a telegraphed wind-up (or one a Commune has read), the gambits stop and the next turn waits on the player with a note saying why; the button hands it back to them again.
+- Reading: the in-battle button is what Josh means; "Let the gambits fight the rest" on a hidden battle still hands the whole fight over, since nobody is watching it. A battle with the Battles option on gambits fights itself as before, and bots and absent players are unchanged.
+
 ## 2026-12-04 (implementation, 10q): a choice under the pointer shows the turn order it leaves
 - Josh: "Hovering a spell should show where it will end up in turn order." Each ability, and Defend, carries the forecast as it would stand after it: the Scion's CT spent at that ability's cost (a song's, a weapon's Attack, Quickened halving), and a charged spell's landing as its own C entry. Hovering or focusing the button swaps the turn order strip for that forecast ("After"), the Scion's own later places ringed in dashed gold; leaving it restores the plain one.
 - The plain strip read the acting Scion twice (they still hold their CT until they act). It now forecasts as if they Attack, the commonest choice, so they appear once now and again where an Attack would put them.

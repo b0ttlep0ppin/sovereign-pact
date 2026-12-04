@@ -170,6 +170,8 @@ export interface Live {
 }
 
 const NONE: Event[] = [];
+/** How long a turn handed to the gambits shows before they take it. */
+const PILOT_MS = 700;
 const same = (a: Cell, b: Cell) => a.side === b.side && a.col === b.col && a.row === b.row;
 
 /** How many turns the log keeps in view when it is not the full log. */
@@ -232,8 +234,25 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   }, [states, at, held, injury, impacted, strikes]);
   // A turn waiting on this seat's command is the one on screen.
   const commanding = live?.turn && at >= last ? live.turn : null;
-  // A soft chime as one of this seat's Scions comes up to act (Josh 2026-12-02).
-  const chimeFor = commanding ? `${at}:${commanding.unit}` : null;
+  // Gambits for the rest of the battle (Josh 2026-12-04: "'Cancel' gambits… or maybe 'pause gambit on telegraph
+  // attack'"): this seat's turns go to the gambits one at a time, so command can be taken back at any turn, and a
+  // foe's telegraphed wind-up hands it back. Tied to the battle's seed, so it never carries into the next fight.
+  const [pilot, setPilot] = useState<{ seed: number; from: number } | null>(null);
+  const warnedAt = useMemo(() => replay.frames.findLastIndex((f) => f.ev.some((e) => e.t === "charge" && e.telegraph && units.get(e.unit)?.side === "enemy")), [replay.frames, units]);
+  const handed = live && pilot?.seed === replay.seed ? pilot : null;
+  const halted = !!handed && warnedAt >= handed.from;
+  const piloting = !!handed && !halted;
+  const sendLive = useRef(live?.send);
+  useEffect(() => {
+    sendLive.current = live?.send;
+  });
+  useEffect(() => {
+    if (!piloting || !commanding) return;
+    const t = setTimeout(() => sendLive.current?.({ auto: "turn" }), PILOT_MS);
+    return () => clearTimeout(t);
+  }, [piloting, commanding]);
+  // A soft chime as one of this seat's Scions comes up to act (Josh 2026-12-02); not for turns the gambits take.
+  const chimeFor = commanding && !piloting ? `${at}:${commanding.unit}` : null;
   useEffect(() => {
     if (chimeFor && sound && canPlay()) playTurnChime(sound);
   }, [chimeFor, sound]);
@@ -695,8 +714,21 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
           <input type="range" min={0} max={last} value={at} aria-label="Turn" onChange={(e) => step(Number(e.target.value) - at)} />
         </div>
       )}
-      {live && at >= last ? (
+      {live && piloting ? (
+        <p className="sp-command sp-command--pilot" role="status">
+          The gambits command your Scions{live.waiting ? `; waiting on ${live.waiting}` : ""}. They hand command back if a foe winds up a telegraphed blow.{" "}
+          <button type="button" className="sp-button" data-sfx="ui_confirm" onClick={() => setPilot(null)}>
+            Take command
+          </button>
+        </p>
+      ) : live && at >= last ? (
         commanding ? (
+          <>
+          {halted ? (
+            <p className="sp-pilot-note" role="status">
+              A foe winds up a telegraphed blow: the gambits hand command back.
+            </p>
+          ) : null}
           <CommandBar
             turn={commanding}
             name={name(commanding.unit)}
@@ -707,9 +739,12 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             aim={setAiming}
             send={(c) => {
               setAiming(null);
+              setPilot(null);
               live.send(c);
             }}
+            gambitsBattle={() => setPilot({ seed: replay.seed, from: replay.frames.length })}
           />
+          </>
         ) : (
           <p className="sp-command" role="status">
             {live.waiting ? `Waiting on ${live.waiting}.` : "The battle runs on."}

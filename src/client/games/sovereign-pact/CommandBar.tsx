@@ -34,7 +34,7 @@ const ABOUT: Record<string, string> = {
   defend: `Brace until their next turn: physical blows deal ${TUNING.combat.defend}% less and injury rolls go a step easier. It costs ${TUNING.combat.cost.defend} CT rather than ${TUNING.combat.cost.action}, so their next turn comes sooner.`,
   combo: "Chain moves into one strike, paying TP for each; a finisher ends it.",
   gambits_turn: "Let their gambits choose this one turn for them.",
-  gambits_battle: "Hand the rest of this battle to the gambits: it plays out on its own.",
+  gambits_battle: "Hand the rest of this battle to the gambits. Take command back at any turn; they hand it back when a foe winds up a telegraphed blow.",
   finale: "With all three songs playing: end them all at once in a blow of Sagacity to every enemy.",
 };
 export const aboutOf = (id: string): string => ABOUT[id] ?? Content.ACTIVE_BY_ID.get(id)?.text ?? Content.CONSUMABLE_BY_ID.get(id)?.text ?? "";
@@ -57,6 +57,8 @@ interface Props {
   preview?: (cells: Cell[] | null) => void;
   /** Shows the turn order should the choice under the pointer be taken, or clears it (null). */
   forecast?: (order: Choice["order"] | null) => void;
+  /** Hands this seat's turns to the gambits for the rest of the battle, turn by turn; else the battle goes to them whole. */
+  gambitsBattle?: () => void;
 }
 
 /** A line runs from the Scion's own row across the enemy (Josh 2026-12-02: "highlight the row they are gonna effect"). */
@@ -71,7 +73,7 @@ const shapeOf = (c: Choice & Aim): string => ("shape" in c ? c.shape : (Content.
 /** Shapes aimed at one foe that strike more than its cell: light the rest while aiming. */
 const SPREADS = new Set(["row", "column", "band", "burst", "cross", "checker"]);
 
-export default function CommandBar({ turn, name, at, aiming, aim, send, preview, forecast }: Props) {
+export default function CommandBar({ turn, name, at, aiming, aim, send, preview, forecast, gambitsBattle }: Props) {
   const [chain, setChain] = useState<string[] | null>(null);
   // The choice under the pointer or the keyboard, described below the buttons.
   const [about, setAbout] = useState<{ name: string; text: string; why?: string | null; cost?: string; odds?: string } | null>(null);
@@ -249,7 +251,7 @@ export default function CommandBar({ turn, name, at, aiming, aim, send, preview,
         <button type="button" className="sp-button sp-command__choice is-plain" data-sfx="ui_confirm" title={ABOUT.gambits_turn} {...tell("Gambits: this turn", "gambits_turn")} onClick={() => send({ auto: "turn" })}>
           Gambits: this turn
         </button>
-        <button type="button" className="sp-button sp-command__choice is-plain" data-sfx="ui_confirm" title={ABOUT.gambits_battle} {...tell("Gambits: the rest of the battle", "gambits_battle")} onClick={() => send({ auto: "battle" })}>
+        <button type="button" className="sp-button sp-command__choice is-plain" data-sfx="ui_confirm" title={ABOUT.gambits_battle} {...tell("Gambits: the rest of the battle", "gambits_battle")} onClick={() => (gambitsBattle ? gambitsBattle() : send({ auto: "battle" }))}>
           Gambits: the rest of the battle
         </button>
       </span>
