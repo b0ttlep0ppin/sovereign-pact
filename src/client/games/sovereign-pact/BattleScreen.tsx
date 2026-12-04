@@ -12,7 +12,7 @@ import { Emblem, HERALDRY_COLORS } from "./Emblem";
 import ScionSprite, { animFor, lookOf, type Anim } from "./ScionSprite";
 import { spriteOf } from "./battleSprites";
 import { BattleLine } from "./LogIcons";
-import { statusAbout, statusLook, tintOf } from "./statusLook";
+import { statusAbout, statusLook, statusName, tintOf } from "./statusLook";
 import { canPlay, injuryCue, playSounds, soundsOf } from "./sfx";
 import { playTurnChime } from "./songs";
 import { uiSound } from "./uiSound";
@@ -28,6 +28,8 @@ const ROWS = 8;
 const LOCS = ["Head", "Body", "Arms", "Legs"];
 /** Milliseconds a turn is shown at 1×: the wind-up, the blow, and a beat to read it. */
 const TURN_MS = 1300;
+/** How long a turn holds after its last blow lands, so the numbers it raises can be read (their full fade is 1.7 s). */
+const POP_MS = 1300;
 /** Milliseconds at 1× an attack's frames take before the Scion is back at the ready. */
 const ACT_MS = 700;
 /** Milliseconds the pause before a battle lasts unless dismissed. */
@@ -97,7 +99,7 @@ interface Pop {
 /** A status by name; a Ward-Sensed foe's buff with its ticks left ("haste@120" → "Haste (120)"). */
 const statusText = (s: string) => {
   const [id, ticks] = s.split("@");
-  return ticks ? `${words(id!)} (${ticks})` : words(id!);
+  return ticks ? `${statusName(id!)} (${ticks})` : statusName(id!);
 };
 
 /** What a turn used, so its hits can show what kind of harm they did. */
@@ -244,7 +246,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   const landed = new Map<number, number>();
   for (const s of strikes) if (!landed.has(s.to)) landed.set(s.to, landsAt(s));
   // Thrown dice hold the turn until they have landed and been read.
-  const turnMs = Math.max(TURN_MS, ...strikes.map((s) => landsAt(s) + 900), ev.some((e) => e.t === "lots" || e.t === "fizzle") ? DICE_READ_MS : 0);
+  const turnMs = Math.max(TURN_MS, ...strikes.map((s) => landsAt(s) + POP_MS), ev.some((e) => e.t === "lots" || e.t === "fizzle") ? DICE_READ_MS : 0);
   const root = useRef<HTMLDivElement>(null);
   const planes = useRef<HTMLDivElement>(null);
   // A Scion swings once and is back at the ready, not frozen on the swing's last frame.

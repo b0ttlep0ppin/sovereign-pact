@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (implementation, 10m): Josh's 2026-12-04 list, first fixes
+- "Hymn of Iron: Tooltip is weird": a song on a unit showed as "Hymn Of Iron: A blessing on it." Reading: that status tooltip (on the field and the unit sheet) is the one meant. A status an ability leaves now goes by the ability's own name and says what it does ("A song: Allies take 15% less physical damage.").
+- "Popup text in combat should linger a bit longer": the numbers hold, readable, for about 1.3 s after landing (fade by 1.7 s, was 0.9 s), and a turn holds that long after its last blow.
+- "The Restyle button should be near the top": it sits under the Scion's name, beside the portrait, so the sprite stays in view while restyling.
+- "trait text squished": a trait's text drops under its name on a narrow card instead of squeezing beside it.
+
 ## 2026-12-02 (implementation, 10l): a move after the action
 - Josh: "There should be some mechanism for allowing you to 'move' after performing an action, instead of only being allowed to move before performing an action." SPEC §10.4 already says the Move comes "before or after the action"; the build had only before. Now a commanded Scion who acts without having moved keeps the turn: the command bar offers Move (which ends the turn where they land) or End the turn. Readings: Wait, Defend and a charged ability end the turn at once, as their own rules say; a Scion with nowhere to move ends the turn on acting; a trap on the cell they step to after acting springs as the turn ends. Gambits (bots, Sorties, auto battles) still only move before acting; teaching them to step back after a blow is a later change.
 

@@ -71,14 +71,15 @@
 .sp-unit.is-last-stand .sp-unit__body { animation: sp-last-stand 900ms ease-in-out infinite alternate; }
 @keyframes sp-last-stand { to { border-color: #7a1010; box-shadow: 0 0 10px #a01818; } }
 
-.sp-pop { position: absolute; top: calc(var(--i, 0) * -1.25em); left: 50%; z-index: 2; transform: translateX(-50%); font-weight: 800; font-size: 1rem; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 3px #000; animation: sp-pop 900ms ease-out forwards; }
+.sp-pop { position: absolute; top: calc(var(--i, 0) * -1.25em); left: 50%; z-index: 2; transform: translateX(-50%); font-weight: 800; font-size: 1rem; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 3px #000; animation: sp-pop 1700ms ease-out forwards; }
 .sp-pop small { display: block; font-size: 0.7rem; text-align: center; }
 .sp-pop--hit { color: #fff; }
 .sp-pop--crit { color: var(--gold, #e0bd5c); font-size: 1.35rem; }
 .sp-pop--heal { color: #7fe08a; }
 .sp-pop--sanity { color: #e06ad0; }
 .sp-pop--miss { color: #aaa; font-size: 0.85rem; }
-@keyframes sp-pop { from { opacity: 0; translate: 0 6px; } 15% { opacity: 1; } to { opacity: 0; translate: 0 -26px; } }
+/* The number rises, then holds where it can be read before it fades (Josh 2026-12-04: "Popup text in combat should linger a bit longer"). */
+@keyframes sp-pop { from { opacity: 0; translate: 0 6px; } 10% { opacity: 1; translate: 0 -14px; } 75% { opacity: 1; translate: 0 -22px; } to { opacity: 0; translate: 0 -28px; } }
 
 .sp-battle__panel h3 { margin: 0 0 6px; font: 400 1.3rem/1 var(--display); color: var(--gold); }
 .sp-battle__panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
