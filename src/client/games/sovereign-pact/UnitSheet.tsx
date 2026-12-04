@@ -1,9 +1,14 @@
 // A combatant's sheet, opened by clicking them in a battle (Josh 2026-12-02: "Popup character sheet when
 // clicking on a unit in combat"): how they stand now, and for a Scion who they are; for a creature, its
-// ways. What a Soothsayer's Commune read is shown once read, never before.
-import { Content, ELEMENTS, FLAG, type ReplayUnit, type SovView, type Vitals } from "@vibepulse/shared/games/sovereign-pact";
+// ways. What a Soothsayer's Commune read is shown once read, never before. A Scion's is their whole card
+// (Josh 2026-12-04: "full character cards"): portrait, traits and Tarot, injuries, gear, passives, more stats.
+import { Content, ELEMENTS, FLAG, itemName, type ReplayUnit, type SovView, type Vitals } from "@vibepulse/shared/games/sovereign-pact";
 import { useEffect, useRef } from "react";
+import MoreStats from "./MoreStats";
 import { moveTip } from "./moves";
+import { SLOT_NAMES } from "./Readying";
+import { BUST, TraitList } from "./Roster";
+import ScionSprite, { lookOf } from "./ScionSprite";
 import { statusAbout, statusName } from "./statusLook";
 
 const STAT_NAMES = ["Might", "Resilience", "Guile", "Acuity", "Sagacity", "Speed"];
@@ -18,13 +23,18 @@ export default function UnitSheet({ unit, v, view, onClose }: { unit: ReplayUnit
   useEffect(() => close.current?.focus(), []);
   const state = flags & FLAG.dead ? "Dead" : flags & FLAG.down ? "Down" : flags & FLAG.lastStand ? "Last Stand" : null;
   const marks = [...new Set(statuses.map((x) => x.split("@")[0]!))];
+  const gear = (Object.keys(SLOT_NAMES) as (keyof typeof SLOT_NAMES)[]).flatMap((slot) => {
+    const it = view.items.find((i) => i.id === who?.gear?.[slot]);
+    return it ? [[slot, itemName(it)] as const] : [];
+  });
   return (
     <div className="sp-sheet" role="dialog" aria-modal="true" aria-label={`${unit.name}'s sheet`} onClick={onClose} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}>
-      <div className="sp-sheet__card" onClick={(e) => e.stopPropagation()}>
+      <div className={`sp-sheet__card${who ? " sp-sheet__card--scion" : ""}`} onClick={(e) => e.stopPropagation()}>
         <header>
+          {who ? <ScionSprite className="sp-sheet__portrait" look={lookOf(who, view.houses[who.house]?.colors, view.items)} crop={BUST} size={(64 * 64) / BUST[2]} /> : null}
           <h3>{unit.name}</h3>
           <small>
-            {who ? `Level ${who.level} ${who.job ? words(who.job) : "Recruit"}` : foe ? foe.tags.map(words).join(", ") : unit.summon ? "Summoned" : ""}
+            {who ? `Level ${who.level} ${who.job ? (Content.JOB_BY_ID.get(who.job)?.name ?? words(who.job)) : "Recruit"}${who.status === "recruit" ? "" : ` of House ${view.houses[who.house]?.name ?? ""}`}` : foe ? foe.tags.map(words).join(", ") : unit.summon ? "Summoned" : ""}
             {state ? ` · ${state}` : ""}
           </small>
         </header>
@@ -83,8 +93,35 @@ export default function UnitSheet({ unit, v, view, onClose }: { unit: ReplayUnit
             ))}
           </ul>
         ) : null}
-        {who?.traits.length ? <p className="sp-sheet__line">Traits: {who.traits.map((t) => Content.TRAIT_BY_ID.get(t)?.name ?? words(t)).join(", ")}</p> : null}
-        {who?.injuries.length ? <p className="sp-sheet__line">Injuries: {who.injuries.map((i) => Content.INJURY_BY_ID.get(i.id)?.name ?? words(i.id)).join(", ")}</p> : null}
+        {who ? <TraitList p={who} view={view} /> : null}
+        {who?.injuries.length ? (
+          <p className="sp-sheet__line">
+            Injuries:{" "}
+            {who.injuries.map((i, n) => {
+              const def = Content.INJURY_BY_ID.get(i.id);
+              return (
+                <span key={i.id} title={def?.text}>
+                  {n ? ", " : ""}
+                  {def?.name ?? words(i.id)}
+                  {i.years > 0 ? ` (heals after Year ${view.year + i.years - 1})` : " (for life)"}
+                </span>
+              );
+            })}
+          </p>
+        ) : null}
+        {gear.length ? (
+          <dl className="sp-sheet__gear" aria-label="Gear">
+            {gear.map(([slot, name]) => (
+              <span key={slot}>
+                <dt>{SLOT_NAMES[slot]}</dt>
+                <dd>{name}</dd>
+              </span>
+            ))}
+          </dl>
+        ) : null}
+        {who?.kit?.passives.length ? (
+          <p className="sp-sheet__line">Passives: {who.kit.passives.map((id) => Content.JOB_PASSIVE_BY_ID.get(id)?.name ?? words(id)).join(", ")}</p>
+        ) : null}
         {unit.read ? (
           <p className="sp-sheet__line">
             Communed:{unit.read.weak ? ` weak at the ${unit.read.weak.location} (×${unit.read.weak.mult});` : ""}{" "}
@@ -109,6 +146,12 @@ export default function UnitSheet({ unit, v, view, onClose }: { unit: ReplayUnit
               <li key={a.id}>{moveTip(a.id)}</li>
             ))}
           </ul>
+        ) : null}
+        {who?.sheet ? (
+          <details className="sp-sheet__more">
+            <summary>More stats</summary>
+            <MoreStats sheet={who.sheet} />
+          </details>
         ) : null}
         <button type="button" className="sp-button" ref={close} onClick={onClose}>
           Close

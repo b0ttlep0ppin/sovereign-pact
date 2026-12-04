@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (implementation, 10p): Job on the party lists, a Scion's whole card in battle
+- Josh: "Job Icons / Names in party overview on expeditions." Each Scion in the expedition map's party list shows their Job's icon and name beside their level; the battle screen's party cards show both under the name.
+- Josh: "Need full character cards for clicking on a unit in combat as a popup." Clicking a Scion in battle now opens their card as the Roster draws it: portrait, Job and House, the Tarot and every trait with its text, injuries with the Year each heals, worn gear by slot, chosen passives, and More stats (folded) for your own Scions. Creatures keep the short sheet: their ways, and what a Commune read.
+
 ## 2026-12-04 (implementation, 10o): gambits read a body part's armor
 - Josh: "Gambit targeting condition for body part durability." Only Scions have hit locations (§14.1: enemies have none), so these are about your own side. New Whens: an ally's armor nearly broken somewhere, or at the Head, Body, Arms or Legs (under 30% of that place's Durability), and their own armor nearly broken somewhere. New Targets: the ally with the most worn armor anywhere, or at the Head, Body, Arms or Legs, for Durability mends (Soothsayer, Grit) and guarding moves. Conditions take any share (`ally.arms<0.5`) for content.
 
