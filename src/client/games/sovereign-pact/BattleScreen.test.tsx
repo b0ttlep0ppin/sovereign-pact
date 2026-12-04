@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Content, FLAG, sovereignPact as g, type Vitals, Testing } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, FLAG, itemName, sovereignPact as g, type Vitals, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import BattleScreen, { abilityName, framesOf } from "./BattleScreen";
 import SovereignPact from "./index";
 const { campaign, found, recorded, warbandBattle } = Testing;
@@ -202,5 +202,19 @@ describe("a combatant's sheet (Josh 2026-12-02)", () => {
     expect(within(sheet).getByRole("list", { name: "Its ways" }).children.length).toBe(Content.ENEMY_BY_ID.get(foe.enemy!)!.abilities.length);
     fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog", { name: `${foe.name}'s sheet` })).toBeNull();
+  });
+
+  it("shows a Scion's whole card: portrait, traits and gear (Josh 2026-12-04)", () => {
+    const { view, replay } = setup();
+    const unit = replay.units.find((u) => u.person !== undefined)!;
+    const item = view.items[0]!;
+    const people = view.people.map((p) => (p.id === unit.person ? { ...p, gear: { main: item.id } } : p));
+    const who = people.find((p) => p.id === unit.person)!;
+    render(<BattleScreen replay={replay} view={{ ...view, people }} onClose={() => {}} />);
+    fireEvent.click(document.querySelector(`[data-unit="${unit.id}"]`)!);
+    const sheet = screen.getByRole("dialog", { name: `${unit.name}'s sheet` });
+    expect(sheet.querySelector(".sp-sheet__portrait")).toBeTruthy();
+    expect(within(sheet).getAllByText(Content.TRAIT_BY_ID.get(who.traits[0]!)!.name).length).toBeGreaterThan(0);
+    expect(within(sheet).getByLabelText("Gear").textContent).toContain(itemName(item));
   });
 });

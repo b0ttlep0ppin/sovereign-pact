@@ -6,6 +6,8 @@ import ItemIcon from "./ItemIcon";
 import { useState } from "react";
 import { CARD_TYPES, quarryOf } from "./RiftGate";
 import { HERALDRY_COLORS } from "./Emblem";
+import { JOB_ICONS } from "./icons";
+import { BONE, PixelArt } from "./PixelArt";
 
 type Expedition = NonNullable<SovView["expedition"]>;
 type Node = Expedition["chain"][number];
@@ -86,9 +88,15 @@ export default function ChainMap({ view, sendMove }: { view: SovView; sendMove?:
               const [hp, max] = p.hp ?? [1, 1];
               return (
                 <li key={id} style={{ borderColor: color }} className={e.out.includes(id) ? "is-out" : undefined}>
+                  {/* Each Scion's Job at a glance (Josh 2026-12-04: "Job Icons / Names in party overview on expeditions"). */}
+                  {p.job && JOB_ICONS[p.job] ? (
+                    <span className="sp-expedition__job" aria-hidden="true">
+                      <PixelArt rows={JOB_ICONS[p.job]} size={22} color={BONE} />
+                    </span>
+                  ) : null}
                   <span className="sp-expedition__who">
                     {id === e.leader ? <span title="Leader">♛ </span> : null}
-                    {p.name} <small>L{p.level}</small>
+                    {p.name} <small>L{p.level} {p.job ? (Content.JOB_BY_ID.get(p.job)?.name ?? p.job) : ""}</small>
                     {p.hp ? <small> · HP {hp}/{max}</small> : null}
                     {e.out.includes(id) ? <small> out of the fight</small> : null}
                   </span>

@@ -19,6 +19,8 @@ import { uiSound } from "./uiSound";
 import { telegraphed, windingUp } from "./telegraph";
 import { moveTip } from "./moves";
 import UnitSheet from "./UnitSheet";
+import { JOB_ICONS } from "./icons";
+import { BONE, PixelArt } from "./PixelArt";
 import "./BattleScreen.css";
 
 type Event = Replay["frames"][number]["ev"][number];
@@ -633,6 +635,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
           }}
           color={color}
           badge={(u) => (u.house !== undefined && view.houses[u.house] ? <Emblem emblem={view.houses[u.house]!.emblem} colors={view.houses[u.house]!.colors} size={18} /> : null)}
+          job={(u) => view.people.find((p) => p.id === u.person)?.job ?? undefined}
         />
       </div>
       {intro ? <Intro replay={replay} onGo={() => setIntro(false)} /> : null}
@@ -714,7 +717,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
 }
 
 /** One side's cards. The title is for screen readers only (Josh: "'The Party' kinda hard to read, you can just remove that text"). */
-function Panel({ title, units, vit, actor, hover, onHover, onPick, soon, color, badge }: { title: string; units: ReplayUnit[]; vit: Map<number, Vitals>; actor?: number; hover: number | null; onHover: (id: number | null) => void; onPick?: (id: number) => void; soon?: (id: number) => number | undefined; color?: (u: ReplayUnit) => string | undefined; badge?: (u: ReplayUnit) => React.ReactNode }) {
+function Panel({ title, units, vit, actor, hover, onHover, onPick, soon, color, badge, job }: { title: string; units: ReplayUnit[]; vit: Map<number, Vitals>; actor?: number; hover: number | null; onHover: (id: number | null) => void; onPick?: (id: number) => void; soon?: (id: number) => number | undefined; color?: (u: ReplayUnit) => string | undefined; badge?: (u: ReplayUnit) => React.ReactNode; job?: (u: ReplayUnit) => string | undefined }) {
   return (
     <section className="sp-battle__panel" aria-label={title}>
       <ul>
@@ -733,6 +736,13 @@ function Panel({ title, units, vit, actor, hover, onHover, onPick, soon, color, 
                 {badge ? <span className="sp-battle__badge">{badge(u)}</span> : null}
                 {u.name}
               </strong>
+              {/* Their Job, icon and name (Josh 2026-12-04: "Job Icons / Names in party overview"). */}
+              {job?.(u) ? (
+                <span className="sp-battle__job">
+                  <PixelArt rows={JOB_ICONS[job(u)!]} size={14} color={BONE} />
+                  {Content.JOB_BY_ID.get(job(u)! as never)?.name ?? job(u)}
+                </span>
+              ) : null}
               <small>{flags & FLAG.dead ? (flags & FLAG.fled ? "Fled" : "Dead") : flags & FLAG.down ? "Down" : flags & FLAG.lastStand ? "Last Stand" : null}</small>
               <Bar kind="hp" label="HP" tip="Hit points: at 0 they fall" value={hp} max={u.maxHp} />
               {u.person !== undefined ? (

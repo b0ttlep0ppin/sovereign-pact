@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g, type SovState, Testing } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, sovereignPact as g, type SovState, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import ChainMap from "./ChainMap";
 const { able, calm, campaign, muster } = Testing;
 
@@ -53,6 +53,10 @@ describe("the expedition's columns (Josh's playtest)", () => {
     render(<ChainMap view={g.view(s, "p1")} />);
     const party = screen.getByRole("region", { name: "The party" });
     expect(party.textContent).toContain("HP 21/30");
+    // Each Scion's Job, by icon and name (Josh 2026-12-04).
+    const job = s.people.find((p) => p.id === hurt)!.job!;
+    expect(party.textContent).toContain(Content.JOB_BY_ID.get(job)!.name);
+    expect(party.querySelector(".sp-expedition__job svg")).toBeTruthy();
     const satchel = screen.getByRole("region", { name: "The satchel" });
     expect(within(satchel).getByText("Pilgrim's Bread")).toBeTruthy();
     const haul = screen.getByRole("region", { name: "The haul" });

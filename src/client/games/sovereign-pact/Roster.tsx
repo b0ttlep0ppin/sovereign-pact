@@ -40,6 +40,30 @@ export function TraitLine({ kind, name, text, tarot }: { kind?: string; name: st
   );
 }
 
+/** A Scion's Tarot, own traits and birth House's traits, each with its text; shared with the battle's sheet. */
+export function TraitList({ p, view }: { p: Person; view: SovView }) {
+  const crunch = view.display === "crunch";
+  const blood = p.status === "recruit" ? [] : (view.houses[p.house]?.traits ?? []);
+  return (
+    <>
+    {p.tarot || p.traits.length || blood.length ? (
+      <ul className="sp-person__traits">
+        {p.tarot ? <TraitLine kind="Tarot" tarot={p.tarot} name={TAROT_BY_ID.get(p.tarot)?.name ?? words(p.tarot)} text={crunch ? TAROT_BY_ID.get(p.tarot)?.crunch : undefined} /> : null}
+        {p.traits.map((id) => {
+          const t = Content.TRAIT_BY_ID.get(id);
+          return <TraitLine key={id} name={t?.name ?? words(id)} text={crunch ? t?.crunch : t?.flavor} />;
+        })}
+        {/* Their birth House's traits ride into every battle with them (Josh 2026-11-10: "They should also be on the character sheet"). */}
+        {blood.map((id) => {
+          const t = Content.HOUSE_TRAIT_BY_ID.get(id);
+          return <TraitLine key={`house:${id}`} kind={HOUSE_KIND[t?.kind ?? ""] ?? "House"} name={t?.name ?? words(id)} text={crunch ? t?.crunch : t?.flavor} />;
+        })}
+      </ul>
+    ) : null}
+    </>
+  );
+}
+
 /**
  * The House's people, or some of them: Your people's Scions page holds the Scions, the Retired and the Lost,
  * its Recruits page the recruits (Josh 2026-11-11).
@@ -85,8 +109,6 @@ function Card({ p, view, sendMove, canAct }: Props & { p: Person }) {
   const [job, setJob] = useState<JobId>(BASE[0]!.id);
   const cures = mine.cures.filter((c) => c.person === p.id);
   const ward = p.house !== p.host;
-  const crunch = view.display === "crunch";
-  const blood = p.status === "recruit" ? [] : (view.houses[p.house]?.traits ?? []);
   const promote = mine.promotion.left !== undefined && mine.promotion.left < 1 ? "There is no ceremony left this Year." : mine.gold < mine.promotion.gold ? `A promotion costs ${mine.promotion.gold} Gold.` : null;
   return (
     <li className="sp-person sp-person--portrait" aria-label={p.name}>
@@ -143,20 +165,7 @@ function Card({ p, view, sendMove, canAct }: Props & { p: Person }) {
         </p>
       ) : null}
       {p.status === "recruit" ? <RecruitTask p={p} view={view} sendMove={sendMove} canAct={canAct} /> : null}
-      {p.tarot || p.traits.length || blood.length ? (
-        <ul className="sp-person__traits">
-          {p.tarot ? <TraitLine kind="Tarot" tarot={p.tarot} name={TAROT_BY_ID.get(p.tarot)?.name ?? words(p.tarot)} text={crunch ? TAROT_BY_ID.get(p.tarot)?.crunch : undefined} /> : null}
-          {p.traits.map((id) => {
-            const t = Content.TRAIT_BY_ID.get(id);
-            return <TraitLine key={id} name={t?.name ?? words(id)} text={crunch ? t?.crunch : t?.flavor} />;
-          })}
-          {/* Their birth House's traits ride into every battle with them (Josh 2026-11-10: "They should also be on the character sheet"). */}
-          {blood.map((id) => {
-            const t = Content.HOUSE_TRAIT_BY_ID.get(id);
-            return <TraitLine key={`house:${id}`} kind={HOUSE_KIND[t?.kind ?? ""] ?? "House"} name={t?.name ?? words(id)} text={crunch ? t?.crunch : t?.flavor} />;
-          })}
-        </ul>
-      ) : null}
+      <TraitList p={p} view={view} />
       {p.injuries.length ? (
         <p className="sp-person__injuries">
           {p.injuries.map((i) => {
