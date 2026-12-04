@@ -14,9 +14,11 @@ export interface MusicSettings {
   /** Battle sound effects (§16.1), and their volume. */
   sfx: boolean;
   sfxVolume: number;
+  /** The low boom as one of your Scions comes up to act (Josh 2026-12-04: "a toggle ... per player"). */
+  chime: boolean;
 }
 
-const DEFAULTS: MusicSettings = { on: true, volume: 0.5, sfx: true, sfxVolume: 0.7 };
+const DEFAULTS: MusicSettings = { on: true, volume: 0.5, sfx: true, sfxVolume: 0.7, chime: true };
 
 function read(): MusicSettings {
   try {
@@ -109,6 +111,9 @@ export default function MusicPanel({ track, settings, set }: { track: TrackId | 
         <input type="checkbox" checked={settings.sfx} onChange={(e) => set({ ...settings, sfx: e.target.checked })} /> Sound effects
       </label>
       <input type="range" min={0} max={1} step={0.05} value={settings.sfxVolume} aria-label="Sound effects volume" disabled={!settings.sfx} onChange={(e) => set({ ...settings, sfxVolume: Number(e.target.value) })} />
+      <label className="sp-check" title="A low boom when one of your Scions comes up to act in battle">
+        <input type="checkbox" checked={settings.chime} disabled={!settings.sfx} onChange={(e) => set({ ...settings, chime: e.target.checked })} /> Turn chime
+      </label>
       {info && settings.on ? (
         <small>
           ♪ {info.title}, {info.author}

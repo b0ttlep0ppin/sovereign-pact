@@ -2,7 +2,7 @@
 // same props Vibe Pulse's room gives a game). Milestone 0 is a plain read-out of the campaign so the
 // rules can be watched in play; Milestone 8 gives it screens: founding, the town, the expedition, battle.
 import type { GameClientProps } from "@vibepulse/shared";
-import { Content, nominable, TIER_NAMES, TUNING, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, netOf, nominable, TIER_NAMES, TUNING, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
 import { useEffect, useRef, useState } from "react";
 import AccessPanel, { accessAttrs, useAccess } from "./Access";
 import BattleScreen from "./BattleScreen";
@@ -16,7 +16,7 @@ import MusicPanel, { useMusic, useMusicSettings } from "./MusicPlayer";
 import { battleTrack, sceneTrack } from "./tracks";
 import { useUiSounds } from "./uiSound";
 import ChainMap from "./ChainMap";
-import Deals from "./Deals";
+import Deals, { DealNotice } from "./Deals";
 import Formation from "./Formation";
 import Decisions, { OmensPanel } from "./Decisions";
 import Tabs from "./Tabs";
@@ -181,6 +181,8 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
   const mine = view.me === null ? null : view.houses[view.me]!;
   const others = view.people.filter((p) => p.host !== view.me);
   const open = view.phase === "settlement" && !!mine && !mine.sealed;
+  /** Deals put to you and not yet answered, counted on their tabs. */
+  const forMe = view.phase === "settlement" ? view.deals.filter((d) => d.to === view.me).length : 0;
   const ownScions = view.people.filter((p) => p.host === view.me && p.status === "scion");
   // Fielding your seats: the Scions you have chosen so far, which the formation shows before you send them.
   const exp = view.expedition;
@@ -314,6 +316,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
       onAt={setLiveAt}
       fullLog={access.log}
       sound={music.sfx ? music.sfxVolume : 0}
+      chime={music.chime}
       live={{
         turn: fight.turn,
         order: fight.order,
@@ -496,7 +499,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
                 ],
                 [
                   "houses",
-                  "The Houses",
+                  forMe ? `The Houses (${forMe})` : "The Houses",
                   // Deals and the Omens' outcomes are between the Houses, so they are its sub-pages (Josh 2026-11-10).
                   <Tabs
                     sub
@@ -504,7 +507,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
                     label="The Houses"
                     tabs={[
                       ["houses", "The Houses", houses],
-                      ["deals", "Deals", view.phase === "settlement" ? <Deals view={view} sendMove={sendMove} canAct={open} /> : null],
+                      ["deals", forMe ? `Deals (${forMe})` : "Deals", view.phase === "settlement" ? <Deals view={view} sendMove={sendMove} canAct={open} /> : null],
                       ["omens", "What came of the Omens", view.phase === "settlement" && view.me !== null && view.omens?.length ? <OmensPanel view={view} /> : null],
                     ]}
                   />,
@@ -519,6 +522,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
           </aside>
         </div>
       )}
+      {battle ? null : <DealNotice view={view} sendMove={sendMove} canAct={open} />}
       {told.open && (told.fight || battles.watching) ? <EventOutcome view={view} onClose={told.close} toArms /> : battle ?? (homecoming.open ? <Homecoming view={view} onClose={homecoming.close} /> : camp.open ? <CampScene key={view.expedition?.talked?.length} view={view} onClose={camp.close} /> : told.open ? <EventOutcome view={view} onClose={told.close} /> : resolved.open && view.phase === "settlement" ? <Resolved view={view} fresh={resolved.fresh} onClose={resolved.close} /> : null)}
     </div>
   );
@@ -665,16 +669,26 @@ const STORE_ABOUT: Record<string, string> = {
 };
 const storeAbout = (k: string) => STORE_ABOUT[k] ?? `${titled(k)}: a rare material from the otherworld, for named works and the finest gear.`;
 
+/** +8, −3, ±0. */
+const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
+
 /** Your House's treasury and stores in one band under the header. */
 function Stores({ mine }: { mine: NonNullable<SovView["mine"]> }) {
   const rare = Object.entries(mine.stores).filter(([k, n]) => !(BASICS as readonly string[]).includes(k) && n);
-  const chip = (k: string, n: number, extra?: string) => (
-    <li key={k} className={`sp-stores__item sp-stores__item--${k}`} title={storeAbout(k)}>
-      <span className="sp-stores__pip" aria-hidden="true" />
-      <strong>{n}</strong> {titled(k)}
-      {extra ? <small> {extra}</small> : null}
-    </li>
-  );
+  const chip = (k: string, n: number, extra?: string) => {
+    // What the next Reckoning brings, beside the amount, and each source on hover (Josh 2026-12-04).
+    const lines = mine.ledger[k] ?? [];
+    const net = netOf(lines, n);
+    const tip = lines.length ? `${storeAbout(k)}\n\nAt the Reckoning:\n${lines.map((l) => `${signed(l.n)} ${l.why}`).join("\n")}\nNet ${signed(net)}` : storeAbout(k);
+    return (
+      <li key={k} className={`sp-stores__item sp-stores__item--${k}`} title={tip}>
+        <span className="sp-stores__pip" aria-hidden="true" />
+        <strong>{n}</strong> {titled(k)}
+        {lines.length ? <span className={`sp-stores__net${net < 0 ? " is-loss" : ""}`}> ({signed(net)})</span> : null}
+        {extra ? <small> {extra}</small> : null}
+      </li>
+    );
+  };
   return (
     <ul className="sp-stores" aria-label="Your stores">
       {chip("gold", mine.gold, mine.debt ? `(${mine.debt} owed)` : undefined)}

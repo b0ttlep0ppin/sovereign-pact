@@ -79,6 +79,13 @@ describe("your stores", () => {
     expect(within(band).getByText(/Gold/).textContent).toContain(String(s.houses[0]!.gold));
     for (const k of ["Grain", "Timber", "Stone", "Iron", "Essence"]) expect(within(band).getByText(new RegExp(k))).toBeTruthy();
   });
+
+  it("shows what the Reckoning brings beside each amount, and its sources on hover (Josh 2026-12-04)", () => {
+    mustering();
+    const gold = within(screen.getByRole("list", { name: "Your stores" })).getByText(/Gold/).closest("li")!;
+    expect(gold.textContent).toMatch(/\([+−]\d+\)/);
+    expect(gold.getAttribute("title")).toMatch(/At the Reckoning:\n\+\d+ The House's lands and rents\n−\d+ The Commons' tithe[\s\S]*\nNet /);
+  });
 });
 
 describe("an event each Scion answers for themself (§9.4 each_scion)", () => {

@@ -143,32 +143,49 @@ export function playSong(id: string, volume: number): void {
 }
 
 /**
- * A slight chime when one of your Scions' turns comes up in a battle you command (Josh 2026-12-02): two soft
- * bell tones a fifth apart, dying away in under a second, quieter than the blows.
+ * The turn chime when one of your Scions' turns comes up in a battle you command (Josh 2026-12-02), now a low
+ * boom rather than bells (2026-12-04); the Turn chime switch beside Sound effects turns it off.
  */
 export function playTurnChime(volume: number): void {
   if (volume <= 0) return;
+  // A sine sinking from 98 Hz to 49 Hz under a muffled thud, with a faint minor third above it, gone in under a second.
   mixer.play((a, dest, start) => {
     const out = a.createGain();
-    out.gain.value = Math.min(1, volume) * 0.12;
+    out.gain.value = Math.min(1, volume) * 0.22;
     out.connect(dest);
-    [659.25, 987.77].forEach((hz, i) => {
-      const t = start + i * 0.09;
+    const shade = a.createBiquadFilter();
+    shade.type = "lowpass";
+    shade.frequency.value = 420;
+    shade.connect(out);
+    const swell = (hz: number, to: number, peak: number, t: number, len: number) => {
+      const o = a.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(hz, t);
+      o.frequency.exponentialRampToValueAtTime(to, t + len);
       const env = a.createGain();
       env.gain.setValueAtTime(0, t);
-      env.gain.linearRampToValueAtTime(1, t + 0.005);
-      env.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
-      env.connect(out);
-      for (const [mult, g] of [[1, 0.7], [2.76, 0.18]] as const) {
-        const o = a.createOscillator();
-        o.type = "sine";
-        o.frequency.setValueAtTime(hz * mult, t);
-        const gg = a.createGain();
-        gg.gain.value = g;
-        o.connect(gg).connect(env);
-        o.start(t);
-        o.stop(t + 1);
-      }
-    });
+      env.gain.linearRampToValueAtTime(peak, t + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(env).connect(shade);
+      o.start(t);
+      o.stop(t + len + 0.05);
+    };
+    swell(98, 49, 1, start, 0.75);
+    swell(116.5, 110, 0.18, start + 0.04, 0.6);
+    // The thud: a short burst of noise, low-passed, under the tone's attack.
+    const n = Math.floor(a.sampleRate * 0.12);
+    const buf = a.createBuffer(1, n, a.sampleRate);
+    const data = buf.getChannelData(0);
+    let seed = 7;
+    for (let k = 0; k < n; k++) {
+      seed = (seed * 16807) % 2147483647;
+      data[k] = ((seed / 2147483647) * 2 - 1) * (1 - k / n) ** 2;
+    }
+    const thud = a.createBufferSource();
+    thud.buffer = buf;
+    const thudGain = a.createGain();
+    thudGain.gain.value = 0.35;
+    thud.connect(thudGain).connect(shade);
+    thud.start(start);
   });
 }

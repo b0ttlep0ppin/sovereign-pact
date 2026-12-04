@@ -286,6 +286,10 @@
             "type": "string"
           }
         },
+        "ward": {
+          "description": "The ailments it cures cannot take the target again until the target's next turn (Breath: a Scion stunned or knocked down loses the turn, so the cure is worth most taken ahead).",
+          "type": "boolean"
+        },
         "sanityPct": {
           "type": "number"
         },

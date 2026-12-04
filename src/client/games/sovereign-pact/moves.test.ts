@@ -18,7 +18,7 @@ describe("TP in the log (Josh 2026-12-02)", () => {
     const v = (id: number, tp: number) => [id, 10, 0, tp, 50, 0, 0, 0, [], []] as never;
     const before = new Map([[1, v(1, 10)], [2, v(2, 0)]]);
     const after = new Map([[1, v(1, 22)], [2, v(2, 0)]]);
-    expect(tpGains(before, after, (id) => (id === 1 ? "Aldric Vane" : "Mara"))).toBe("TP: Aldric +12");
+    expect(tpGains(before, after, (id) => (id === 1 ? "Aldric Vane" : "Mara"), () => true)).toBe("TP: Aldric +12");
     expect(tpGains(before, before, () => "x")).toBe("");
   });
 });

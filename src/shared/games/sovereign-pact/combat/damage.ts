@@ -552,7 +552,11 @@ function supportEffects(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abi
   if (ab.flag && !t.flags.includes(ab.flag)) t.flags.push(ab.flag);
   if (ab.interpose && t.id !== u.id) addStatus(b, u, "interposing", 0, { value: t.id });
   // Second Breath (§12.10): Breath also clears the head.
-  if (ab.id === "breath" && t.mods.secondBreath) for (const id of ["fear", "confusion"]) removeStatus(b, t, id);
+  const cleared = ab.id === "breath" && t.mods.secondBreath ? ["fear", "confusion"] : [];
+  for (const id of cleared) removeStatus(b, t, id);
+  // A ward (Breath, Josh 2026-12-04): what it cures cannot take them again until their next turn, since a Scion
+  // stunned or knocked down loses that turn and could never cure it on themself.
+  if (ab.ward) for (const id of [...(ab.cure ?? []), ...cleared]) t.mods[`turn.immune.${id}`] = 1;
   if (ab.commune) for (const x of b.units) if (x.side !== u.side && !x.dead && !x.hazard) addStatus(b, x, "communed");
   // Barrier and Bulwark (§12.14), stronger from an Aegis caster; the Shield Drone only tops up.
   if (ab.shieldPct) {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { sovereignPact as g, Testing } from "@vibepulse/shared/games/sovereign-pact";
-import Deals, { sideText } from "./Deals";
+import Deals, { DealNotice, sideText } from "./Deals";
 const { campaign, found } = Testing;
 
 
@@ -25,6 +25,19 @@ describe("deals (§8.9)", () => {
     expect(sendMove).toHaveBeenCalledWith({ type: "accept", deal: 801 });
     fireEvent.click(screen.getByRole("button", { name: "Withdraw" }));
     expect(sendMove).toHaveBeenCalledWith({ type: "decline", deal: 802 });
+  });
+
+  it("puts a deal made to you in a notice, to take, turn down or set aside (Josh 2026-12-04)", () => {
+    const { view } = town();
+    const sendMove = vi.fn();
+    const { rerender } = render(<DealNotice view={view} sendMove={sendMove} canAct />);
+    const notice = screen.getByRole("status", { name: "A deal for you" });
+    expect(notice.textContent).toMatch(/proposes a deal.*They give 20 Gold; they ask 3 Timber/);
+    fireEvent.click(within(notice).getByRole("button", { name: "Accept" }));
+    expect(sendMove).toHaveBeenCalledWith({ type: "accept", deal: 801 });
+    fireEvent.click(within(notice).getByRole("button", { name: "Later" }));
+    rerender(<DealNotice view={view} sendMove={sendMove} canAct />);
+    expect(screen.queryByRole("status", { name: "A deal for you" })).toBeNull();
   });
 
   it("reads a side in words", () => {

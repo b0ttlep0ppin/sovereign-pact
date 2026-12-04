@@ -138,6 +138,8 @@ export interface AbilityDef {
   restore?: { hpPct?: number; durPct?: number; loc?: "random" | "lowest" | "all" };
   /** Ailments cured on each target: status ids, or "physical" / "mental" for every one of that kind. */
   cure?: string[];
+  /** The ailments it cures cannot take the target again until the target's next turn (Breath, Josh 2026-12-04). */
+  ward?: boolean;
   /** MP restored, % of max, to each target (an Ether). */
   mpPct?: number;
   /** Sanity restored, % of max, and TP given, to each target. */

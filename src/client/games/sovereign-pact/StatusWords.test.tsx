@@ -2,6 +2,8 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import StatusWords from "./StatusWords";
 import { statusAbout, statusName } from "./statusLook";
+import { tpGains } from "./BattleScreen";
+import type { Vitals } from "@vibepulse/shared/games/sovereign-pact";
 import { ruleTags } from "./eventTags";
 import { affinityText } from "./Stats";
 import { TUNING } from "@vibepulse/shared/games/sovereign-pact";
@@ -41,5 +43,15 @@ describe("an event choice's tags (Josh 2026-12-04)", () => {
     ]);
     expect(ruleTags("vote", 0)).toEqual([]);
     expect(ruleTags("scion:lowest:sanity|scion:random", 1)).toEqual([{ tag: "Lowest Sanity", on: false }]);
+  });
+});
+
+describe("TP lines in the log (Josh 2026-12-04)", () => {
+  it("gives a creature its whole name and a Scion their first", () => {
+    const v = (id: number, tp: number) => [id, 10, 0, tp, 0, 0, 0, 0, [], []] as unknown as Vitals;
+    const before = new Map([[1, v(1, 0)], [2, v(2, 0)]]);
+    const after = new Map([[1, v(1, 12)], [2, v(2, 5)]]);
+    const names: Record<number, string> = { 1: "Aldric Vane", 2: "The Ancient Tree King" };
+    expect(tpGains(before, after, (id) => names[id]!, (id) => id === 1)).toBe("TP: Aldric +12, The Ancient Tree King +5");
   });
 });

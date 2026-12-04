@@ -2,8 +2,9 @@
 // promises. The offers on the table that the viewer may see, with Accept, Decline or Withdraw, and a
 // form to put one of its own: to whom, what it gives, what it asks, and whether the deal is public.
 import { Content, itemName, MATERIALS, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Amount from "./Amount";
+import { uiSound } from "./uiSound";
 
 type Props = { view: SovView; sendMove: (m: SovMove) => void; canAct: boolean };
 type Side = SovView["deals"][number]["give"];
@@ -165,5 +166,44 @@ export default function Deals({ view, sendMove, canAct }: Props) {
         </form>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * A deal put to you lands as a notice in the corner, with a page's rustle (Josh 2026-12-04: "When a deal is
+ * proposed, it should give you a notification"). You can take it or turn it down there, or set it aside and
+ * find it under The Houses, Deals; it leaves when it leaves the table.
+ */
+export function DealNotice({ view, sendMove, canAct }: Props) {
+  const [aside, setAside] = useState<number[]>([]);
+  const incoming = view.phase === "settlement" ? view.deals.filter((d) => d.to === view.me && !aside.includes(d.id)) : [];
+  const newest = incoming.at(-1);
+  const heard = useRef(new Set<number>());
+  useEffect(() => {
+    if (!newest || heard.current.has(newest.id)) return;
+    heard.current.add(newest.id);
+    uiSound("ui_page");
+  }, [newest]);
+  if (!newest) return null;
+  const from = `House ${view.houses[newest.from]?.name}`;
+  return (
+    <aside className="sp-dealnotice" role="status" aria-label="A deal for you">
+      <strong>{from} proposes a deal</strong>
+      <p>
+        They give {sideText(view, newest.give)}; they ask {sideText(view, newest.get)}.{newest.open ? " Public: every House will hear of it." : ""}
+      </p>
+      {incoming.length > 1 ? <small>{incoming.length - 1} more waiting under The Houses, Deals.</small> : null}
+      <span className="sp-bid">
+        <button type="button" className="sp-button" disabled={!canAct} onClick={() => sendMove({ type: "accept", deal: newest.id })}>
+          Accept
+        </button>
+        <button type="button" className="sp-button sp-button--quiet" disabled={!canAct} onClick={() => sendMove({ type: "decline", deal: newest.id })}>
+          Decline
+        </button>
+        <button type="button" className="sp-button sp-button--quiet" data-sfx="ui_back" onClick={() => setAside([...aside, newest.id])}>
+          Later
+        </button>
+      </span>
+    </aside>
   );
 }

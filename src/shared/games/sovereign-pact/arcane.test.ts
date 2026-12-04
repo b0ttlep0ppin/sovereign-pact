@@ -67,6 +67,20 @@ describe("the last abilities", () => {
     expect(hasStatus(u, "fear") || hasStatus(u, "confusion")).toBe(false);
   });
 
+  it("wards against Stun and Knockdown with Breath until the Pugilist's next turn (Josh 2026-12-04)", () => {
+    const u: Combatant = { ...scion("pugilist"), mp: 100, mods: { secondBreath: 1 } };
+    const b = ready(u, foe());
+    resolve(b, createRng(1), u, ACTIVE_BY_ID.get("breath")!, cellOf(u));
+    for (const id of ["stun", "knockdown", "fear", "confusion"]) {
+      addStatus(b, u, id);
+      expect(hasStatus(u, id), id).toBe(false);
+    }
+    // The ward ends as their next turn begins, with the other "until next turn" effects.
+    for (const k of Object.keys(u.mods)) if (k.startsWith("turn.")) delete u.mods[k];
+    addStatus(b, u, "stun");
+    expect(hasStatus(u, "stun")).toBe(true);
+  });
+
   it("keeps the Form's passive for 100 ticks after Revert with Hybrid", () => {
     const u = { ...scion("alterer"), mods: { hybrid: 1 } };
     const b = ready(u, foe());

@@ -49,13 +49,16 @@ export const SPEEDS = [1, 2, 4] as const;
 
 const words = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-/** "TP: Aldric +12, Mara +5": who gained TP between two vitals snapshots, or "". */
-export function tpGains(before: ReadonlyMap<number, Vitals> | undefined, after: ReadonlyMap<number, Vitals> | undefined, name: (id: number) => string): string {
+/**
+ * "TP: Aldric +12, The Ancient Tree King +5": who gained TP between two vitals snapshots, or "". A Scion goes by
+ * their first name (`short`); a creature by its whole name (Josh 2026-12-04: the Tree King read as "The").
+ */
+export function tpGains(before: ReadonlyMap<number, Vitals> | undefined, after: ReadonlyMap<number, Vitals> | undefined, name: (id: number) => string, short: (id: number) => boolean = () => false): string {
   if (!before || !after) return "";
   const up: string[] = [];
   for (const [id, v] of after) {
     const gain = v[3] - (before.get(id)?.[3] ?? v[3]);
-    if (gain > 0) up.push(`${name(id).split(" ")[0]} +${gain}`);
+    if (gain > 0) up.push(`${short(id) ? name(id).split(" ")[0] : name(id)} +${gain}`);
   }
   return up.length ? `TP: ${up.join(", ")}` : "";
 }
@@ -146,6 +149,8 @@ interface Props {
   fullLog?: boolean;
   /** The battle's sound effects (§16.1): off, or their volume. */
   sound?: number;
+  /** The chime as one of your Scions comes up to act; each player can turn it off (Josh 2026-12-04). */
+  chime?: boolean;
   /** A battle being fought now (§10.4): its turn's choices for this seat, or whom it waits on. */
   live?: Live;
   /**
@@ -177,7 +182,7 @@ const same = (a: Cell, b: Cell) => a.side === b.side && a.col === b.col && a.row
 /** How many turns the log keeps in view when it is not the full log. */
 const LOG_TURNS = 6;
 
-export default function BattleScreen({ replay, view, onClose, waiting = 0, fullLog = false, sound = 0, live, from, onAt, resume = false }: Props) {
+export default function BattleScreen({ replay, view, onClose, waiting = 0, fullLog = false, sound = 0, chime = true, live, from, onAt, resume = false }: Props) {
   const states = useMemo(() => framesOf(replay), [replay]);
   const units = useMemo(() => new Map(replay.units.map((u) => [u.id, u])), [replay]);
   const ending = from !== undefined && from >= replay.frames.length;
@@ -251,8 +256,8 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     const t = setTimeout(() => sendLive.current?.({ auto: "turn" }), PILOT_MS);
     return () => clearTimeout(t);
   }, [piloting, commanding]);
-  // A soft chime as one of this seat's Scions comes up to act (Josh 2026-12-02); not for turns the gambits take.
-  const chimeFor = commanding && !piloting ? `${at}:${commanding.unit}` : null;
+  // A soft, low boom as one of this seat's Scions comes up to act (Josh 2026-12-02); not for turns the gambits take.
+  const chimeFor = chime && commanding && !piloting ? `${at}:${commanding.unit}` : null;
   useEffect(() => {
     if (chimeFor && sound && canPlay()) playTurnChime(sound);
   }, [chimeFor, sound]);
@@ -292,7 +297,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
       const upTo = held && turn === at - 1 ? f.ev.indexOf(injury!) : -1;
       const shown: (readonly [number, Event | string])[] = (upTo >= 0 ? f.ev.slice(0, upTo) : f.ev).filter((e) => e.t !== "turn").map((e) => [turn, e] as const);
       // The TP the turn brought (Josh 2026-12-02: "TP Gains in Combat Log"), read off the vitals.
-      const gains = upTo >= 0 ? "" : tpGains(states[turn], states[turn + 1], name);
+      const gains = upTo >= 0 ? "" : tpGains(states[turn], states[turn + 1], name, (id) => units.get(id)?.person !== undefined);
       return gains ? [...shown, [turn, gains] as const] : shown;
     });
 
@@ -551,6 +556,13 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     e.preventDefault();
   };
 
+  const headlineText = commanding
+    ? aiming
+      ? `${name(commanding.unit)}: ${aiming.label}. Choose a target`
+      : `${name(commanding.unit)}'s turn. What do they do?`
+    : at === 0
+      ? "The battle is joined."
+      : headline(replay, ev, name);
   return (
     <div className={`sp-battle${aiming ? " is-aiming" : ""}`} style={backdrop(replay.pool)} role="dialog" aria-modal="true" aria-label={`Battle: ${replay.title}`} tabIndex={-1} ref={root} onKeyDown={keys}>
       <div className="sp-battle__backdrop" aria-hidden="true">
@@ -568,14 +580,8 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
           {live ? "Hide the battle" : waiting ? `Next battle (${waiting} more)` : "Close"}
         </button>
       </header>
-      <p className={`sp-battle__headline${commanding ? " is-yours" : ""}`} aria-live="polite">
-        {commanding
-          ? aiming
-            ? `${name(commanding.unit)}: ${aiming.label}. Choose a target`
-            : `${name(commanding.unit)}'s turn. What do they do?`
-          : at === 0
-            ? "The battle is joined."
-            : headline(replay, ev, name)}
+      <p className={`sp-battle__headline${commanding ? " is-yours" : ""}`} aria-live="polite" title={headlineText}>
+        {headlineText}
       </p>
       {order.length ? (
         <ol className={`sp-order${ahead ? " is-forecast" : ""}`} aria-label={ahead ? "Turn order if they do this" : "Turn order"}>
@@ -600,7 +606,10 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             );
           })}
         </ol>
-      ) : null}
+      ) : (
+        // Holds the strip's place when there is no order to show, so the field below never jumps.
+        <div className="sp-order" aria-hidden="true" />
+      )}
       {/* A big party's cards go in two columns, the field drawing in toward the log to make room (Josh 2026-11-11). */}
       <div className={`sp-battle__field${side("party").length > 4 ? " is-big-party" : ""}`}>
         <div className="sp-battle__side">

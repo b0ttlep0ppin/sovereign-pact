@@ -1,6 +1,7 @@
 // What one seat may see (§4.2, §15.7). This is the only place hidden information is filtered: exact
 // Ascendancy and its categories, the Ambition, another House's Treasury, Stores and recruit pool, a
 // recruit's unrevealed potential, Ward Loyalty, and Pact marks (which no House ever sees, §14.7a).
+import { ledger, type Ledger } from "./ledger.ts";
 import { recruitsAtWork } from "./assign.ts";
 import type { PlayerId } from "../../game.ts";
 import type { Replay } from "./combat/replay.ts";
@@ -87,6 +88,8 @@ export interface PrivateHouse {
   gold: number;
   debt: number;
   stores: Stores;
+  /** What each resource gains and loses at the next Reckoning, line by line (ledger.ts). */
+  ledger: Ledger;
   /** Consumables held at home (§13.7). */
   consumables: Partial<Record<string, number>>;
   /** The consumables this House can buy now, at its price (§13.7). */
@@ -393,6 +396,7 @@ export function view(s: SovState, playerId: PlayerId): SovView {
             gold: own.gold,
             debt: own.debt,
             stores: own.stores,
+            ledger: ledger(s, me),
             consumables: own.consumables ?? {},
             shop: forSale(s, me).map((d) => ({ id: d.id, price: consumablePrice(s, me, d) })),
             sells: canSell(s) ? Object.fromEntries(stash(s, me).map((i) => [i.id, sellPrice(s, i)])) : null,
