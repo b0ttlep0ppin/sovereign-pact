@@ -162,6 +162,9 @@ describe("a battle by hand", () => {
     expect({ ...theirs, turn: null }).toEqual({ ...mine, turn: null });
     expect(mine.turn!.unit).toBe(f.unit);
     expect(mine.turn!.abilities[0]).toMatchObject({ id: "attack", name: "Attack", aim: "unit" });
+    // The turn order reads as if they Attack; each choice carries its own (Josh 2026-12-04).
+    expect(mine.order).toEqual(mine.turn!.abilities[0]!.order);
+    expect(mine.turn!.rest?.wait[0]).toEqual({ unit: f.unit });
     // Each foe in reach carries the chance to land on them (Josh 2026-11-03).
     const attack = mine.turn!.abilities[0]!;
     if (attack.aim === "unit") {

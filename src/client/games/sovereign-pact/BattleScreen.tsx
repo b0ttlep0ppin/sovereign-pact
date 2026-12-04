@@ -4,7 +4,7 @@
 // cell, colored by kind; an injury roll gets its own moment. Tokens are drawn in CSS until the sprite
 // pipeline exists (HANDOFF §8). Space plays and pauses, the arrows step, Escape closes.
 import { backdrop } from "./backdrop";
-import { Content, FLAG, replayLine, TUNING, type Cell, type Command, type Replay, type ReplayUnit, type SovView, type TurnView, type Vitals } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, FLAG, replayLine, TUNING, type Cell, type Choice, type Command, type Replay, type ReplayUnit, type SovView, type TurnView, type Vitals } from "@vibepulse/shared/games/sovereign-pact";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import BattleFx, { landsAt, ScreenFx, strikesOf } from "./BattleFx";
 import CommandBar, { type Aiming } from "./CommandBar";
@@ -242,7 +242,11 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   const pops = popsOf(ev, at, units);
   const end = replay.frames.at(-1)?.ev.find((e) => e.t === "end");
   // The turn order (§10.4): a battle being fought forecasts it; one being watched knows it.
-  const order = live && at >= last ? (live.order ?? []) : replay.frames.slice(at).flatMap((f) => f.ev.filter((e) => e.t === "turn").map((e) => ({ unit: e.unit, charge: false }))).slice(0, 8);
+  // Under the pointer, a choice shows the order it would leave (Josh 2026-12-04: "where it will end up in turn order").
+  // It belongs to the turn it was read on, so a turn that ends under the pointer leaves no stale order.
+  const [hovered, setHovered] = useState<{ on: TurnView; order: NonNullable<Choice["order"]> } | null>(null);
+  const ahead = hovered && hovered.on === commanding ? hovered.order : null;
+  const order = live && at >= last ? (ahead ?? live.order ?? []) : replay.frames.slice(at).flatMap((f) => f.ev.filter((e) => e.t === "turn").map((e) => ({ unit: e.unit, charge: false }))).slice(0, 8);
   const warned = useMemo(() => telegraphed(replay, at, vit), [replay, at, vit]);
   // A number pops as the blow that made it lands; the turn lasts until the last blow has been read.
   const landed = new Map<number, number>();
@@ -555,8 +559,8 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             : headline(replay, ev, name)}
       </p>
       {order.length ? (
-        <ol className="sp-order" aria-label="Turn order">
-          <li className="sp-order__label">Next</li>
+        <ol className={`sp-order${ahead ? " is-forecast" : ""}`} aria-label={ahead ? "Turn order if they do this" : "Turn order"}>
+          <li className="sp-order__label">{ahead ? "After" : "Next"}</li>
           {order.map((o, i) => {
             const u = units.get(o.unit);
             if (!u) return null;
@@ -566,7 +570,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             return (
               <li
                 key={i}
-                className={`sp-order__slot sp-order__slot--${u.side}${i === 0 ? " is-now" : ""}${o.charge ? " is-charge" : ""}`}
+                className={`sp-order__slot sp-order__slot--${u.side}${i === 0 ? " is-now" : ""}${o.charge ? " is-charge" : ""}${ahead && i > 0 && o.unit === commanding?.unit ? " is-ahead" : ""}`}
                 title={o.charge ? `${u.name}'s ${winding.get(u.id) ? moveTip(winding.get(u.id)!.ability) : "charged move"} lands here` : u.name}
               >
                 {look ? <ScionSprite look={look} size={28} /> : sprite ? <img src={sprite.url} alt="" draggable={false} /> : <span>{initials(u.name)}</span>}
@@ -698,6 +702,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             name={name(commanding.unit)}
             at={{ side: "party", col: vit.get(commanding.unit)?.[5] ?? 0, row: vit.get(commanding.unit)?.[6] ?? 0 }}
             preview={setPreview}
+            forecast={(o) => setHovered(o ? { on: commanding, order: o } : null)}
             aiming={aiming}
             aim={setAiming}
             send={(c) => {

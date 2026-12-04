@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (implementation, 10q): a choice under the pointer shows the turn order it leaves
+- Josh: "Hovering a spell should show where it will end up in turn order." Each ability, and Defend, carries the forecast as it would stand after it: the Scion's CT spent at that ability's cost (a song's, a weapon's Attack, Quickened halving), and a charged spell's landing as its own C entry. Hovering or focusing the button swaps the turn order strip for that forecast ("After"), the Scion's own later places ringed in dashed gold; leaving it restores the plain one.
+- The plain strip read the acting Scion twice (they still hold their CT until they act). It now forecasts as if they Attack, the commonest choice, so they appear once now and again where an Attack would put them.
+
 ## 2026-12-04 (implementation, 10p): Job on the party lists, a Scion's whole card in battle
 - Josh: "Job Icons / Names in party overview on expeditions." Each Scion in the expedition map's party list shows their Job's icon and name beside their level; the battle screen's party cards show both under the name.
 - Josh: "Need full character cards for clicking on a unit in combat as a popup." Clicking a Scion in battle now opens their card as the Roster draws it: portrait, Job and House, the Tarot and every trait with its text, injuries with the Year each heals, worn gear by slot, chosen passives, and More stats (folded) for your own Scions. Creatures keep the short sheet: their ways, and what a Commune read.

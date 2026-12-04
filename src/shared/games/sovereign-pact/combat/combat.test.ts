@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRng, type Rng } from "../../../rng.ts";
 import { INJURY_TABLES } from "../content.ts";
 import { TUNING } from "../tuning.ts";
-import { act, advance, end, move } from "./battle.ts";
+import { act, advance, end, forecastAfter, move } from "./battle.ts";
 import { enemyCombatant, newBattle } from "./build.ts";
 import { chargeTicks, forecast, moveCost } from "./clock.ts";
 import { baseDamage, columnMod, hitChance, rollLocation, strike } from "./damage.ts";
@@ -258,6 +258,22 @@ describe("the clock (§10.4–10.5)", () => {
     expect(moveCost(u, 2)).toBe(2 * Math.max(10, 20 - 5));
     const b = battle(u, enemy(9, 0, 3));
     expect(forecast(b, 10)).toHaveLength(10);
+  });
+
+  it("forecasts where an action leaves the actor: a charge lands as its own entry, a cheap move comes back sooner (Josh 2026-12-04)", () => {
+    const u = scion(1, 0, 3, { ct: 100, speed: 10 });
+    const b = battle(u, scion(2, 1, 3, { speed: 10, ct: 50 }), { ...enemy(9, 0, 3), speed: 10, ct: 50 });
+    const rng = createRng(1);
+    expect(advance(b, rng)!.id).toBe(1);
+    const storm: AbilityDef = { id: "storm", shape: "single", side: "foe", power: 1, charge: 150 };
+    const after = forecastAfter(b, u, storm);
+    expect(after[0]).toEqual({ unit: 1 });
+    expect(after.slice(1).some((o) => o.unit === 1 && o.charge)).toBe(true);
+    const again = (o: { unit: number; charge?: boolean }[]) => o.findIndex((x, i) => i > 0 && x.unit === 1 && !x.charge);
+    expect(again(forecastAfter(b, u, { ...HIT, cost: 40 }))).toBeLessThan(again(forecastAfter(b, u, { ...HIT, cost: 160 })));
+    // Only a look ahead: the battle is untouched.
+    expect(u.ct).toBe(b.units.find((x) => x.id === 1)!.ct);
+    expect(u.charge).toBeUndefined();
   });
 
   it("moves up to two cells and swaps with an adjacent ally", () => {
