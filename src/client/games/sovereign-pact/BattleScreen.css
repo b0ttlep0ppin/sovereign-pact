@@ -642,3 +642,7 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 .sp-sheet__gear dt { flex: 0 0 6.5em; color: var(--muted, #a89a8a); }
 .sp-sheet__gear dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-sheet__more summary { cursor: pointer; color: var(--muted, #a89a8a); font-size: 0.85rem; }
+/* The gambits fighting for this seat, turn by turn, until command is taken back (Josh 2026-12-04). */
+.sp-command--pilot { color: var(--muted, #a89a8a); font-size: 0.9rem; }
+.sp-command--pilot .sp-button { margin-left: auto; }
+.sp-pilot-note { margin: 0 0 4px; padding: 4px 10px; border-left: 3px solid #a83a32; color: #e0c8a8; font-size: 0.9rem; }
