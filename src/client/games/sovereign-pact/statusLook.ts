@@ -1,4 +1,4 @@
-import { statusMeta, TUNING } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, statusMeta, TUNING } from "@vibepulse/shared/games/sovereign-pact";
 
 /**
  * How a status shows on the field (Josh 2026-11-03: "more visible status ailment icons, and in some cases
@@ -141,10 +141,18 @@ const ABOUT: Record<string, string> = {
 /** Every status a tooltip knows, for marking them in ability text (StatusWords). */
 export const STATUS_IDS: readonly string[] = Object.keys(ABOUT).filter((id) => !id.startsWith("song_"));
 
+/** A status's name: one an ability leaves goes by the ability's own name ("Hymn of Iron", not "Hymn Of Iron"). */
+export const statusName = (s: string): string => {
+  const id = s.split("@")[0]!;
+  return Content.ACTIVE_BY_ID.get(id)?.name ?? id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
 /** A status's tooltip: its name and what it does; a song or Form says what it is. */
 export function statusAbout(s: string): string {
   const [id, ticks] = s.split("@");
   const kind = statusMeta(id!).kind;
-  const text = ABOUT[id!] ?? (id!.startsWith("form_") ? "A Form: the body is changed until it Reverts." : kind === "buff" ? "A blessing on it." : "An affliction on it.");
+  // A song or a buff carried as a status says what its ability does (Josh 2026-12-04: "Hymn of Iron: Tooltip is weird").
+  const ab = ABOUT[id!] ? undefined : Content.ACTIVE_BY_ID.get(id!);
+  const text = ABOUT[id!] ?? (ab?.text ? `${ab.song ? "A song: " : ""}${ab.text}` : undefined) ?? (id!.startsWith("form_") ? "A Form: the body is changed until it Reverts." : kind === "buff" ? "A blessing on it." : "An affliction on it.");
   return `${text}${ticks ? ` ${ticks} ticks left.` : ""}`;
 }

@@ -4,7 +4,7 @@
 import { Content, ELEMENTS, FLAG, type ReplayUnit, type SovView, type Vitals } from "@vibepulse/shared/games/sovereign-pact";
 import { useEffect, useRef } from "react";
 import { moveTip } from "./moves";
-import { statusAbout } from "./statusLook";
+import { statusAbout, statusName } from "./statusLook";
 
 const STAT_NAMES = ["Might", "Resilience", "Guile", "Acuity", "Sagacity", "Speed"];
 const PARTS = ["Head", "Body", "Arms", "Legs"];
@@ -78,7 +78,7 @@ export default function UnitSheet({ unit, v, view, onClose }: { unit: ReplayUnit
           <ul className="sp-sheet__list" aria-label="Statuses">
             {marks.map((m) => (
               <li key={m}>
-                <strong>{words(m)}</strong> {statusAbout(statuses.find((x) => x.startsWith(m)) ?? m)}
+                <strong>{statusName(m)}</strong> {statusAbout(statuses.find((x) => x.startsWith(m)) ?? m)}
               </li>
             ))}
           </ul>

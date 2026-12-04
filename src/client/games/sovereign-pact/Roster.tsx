@@ -106,6 +106,8 @@ function Card({ p, view, sendMove, canAct }: Props & { p: Person }) {
         {ward ? <small> · Ward of House {view.houses[p.house]?.name}</small> : null}
         {p.change ? <small> · {Content.CHANGE_BY_ID.get(p.change)?.name ?? words(p.change)}</small> : null}
       </header>
+      {/* Beside the portrait, so the look changes in view as it is restyled (Josh 2026-12-04: "near the top"). */}
+      {canAct && p.status !== "lost" && !p.change ? <Restyle p={p} sendMove={sendMove} /> : null}
       {p.base ? (
         <StatGrid
           base={p.base}
@@ -214,7 +216,6 @@ function Card({ p, view, sendMove, canAct }: Props & { p: Person }) {
           })}
         </div>
       ) : null}
-      {canAct && p.status !== "lost" && !p.change ? <Restyle p={p} sendMove={sendMove} /> : null}
     </li>
   );
 }
