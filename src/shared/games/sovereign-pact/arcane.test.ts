@@ -67,18 +67,30 @@ describe("the last abilities", () => {
     expect(hasStatus(u, "fear") || hasStatus(u, "confusion")).toBe(false);
   });
 
-  it("wards against Stun and Knockdown with Breath until the Pugilist's next turn (Josh 2026-12-04)", () => {
+  it("turns away the next Stun or Knockdown with Breath, however long it takes, then is spent (Josh 2026-12-04)", () => {
+    const u: Combatant = { ...scion("pugilist"), mp: 100 };
+    const b = ready(u, foe());
+    resolve(b, createRng(1), u, ACTIVE_BY_ID.get("breath")!, cellOf(u));
+    // Turns pass: the ward waits.
+    for (const k of Object.keys(u.mods)) if (k.startsWith("turn.")) delete u.mods[k];
+    expect(hasStatus(u, "breath")).toBe(true);
+    expect(addStatus(b, u, "knockdown")).toBe(false);
+    expect(hasStatus(u, "breath")).toBe(false);
+    expect(addStatus(b, u, "stun")).toBe(true);
+    // Fear is not its to stop without Second Breath.
+    const v: Combatant = { ...scion("pugilist", 2), mp: 100 };
+    const c = ready(v, foe());
+    resolve(c, createRng(1), v, ACTIVE_BY_ID.get("breath")!, cellOf(v));
+    expect(addStatus(c, v, "fear")).toBe(true);
+    expect(hasStatus(v, "breath")).toBe(true);
+  });
+
+  it("guards against Fear and Confusion too under Second Breath", () => {
     const u: Combatant = { ...scion("pugilist"), mp: 100, mods: { secondBreath: 1 } };
     const b = ready(u, foe());
     resolve(b, createRng(1), u, ACTIVE_BY_ID.get("breath")!, cellOf(u));
-    for (const id of ["stun", "knockdown", "fear", "confusion"]) {
-      addStatus(b, u, id);
-      expect(hasStatus(u, id), id).toBe(false);
-    }
-    // The ward ends as their next turn begins, with the other "until next turn" effects.
-    for (const k of Object.keys(u.mods)) if (k.startsWith("turn.")) delete u.mods[k];
-    addStatus(b, u, "stun");
-    expect(hasStatus(u, "stun")).toBe(true);
+    expect(addStatus(b, u, "confusion")).toBe(false);
+    expect(addStatus(b, u, "stun")).toBe(true);
   });
 
   it("keeps the Form's passive for 100 ticks after Revert with Hybrid", () => {

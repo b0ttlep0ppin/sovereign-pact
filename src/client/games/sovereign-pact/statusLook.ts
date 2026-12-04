@@ -136,6 +136,7 @@ const ABOUT: Record<string, string> = {
   last_stand: "Fights on at the edge of death: more damage, no healing.",
   cheat_death: "Injury rolls are rolled twice and the better kept.",
   communed: "Read by a Soothsayer: its weak point and elements are known.",
+  breath: "Steadied: the next Stun or Knockdown that would take it is turned away (with Second Breath, Fear or Confusion too).",
 };
 
 /** Every status a tooltip knows, for marking them in ability text (StatusWords). */
