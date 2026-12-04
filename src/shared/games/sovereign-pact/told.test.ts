@@ -2,7 +2,7 @@
 // and a House naming its own Scion for a choice that asks someone to step up.
 import { describe, expect, it } from "vitest";
 import type { TripEffect, TripOption } from "./content.ts";
-import { foresee, nominable, resolve } from "./events.ts";
+import { foresee, heldBy, nominable, resolve } from "./events.ts";
 import { able, muster } from "./expedition.ts";
 import { sovereignPact, type SovMove, type SovState } from "./index.ts";
 import { calm, campaign } from "./testing.ts";
@@ -119,6 +119,20 @@ describe("nominations (Josh, 2026-11-02: each player names their own pawn; nobod
     expect(ahead[2]).toBe(s.expedition!.leader);
     s = move(move(s, "p1", { type: "decide", option: 0 }), "p2", { type: "decide", option: 0 });
     expect(s.expedition!.told!.parts[0]!.who).toBe(s.people.find((p) => p.id === ahead[0])!.name);
+  });
+
+  it("tells which part of each choice's rule takes hold, for its tags (Josh 2026-12-04)", () => {
+    const s = underway(2);
+    meetChapel(s);
+    const held = view(s, "p1").expedition!.held!;
+    expect(held).toHaveLength(view(s, "p1").expedition!.ahead!.length);
+    const someone = s.people.find((p) => p.id === s.expedition!.party[0]![0])!;
+    someone.traits = [...someone.traits.filter((t) => t !== "brave"), "brave"];
+    const nobody = "scion:trait:no_such_trait";
+    expect(heldBy(s, "scion:trait:brave|scion:highest:might")).toBe(0);
+    expect(heldBy(s, `${nobody}|scion:highest:might`)).toBe(1);
+    expect(heldBy(s, `${nobody}|vote`)).toBe(1);
+    expect(heldBy(s, nobody)).toBeNull();
   });
 
   it("prefers the Leader's House's nominee when two Houses name someone", () => {

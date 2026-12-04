@@ -30,6 +30,7 @@ import Roster from "./Roster";
 import ScionSprite, { lookOf } from "./ScionSprite";
 import { HERALDRY_COLORS, Emblem, inkOf } from "./Emblem";
 import { Named } from "./Named";
+import { ruleTags } from "./eventTags";
 import RiftGate from "./RiftGate";
 import TownMap from "./TownMap";
 import Volunteers from "./Volunteers";
@@ -938,6 +939,26 @@ function EachScion({ view, sendMove, picks, options, closed }: { view: SovView; 
   );
 }
 
+/** A choice's [tags]: what its rule looks for, the one that takes hold now lit (Josh 2026-12-04). */
+function EventTags({ rule, held }: { rule: string; held: number | null | undefined }) {
+  const tags = ruleTags(rule, held);
+  if (!tags.length) return null;
+  const at = tags.findIndex((t) => t.on);
+  return (
+    <span className="sp-event-vote__tags" aria-label="What this choice looks for">
+      {tags.map((t, k) => (
+        <span
+          key={k}
+          className={`sp-tag${t.on ? " is-on" : ""}`}
+          title={t.on ? `${t.tag}: this is who it falls on.` : at < 0 || k < at ? `${t.tag}: nobody in the party fits this.` : `${t.tag}: used only if nobody fits the one before.`}
+        >
+          [{t.tag}]
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function EventVote({ view, sendMove }: { view: SovView; sendMove: (m: SovMove) => void }) {
   const e = view.expedition!;
   const me = view.me!;
@@ -959,6 +980,7 @@ function EventVote({ view, sendMove }: { view: SovView; sendMove: (m: SovMove) =
               <Named label={o.label} person={can && who !== undefined ? who : auto} view={view} />
             </button>
             {o.only ? <span className="sp-event-vote__only">{onlyBecause(o.rule)}</span> : null}
+            <EventTags rule={o.rule} held={e.held?.[i]} />
             {can ? (
               <label className="sp-event-vote__who">
                 Who steps up:{" "}
