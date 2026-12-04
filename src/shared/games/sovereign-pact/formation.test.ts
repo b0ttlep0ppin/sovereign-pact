@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOADOUTS } from "./combat/roster.ts";
-import { deploy } from "./formation.ts";
+import { deploy, MIDDLE_OUT } from "./formation.ts";
 import { sovereignPact, type SovMove, type SovState } from "./index.ts";
 import { partyOf } from "./journey.ts";
 import { calm, campaign } from "./testing.ts";
@@ -19,12 +19,15 @@ const error = (s: SovState, player: string, m: SovMove): string => {
 const scions = (s: SovState, house = 0) => s.people.filter((p) => p.host === house && p.status === "scion");
 
 describe("the formation (§10.12)", () => {
-  it("stands a Scion with no post in their Job's column, rows in order", () => {
+  it("stands a Scion with no post in their Job's column, from the middle rows outward (Josh 2026-12-04)", () => {
     const s = calm(campaign(1, 5));
     const party = scions(s);
     const cells = deploy(party);
     party.forEach((p, i) => expect(cells[i]![0]).toBe(LOADOUTS[p.job!]?.col ?? 1));
     expect(new Set(cells.map((c) => c.join())).size).toBe(cells.length);
+    expect(MIDDLE_OUT).toEqual([3, 4, 2, 5, 1, 6, 0, 7]);
+    const four = deploy(Array.from({ length: 4 }, () => ({ job: party[0]!.job })));
+    expect(four.map((c) => c[1])).toEqual([3, 4, 2, 5]);
   });
 
   it("opens a battle with each Scion at their post", () => {

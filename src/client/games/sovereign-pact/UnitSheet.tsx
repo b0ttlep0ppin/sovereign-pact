@@ -9,6 +9,7 @@ import { moveTip } from "./moves";
 import { SLOT_NAMES } from "./Readying";
 import { BUST, TraitList } from "./Roster";
 import ScionSprite, { lookOf } from "./ScionSprite";
+import { affinityText } from "./Stats";
 import { statusAbout, statusName } from "./statusLook";
 
 const STAT_NAMES = ["Might", "Resilience", "Guile", "Acuity", "Sagacity", "Speed"];
@@ -135,9 +136,15 @@ export default function UnitSheet({ unit, v, view, onClose }: { unit: ReplayUnit
           <p className="sp-sheet__line">
             Affinity:{" "}
             {who.aff
-              .map((n, i) => (n ? `${words(ELEMENTS[i] ?? "")} ${n > 0 ? "+" : ""}${n}` : ""))
-              .filter(Boolean)
-              .join(", ")}
+              .map((n, i) => [words(ELEMENTS[i] ?? ""), n] as const)
+              .filter(([, n]) => n)
+              .map(([el, n], k) => (
+                <span key={el} title={`${el} ${affinityText(el, n)}`}>
+                  {k ? ", " : ""}
+                  {el} {n > 0 ? "+" : ""}
+                  {n}
+                </span>
+              ))}
           </p>
         ) : null}
         {foe ? (

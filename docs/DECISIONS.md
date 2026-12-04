@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-04 (implementation, 10s): affinity's damage in its tooltip; default formations from the middle
+- Josh: "if elemental affinity increases damage of that element, it should show that in a tooltip." The affinity chips (Roster, Readying) and the battle card's Affinity line now say both halves: "+50: takes 50% less Fire damage, deals 15% more" (the bonus from `affinityOffense`; negative affinity adds nothing to damage dealt, as the rule has it).
+- Josh: "default formations should utilize the middle of the deployment area, instead of skewing towards the top, since enemies default towards the middle... you can move up and down vs telegraphed attacks." A Scion with no post now stands in their Job's column at the free row nearest the middle (3, 4, 2, 5, 1, 6, 0, 7), not the first free row from the top. Posts set by hand are untouched.
+
 ## 2026-12-04 (implementation, 10r): gambits for the rest of a battle can be called off, and stop at a telegraph
 - Josh: "'Cancel' gambits that have been set in your normal expedition combats, locks out of movement (not rift battles), or maybe 'pause gambit on telegraph attack'." Both. "Gambits: the rest of the battle" on the command bar no longer hands the whole fight over in one move, which settled it at once and left nothing to cancel. It now hands each of that seat's turns to the gambits as it comes up, after a short beat (`PILOT_MS`, 700 ms), while a bar reads "The gambits command your Scions" with a Take command button that works at any point, playback included. When a foe begins a telegraphed wind-up (or one a Commune has read), the gambits stop and the next turn waits on the player with a note saying why; the button hands it back to them again.
 - Reading: the in-battle button is what Josh means; "Let the gambits fight the rest" on a hidden battle still hands the whole fight over, since nobody is watching it. A battle with the Battles option on gambits fights itself as before, and bots and absent players are unchanged.
