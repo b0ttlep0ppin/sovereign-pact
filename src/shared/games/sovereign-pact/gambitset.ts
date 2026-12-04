@@ -20,6 +20,13 @@ export const GAMBIT_WHEN: Readonly<Record<string, string>> = {
   "self.hp>0.8": "They are above 80% HP",
   "foe.charging": "A foe is winding up",
   "foe.marked": "A foe is Marked",
+  // A body part's armor (Josh 2026-12-04: "Gambit targeting condition for body part durability").
+  "ally.dur<0.3": "An ally's armor is nearly broken somewhere",
+  "ally.head<0.3": "An ally's Head armor is nearly broken",
+  "ally.body<0.3": "An ally's Body armor is nearly broken",
+  "ally.arms<0.3": "An ally's Arms armor is nearly broken",
+  "ally.legs<0.3": "An ally's Legs armor is nearly broken",
+  "self.dur<0.3": "Their own armor is nearly broken somewhere",
   "foes>=3": "Three or more foes stand",
   "foes<=1": "One foe is left",
 };
@@ -35,6 +42,11 @@ export const GAMBIT_TARGETS: Readonly<Record<string, string>> = {
   densest_cluster: "The thickest crowd",
   ally_lowest_hp: "The most hurt ally",
   ally_down: "An ally who is down",
+  ally_lowest_durability: "The ally with the most worn armor",
+  ally_worst_head: "The ally with the most worn Head",
+  ally_worst_body: "The ally with the most worn Body",
+  ally_worst_arms: "The ally with the most worn Arms",
+  ally_worst_legs: "The ally with the most worn Legs",
   random: "Anyone",
 };
 
@@ -51,6 +63,11 @@ export const GAMBIT_TARGET_ABOUT: Readonly<Record<string, string>> = {
   densest_cluster: "The foe with the most of their side around them, for blows that spread.",
   ally_lowest_hp: "The ally with the lowest share of their HP left.",
   ally_down: "An ally who is Down, to raise or shield them; none, the rule is skipped.",
+  ally_lowest_durability: "The ally whose armor is most worn at any one place (as a share of its Durability), to mend it.",
+  ally_worst_head: "The ally whose Head armor has the least Durability left, as a share of its max.",
+  ally_worst_body: "The ally whose Body armor has the least Durability left, as a share of its max.",
+  ally_worst_arms: "The ally whose Arms armor has the least Durability left, as a share of its max.",
+  ally_worst_legs: "The ally whose Legs armor has the least Durability left, as a share of its max.",
   random: "Anyone in reach, at random.",
 };
 

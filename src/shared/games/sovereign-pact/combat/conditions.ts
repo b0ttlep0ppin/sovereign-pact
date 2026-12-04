@@ -3,9 +3,13 @@
 import { fallen } from "./summons.ts";
 import { hasStatus, other, standing } from "./grid.ts";
 import { allegiance } from "./targets.ts";
+import type { Location } from "../state.ts";
 import type { Battle, Combatant } from "./types.ts";
 
 const frac = (u: Combatant) => (u.maxHp ? u.hp / u.maxHp : 1);
+/** The share of max Durability left at `at`, or at the most worn location; 1 for one without hit locations. */
+export const durFrac = (u: Combatant, at?: Location): number =>
+  !u.dur ? 1 : Math.min(1, ...(at ? [at] : (Object.keys(u.dur) as Location[])).map((k) => u.dur![k] / (u.maxDur?.[k] || 1)));
 const allies = (b: Battle, u: Combatant) => standing(b, allegiance(u)).filter((x) => x.id !== u.id && x.partOf === undefined && x.hazard === undefined);
 const foes = (b: Battle, u: Combatant) => standing(b, other(allegiance(u)));
 const OPS: Record<string, (a: number, b: number) => boolean> = {
@@ -56,6 +60,12 @@ export function holds(b: Battle, u: Combatant, cond: string | undefined): boolea
     const pool = who === "self" ? [u] : who === "ally" ? standing(b, allegiance(u)) : foes(b, u);
     return pool.some((x) => OPS[m![3]!]!(value(x), Number(m![4])));
   }
+  // Armor at one location, or at its most worn one (`dur`), as a share of its max: `ally.arms<0.3`, `self.dur<0.5` (Josh 2026-12-04).
+  m = /^(self|ally)\.(dur|head|body|arms|legs)(<=|>=|<|>)([\d.]+)$/.exec(c);
+  if (m) {
+    const pool = m[1] === "self" ? [u] : standing(b, allegiance(u)).filter((x) => x.dur);
+    return pool.some((x) => x.dur !== undefined && OPS[m![3]!]!(durFrac(x, m![2] === "dur" ? undefined : (m![2] as Location)), Number(m![4])));
+  }
   m = /^(ally|foe|enemy)\.(marked|charging|down|telegraphing)$/.exec(c);
   if (m) {
     const side = m[1] === "ally" ? allegiance(u) : other(allegiance(u));
@@ -81,6 +91,7 @@ const SHAPES = [
   /^turn%\d+==\d+$/,
   /^(turn|adds|foes|allies|swarm|fallen|parts)(<=|>=|<|>|==)\d+$/,
   /^(?:(self|ally|foe|enemy)\.)?(hp|sanity|mp|tp)(<=|>=|<|>)[\d.]+$/,
+  /^(self|ally)\.(dur|head|body|arms|legs)(<=|>=|<|>)[\d.]+$/,
   /^(ally|foe|enemy)\.[a-z_]+$/,
 ];
 
