@@ -635,7 +635,7 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 .sp-sheet__card--scion { width: min(600px, 100%); }
 .sp-sheet__card--scion header { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: end; }
 .sp-sheet__card--scion header > h3, .sp-sheet__card--scion header > small { grid-column: 2; }
-.sp-sheet__portrait { grid-row: 1 / span 2; image-rendering: pixelated; }
+.sp-sheet__portrait { grid-row: 1 / span 2; }
 .sp-sheet__card .sp-person__traits { margin: 0; }
 .sp-sheet__gear { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin: 0; font-size: 0.85rem; }
 .sp-sheet__gear > span { display: flex; gap: 8px; min-width: 0; }
