@@ -2,7 +2,7 @@
 // turns, then stops on a Scion's and waits for the Scion's House to say what they do. A House can hand
 // a turn, or the rest of the battle, to the Scion's gambits; a bot or a player who is away does that
 // every turn, so the gambit engine is the bot. A table that chose "gambits" never stops at all.
-import { abilityOf, act, advance, ATTACK, cannotMove, cannotUse, endTurn, move, mpCost, tpCost, unit, type Action } from "./combat/battle.ts";
+import { abilityOf, act, advance, ATTACK, cannotMove, cannotUse, endTurn, forecastAfter, move, mpCost, tpCost, unit, type Action } from "./combat/battle.ts";
 import { fizzleMargin, throwDice } from "./combat/dice.ts";
 import { unitAt } from "./combat/grid.ts";
 import { CONSUMABLE_BY_ID } from "./content.ts";
@@ -201,7 +201,12 @@ export interface Choice {
   why: string | null;
   /** Each ailment it may leave on a foe, and the chance before the foe's resist (Josh 2026-12-02). */
   ailments?: { status: string; chance: number }[];
+  /** The turn order should they do this now, a charge landing as its own entry (Josh 2026-12-04). */
+  order?: Forecast;
 }
+
+/** Who acts next, in turn, a charged move landing as its own entry (§10.4). */
+export type Forecast = { unit: number; charge?: boolean }[];
 
 /** The commanding House's view of the turn: where the Scion can move, and what they can do from where they stand. */
 export interface TurnView {
@@ -214,6 +219,8 @@ export interface TurnView {
   items: (Choice & Aim & { left: number })[];
   /** A Pugilist's moves to chain into a combo (§12.2), with the TP to spend and the foes the chain can strike. */
   combo?: ComboView;
+  /** The turn order after a Wait or a Defend, for the buttons' hover. */
+  rest?: { wait: Forecast; defend: Forecast };
   /** A Gambler's dice on the table: the ability, each throw, how many Double Downs are left, and how much lower a throw must come to fizzle. */
   dice?: { ability: string; name: string; rolls: { dice: [number, number]; total: number }[]; left: number; margin: number };
 }
@@ -255,7 +262,7 @@ export interface FightView {
   /** The turn's choices, for the House that commands it only. */
   turn: TurnView | null;
   /** The turn forecast (§10.4): who acts next, a charged spell landing as its own entry. */
-  order: { unit: number; charge?: boolean }[];
+  order: Forecast;
 }
 
 const NO_AIM = new Set(["self", "all", "line", "nearest", "random", "front_each_row"]);
@@ -284,7 +291,7 @@ function turnView(b: Battle, u: Combatant): TurnView {
   const abilities = [ATTACK, ...u.abilities.filter((a) => !a.move?.finisher)].map((ab) => {
     const aim = aimOf(b, u, ab);
     const ailments = ab.side === "self" || ab.side === "ally" ? [] : (ab.statuses ?? []).filter((x) => x.chance < 100).map((x) => ({ status: x.id, chance: Math.min(100, ailmentChance(u, ab, x.chance)) }));
-    return { id: ab.id, name: ab.name ?? ab.id.replace(/_/g, " "), mp: mpCost(u, ab), tp: tpCost(u, ab), why: cannotUse(u, ab) ?? stuck(b, u, ab, aim), ...(ailments.length ? { ailments } : {}), ...aim };
+    return { id: ab.id, name: ab.name ?? ab.id.replace(/_/g, " "), mp: mpCost(u, ab), tp: tpCost(u, ab), why: cannotUse(u, ab) ?? stuck(b, u, ab, aim), ...(ailments.length ? { ailments } : {}), order: forecastAfter(b, u, ab), ...aim };
   });
   const counts = new Map<string, number>();
   for (const id of b.satchel ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -314,7 +321,8 @@ function turnView(b: Battle, u: Combatant): TurnView {
         })),
       }
     : undefined;
-  return { unit: u.id, moved: !!b.moved, acted: false, moves, abilities, items, ...(combo ? { combo } : {}) };
+  const rest = { wait: forecastAfter(b, u, "wait"), defend: forecastAfter(b, u, "defend") };
+  return { unit: u.id, moved: !!b.moved, acted: false, moves, abilities, items, rest, ...(combo ? { combo } : {}) };
 }
 
 function diceView(d: NonNullable<LiveFight["dice"]>, u: Combatant): NonNullable<TurnView["dice"]> {
@@ -337,6 +345,7 @@ export function fightView(s: SovState, me: number | null): FightView | null {
     replay: { ...f.replay, units: f.b.units.map(unitOf) },
     now: f.b.units.map(vitalsOf),
     turn: u && me !== null && me === house ? { ...turnView(f.b, u), ...(f.dice ? { dice: diceView(f.dice, u) } : {}) } : null,
-    order: [...(u ? [{ unit: u.id }] : []), ...forecast(f.b, 8)].slice(0, 8),
+    // The actor still holds their CT until they act: forecast as if they Attack, so they are not listed twice.
+    order: u && !f.b.acted ? forecastAfter(f.b, u, ATTACK) : [...(u ? [{ unit: u.id }] : []), ...forecast(f.b, 8)].slice(0, 8),
   };
 }

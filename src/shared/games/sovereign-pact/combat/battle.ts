@@ -5,7 +5,7 @@ import { TUNING } from "../tuning.ts";
 import { ELEMENTS, LOCATIONS, type Element } from "../state.ts";
 import { bossPhases, spawnAdds } from "./bosses.ts";
 import { fights, hazardStruck, springTrap } from "./hazards.ts";
-import { chargeTicks, moveCost, nextActor, step } from "./clock.ts";
+import { chargeTicks, forecast, moveCost, nextActor, step } from "./clock.ts";
 import { cannotCombo, comboCt, comboTp } from "./combos.ts";
 import { abilityDice, castLots, rolledAbility } from "./dice.ts";
 import { canShift, feralPick, graft, revert, shift } from "./forms.ts";
@@ -245,11 +245,10 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = fa
     if (ab.mpFromHp) u.mp = Math.min(u.maxMp, u.mp + Math.round(paid * ab.mpFromHp));
     if (ab.cooldown) u.cooldowns[ab.id] = ab.cooldown + 1;
     // Frenzy: attacks cost less.
-    cost = ab.cost ?? (ab.song ? (u.mods.songCt ?? C.cost.song) : ab.id === "attack" ? (u.weapon.attackCost ?? C.cost.action) + (u.mods.attackCt ?? 0) : C.cost.action);
+    cost = abilityCt(u, ab);
     const instant = u.flags.indexOf("instant_charge");
     if (ab.charge && instant < 0) {
-      // Quick Rites: summons come sooner (§12.15).
-      const ticks = Math.round(chargeTicks(u, ab.charge) * (ab.summon ? 1 + (u.mods.summonChargePct ?? 0) / 100 : 1));
+      const ticks = chargeOf(u, ab);
       u.charge = { ability: ab, target: action.target, homingOn, ticks };
       // A read enemy's charge shows, telegraphed or not (Commune, §12.9).
       b.events.push({ t: "charge", unit: u.id, ability: ab.id, target: action.target, ticks, telegraph: !!ab.telegraph || hasStatus(u, "communed") });
@@ -258,16 +257,38 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = fa
       resolve(b, rng, u, ab, action.target, homingOn, action.doubleDown, action.rolled);
     }
   }
-  if (u.mods.nextActionCt) {
-    cost += u.mods.nextActionCt;
-    delete u.mods.nextActionCt;
-  }
-  // Quickened (the Dark General's Infernal Order): every action costs half, so it acts twice as often.
-  if (hasStatus(u, "quickened")) cost = Math.round(cost / 2);
+  cost = paidCt(u, cost);
+  delete u.mods.nextActionCt;
   u.ct = Math.max(0, u.ct - cost);
   b.acted = true;
   if (!(stay && mayMoveAfter(b, u, action))) b.actor = null;
   checkEnd(b);
+}
+
+/** An ability's CT before `paidCt`: its own, a song's, an Attack's by weapon (Frenzy: attacks cost less), else an action's. */
+const abilityCt = (u: Combatant, ab: AbilityDef): number =>
+  ab.cost ?? (ab.song ? (u.mods.songCt ?? C.cost.song) : ab.id === "attack" ? (u.weapon.attackCost ?? C.cost.action) + (u.mods.attackCt ?? 0) : C.cost.action);
+
+/** A charge's ticks; Quick Rites brings summons sooner (§12.15). */
+const chargeOf = (u: Combatant, ab: AbilityDef): number => Math.round(chargeTicks(u, ab.charge!) * (ab.summon ? 1 + (u.mods.summonChargePct ?? 0) / 100 : 1));
+
+/** What an action's CT comes to: a pending surcharge added, and Quickened (the Dark General's Infernal Order) halving it. */
+const paidCt = (u: Combatant, cost: number): number => {
+  const c = cost + (u.mods.nextActionCt ?? 0);
+  return hasStatus(u, "quickened") ? Math.round(c / 2) : c;
+};
+
+/**
+ * The turn order should the actor `u` do this now (Josh 2026-12-04: "Hovering a spell should show where it
+ * will end up in turn order"): `u` first, then the forecast with their CT spent and any charge under way.
+ */
+export function forecastAfter(b: Battle, u: Combatant, what: AbilityDef | "wait" | "defend", n = 8): { unit: number; charge?: boolean }[] {
+  const rest = u.mods.restCt ?? 0;
+  const cost = what === "wait" || (what === "defend" && u.mods.noDefend) ? C.cost.wait + rest : what === "defend" ? (u.mods.defendCost ?? C.cost.defend) + rest : abilityCt(u, what);
+  const ct = Math.max(0, u.ct - paidCt(u, cost));
+  const charge = typeof what === "object" && what.charge && !u.flags.includes("instant_charge") ? { ability: what, target: { side: u.side, col: u.col, row: u.row }, ticks: chargeOf(u, what) } : undefined;
+  const units = b.units.map((x) => (x.id === u.id ? { ...x, ct, ...(charge ? { charge } : {}) } : x));
+  return [{ unit: u.id }, ...forecast({ ...b, units }, n - 1)];
 }
 
 /** A move may follow the action unless the action ends the turn by its nature (Wait, Defend, a charge). */

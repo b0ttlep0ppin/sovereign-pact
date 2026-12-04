@@ -45,6 +45,19 @@ describe("commanding a turn (§15.5)", () => {
     expect(screen.queryByRole("button", { name: /^Firestorm/ })).toBe(null);
   });
 
+  it("hovering a choice shows the turn order it would leave (Josh 2026-12-04)", () => {
+    setup((unit, foe) => {
+      const t = turnOf(unit, foe);
+      return { ...t, abilities: t.abilities.map((a) => (a.id === "attack" ? { ...a, order: [{ unit }, { unit: 999 }, { unit }] } : a)) };
+    });
+    const attack = screen.getByRole("button", { name: /^Attack/ });
+    fireEvent.mouseEnter(attack);
+    const order = screen.getByRole("list", { name: "Turn order if they do this" });
+    expect(order.querySelectorAll(".is-ahead").length).toBe(1);
+    fireEvent.mouseLeave(attack);
+    expect(screen.queryByRole("list", { name: "Turn order if they do this" })).toBe(null);
+  });
+
   it("after the action, offers only a move or the turn's end (§10.4, Josh 2026-12-02)", () => {
     const { send } = setup((unit, foe) => ({ ...turnOf(unit, foe), acted: true, abilities: [], items: [] }));
     expect(screen.getByText(/has acted: move now, or end the turn/)).toBeTruthy();

@@ -55,6 +55,8 @@ interface Props {
   send: (c: Command) => void;
   /** Lights the cells a choice under the pointer would strike, or clears them (null). */
   preview?: (cells: Cell[] | null) => void;
+  /** Shows the turn order should the choice under the pointer be taken, or clears it (null). */
+  forecast?: (order: Choice["order"] | null) => void;
 }
 
 /** A line runs from the Scion's own row across the enemy (Josh 2026-12-02: "highlight the row they are gonna effect"). */
@@ -69,7 +71,7 @@ const shapeOf = (c: Choice & Aim): string => ("shape" in c ? c.shape : (Content.
 /** Shapes aimed at one foe that strike more than its cell: light the rest while aiming. */
 const SPREADS = new Set(["row", "column", "band", "burst", "cross", "checker"]);
 
-export default function CommandBar({ turn, name, at, aiming, aim, send, preview }: Props) {
+export default function CommandBar({ turn, name, at, aiming, aim, send, preview, forecast }: Props) {
   const [chain, setChain] = useState<string[] | null>(null);
   // The choice under the pointer or the keyboard, described below the buttons.
   const [about, setAbout] = useState<{ name: string; text: string; why?: string | null; cost?: string; odds?: string } | null>(null);
@@ -90,22 +92,24 @@ export default function CommandBar({ turn, name, at, aiming, aim, send, preview 
   }
   const abilityButton = (c: (typeof turn.abilities)[number]) => (
     <li key={c.id}>
-      <button type="button" className="sp-button sp-command__choice" data-sfx={cellsOf(c) ? "ui_select" : "ui_confirm"} disabled={!!c.why} title={[aboutOf(c.id), oddsOf(c) ?? "", c.why ? `Cannot: ${c.why}` : ""].filter(Boolean).join("\n") || undefined} {...tell(c.name, c.id, { why: c.why, cost: cost(c), odds: oddsOf(c) }, lineCells(shapeOf(c), at) ?? inReach(c))} onMouseLeave={() => preview?.(null)} onBlur={() => preview?.(null)} onClick={() => pick(c, (target) => ({ action: { do: "ability", ability: c.id, target } }))}>
+      <button type="button" className="sp-button sp-command__choice" data-sfx={cellsOf(c) ? "ui_select" : "ui_confirm"} disabled={!!c.why} title={[aboutOf(c.id), oddsOf(c) ?? "", c.why ? `Cannot: ${c.why}` : ""].filter(Boolean).join("\n") || undefined} {...tell(c.name, c.id, { why: c.why, cost: cost(c), odds: oddsOf(c) }, lineCells(shapeOf(c), at) ?? inReach(c), c.order)} onClick={() => pick(c, (target) => ({ action: { do: "ability", ability: c.id, target } }))}>
         {c.name}
         {cost(c) ? <small> {cost(c)}</small> : null}
       </button>
     </li>
   );
-  const tell = (name: string, id: string, extra: { why?: string | null; cost?: string; odds?: string } = {}, cells: Cell[] | null = null) => ({
-    onMouseEnter: () => {
+  const tell = (name: string, id: string, extra: { why?: string | null; cost?: string; odds?: string } = {}, cells: Cell[] | null = null, order: Choice["order"] | null = null) => {
+    const show = () => {
       setAbout({ name, text: aboutOf(id), ...extra });
       preview?.(cells);
-    },
-    onFocus: () => {
-      setAbout({ name, text: aboutOf(id), ...extra });
-      preview?.(cells);
-    },
-  });
+      forecast?.(order);
+    };
+    const hide = () => {
+      preview?.(null);
+      forecast?.(null);
+    };
+    return { onMouseEnter: show, onFocus: show, onMouseLeave: hide, onBlur: hide };
+  };
   const pick = (c: Choice & Aim, act: (target: Cell) => Command) => {
     const cells = cellsOf(c);
     if (!cells) send(act(at));
@@ -239,7 +243,7 @@ export default function CommandBar({ turn, name, at, aiming, aim, send, preview 
             Move
           </button>
         ) : null}
-        <button type="button" className="sp-button sp-command__choice is-plain" data-sfx="ui_confirm" title={ABOUT.defend} {...tell("Defend", "defend")} onClick={() => send({ action: { do: "defend" } })}>
+        <button type="button" className="sp-button sp-command__choice is-plain" data-sfx="ui_confirm" title={ABOUT.defend} {...tell("Defend", "defend", {}, null, turn.rest?.defend)} onClick={() => send({ action: { do: "defend" } })}>
           Defend
         </button>
         <button type="button" className="sp-button sp-command__choice is-plain" data-sfx="ui_confirm" title={ABOUT.gambits_turn} {...tell("Gambits: this turn", "gambits_turn")} onClick={() => send({ auto: "turn" })}>
