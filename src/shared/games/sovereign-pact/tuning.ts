@@ -623,7 +623,15 @@ export const TUNING = {
     /** §14.1 Parts, first pass: the share of a blow on a Part the body also takes, and the stagger when one breaks. */
     parts: { bodySharePct: 50, stagger: 50 },
     /** §14.6: everyone starts a boss fight at CT 30. */
-    bosses: { ct: 30 },
+    bosses: {
+      ct: 30,
+      /**
+       * Josh 2026-12-06 (DECISIONS 11l): a boss facing more than `over` Scions brings `addsMult` times each group of its
+       * adds, has `hpPct`% more HP, calls one more wave when it is down to one add, and every `areaEvery`
+       * turns it and its adds reach for an area ability first (statuses before plain damage).
+       */
+      bigParty: { over: 4, addsMult: 1.5, hpPct: 25, areaEvery: 2 },
+    },
   },
 
   /**

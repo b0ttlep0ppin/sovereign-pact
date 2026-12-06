@@ -30,16 +30,19 @@ export function roomFor(b: Battle, adds: BossAdds): boolean {
 }
 
 /** Puts a boss's adds on the enemy grid: their column first, then the others, middle rows first. Those with no room do not come. */
-export function spawnAdds(b: Battle, boss: Combatant, adds: BossAdds): Combatant[] {
+export function spawnAdds(b: Battle, boss: Combatant, adds: BossAdds, scale = false): Combatant[] {
+  const big = !!boss.mods.bigParty;
+  const count = (adds.count ?? adds.spawn.length) * (scale && big ? B.bigParty.addsMult : 1);
   const col = Number(adds.at.slice(1)) - 1;
   const cols = [col, ...Array.from({ length: COLS }, (_, c) => c).filter((c) => c !== col)];
   const out: Combatant[] = [];
-  for (let i = 0; i < (adds.count ?? adds.spawn.length); i++) {
+  for (let i = 0; i < Math.round(count); i++) {
     const def = ENEMY_BY_ID.get(adds.spawn[i % adds.spawn.length]!)!;
     const spot = cols.flatMap((c) => MIDDLE_OUT.map((r) => [c, r] as const)).find(([c, r]) => isFree(b, "enemy", c, r, def.size));
     if (!spot) break;
     const u = enemyCombatant(def, { id: nextId(b), level: boss.level, col: spot[0], row: spot[1] });
     if (!u.tags.includes("add")) u.tags.push("add");
+    if (big) u.mods.bigParty = 1;
     b.units.push(u, ...partsOf(u, def));
     out.push(u);
   }
@@ -56,12 +59,30 @@ export function bossBattle(seed: number, party: Combatant[], id: string, level: 
   const boss = enemyCombatant(def, { id: 101, level, col, row, ct: B.ct });
   boss.phase = 0;
   if (def.parts?.length) boss.mods.noMove = 1;
+  if (party.length > B.bigParty.over) bigger(boss);
   for (const u of party) u.ct = B.ct;
   const b = newBattle(seed, [...party, boss, ...partsOf(boss, def)]);
   for (const s of def.start ?? []) addStatus(b, boss, s.id, s.ticks);
-  for (const adds of def.adds ?? []) for (const u of spawnAdds(b, boss, adds)) u.ct = B.ct;
+  for (const adds of def.adds ?? []) for (const u of spawnAdds(b, boss, adds, true)) u.ct = B.ct;
   b.events.push({ t: "say", unit: boss.id, line: "open" });
   return b;
+}
+
+/** A boss against a big party (more than `bigParty.over` Scions): more HP, and it remembers to bring more of everything. */
+function bigger(boss: Combatant): void {
+  boss.mods.bigParty = 1;
+  boss.maxHp = Math.round(boss.maxHp * (1 + B.bigParty.hpPct / 100));
+  boss.hp = boss.maxHp;
+}
+
+/** The adds standing beside `boss`: not its Parts, hazards or itself. */
+const addsOf = (b: Battle, boss: Combatant) => b.units.filter((x) => !x.dead && x.side === boss.side && x.tags.includes("add"));
+
+/** Against a big party, a boss down to its last add calls its opening adds once more (Josh: "he needed reinforcements"). */
+function reinforce(b: Battle, u: Combatant, def: BossDef): void {
+  if (!u.mods.bigParty || u.flags.includes("reinforced") || !def.adds?.length || addsOf(b, u).length > 1) return;
+  u.flags.push("reinforced");
+  for (const adds of def.adds) spawnAdds(b, u, adds, true);
 }
 
 /** Enters every phase whose condition now holds, in order, for each living boss; and says the death line once. */
@@ -77,6 +98,7 @@ export function bossPhases(b: Battle): void {
       continue;
     }
     while (u.phase < def.phases.length && !u.dead && holds(b, u, def.phases[u.phase]!.at)) enterPhase(b, u, def, u.phase++);
+    if (!u.dead && !b.outcome) reinforce(b, u, def);
   }
 }
 
@@ -115,7 +137,7 @@ function enterPhase(b: Battle, u: Combatant, def: BossDef, i: number): void {
   if (p.weak) u.weak = p.weak;
   if (p.affinity) u.affinity = { ...p.affinity };
   if (p.transform) transform(b, u, p.transform.from, p.transform.into);
-  if (p.adds) spawnAdds(b, u, p.adds);
+  if (p.adds) spawnAdds(b, u, p.adds, true);
 }
 
 /** The boss leaves and `into` takes the field where it fits, its column first, middle rows first. False if there is no room. */
@@ -132,6 +154,7 @@ function rise(b: Battle, boss: Combatant, into: string): boolean {
   const u = enemyCombatant(def, { id: nextId(b), level: boss.level, col: spot[0], row: spot[1], ct: boss.ct });
   u.phase = 0;
   if (def.parts?.length) u.mods.noMove = 1;
+  if (boss.mods.bigParty) bigger(u);
   b.units.push(u, ...partsOf(u, def));
   for (const s of def.start ?? []) addStatus(b, u, s.id, s.ticks);
   b.events.push({ t: "rise", unit: boss.id, into: u.id });

@@ -1930,6 +1930,8 @@ The city was torn into a place with its own geography. Each **pool** is a region
 
 A boss is an enemy JSON plus `phases`, each with its own ability set, gambit list, adds and a trigger (`hp<=0.6`, `part_destroyed`, `turn>=8`, `ally_dead`). Bosses follow §10.10: Speed 14–18, immune to Stop, Charm, Sleep and instant death, Readiness damage halved, two to three phases, a telegraph every third turn, a readable pattern and a weakness; [DECIDED] **their adds are not immune**. The boss node deploys the party from its saved formation at CT 30: never ambushed, never surprising.
 
+[DECIDED] **Big parties** (Josh 2026-12-06): against more than four Scions a boss has +25% HP, brings 1.5× each group of its adds (opening and phase adds), calls its opening adds once more when one is left, and on every second turn it and its adds use an area ability that can go, statuses before plain damage, aimed at the densest row or cluster. Knobs: `TUNING.enemies.bosses.bigParty`.
+
 ```json
 { "at": "hp<=0.6", "name": "The Crown Cracks", "speed": 16,
   "abilities": ["sweep", "crown_fire", "summon_hollow"],
