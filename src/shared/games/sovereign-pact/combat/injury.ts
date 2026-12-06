@@ -78,6 +78,11 @@ export function injure(b: Battle, rng: Rng, u: Combatant, table: InjuryTableId, 
     u.flags.splice(shield, 1);
     steps += TUNING.combat.soothsayer.shieldSteps;
   }
+  // Each earlier roll on the body this battle costs a step more (Josh 2026-12-06).
+  const J = TUNING.combat.injury;
+  const penalty = table === "sanity" ? 0 : Math.max(-J.againMax, (u.injuryRolls ?? 0) * J.again);
+  if (table !== "sanity") u.injuryRolls = (u.injuryRolls ?? 0) + 1;
+  steps += penalty;
   let r = carriedRoll(rng, table, baseSteps(u, table) + steps, c);
   // Cheat Death (§12.7): a lucky reroll, the better of the two.
   if (hasStatus(u, "cheat_death") && !r.tooth) {
@@ -94,7 +99,7 @@ export function injure(b: Battle, rng: Rng, u: Combatant, table: InjuryTableId, 
     result = INJURY_BY_ID.get(TUNING.consumables.uses.toothResult)!;
     r = { ...r, table: "arms" };
   }
-  b.events.push({ t: "injury", target: u.id, table: r.table, roll: r.roll, total: r.total, result: result.id, ...(r.rerolled ? { rerolled: r.rerolled } : {}), ...(r.tooth ? { tooth: true as const } : {}), ...(rite ? { rite: true as const } : {}) });
+  b.events.push({ t: "injury", target: u.id, table: r.table, roll: r.roll, total: r.total, result: result.id, ...(r.rerolled ? { rerolled: r.rerolled } : {}), ...(r.tooth ? { tooth: true as const } : {}), ...(rite ? { rite: true as const } : {}), ...(penalty ? { again: penalty } : {}) });
   u.injuries.push(result.id);
   apply(b, u, result, r.table);
   return result;

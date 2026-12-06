@@ -33,8 +33,8 @@ export const hasRoom = (b: Battle, u: Combatant, id: string): boolean => !!cellF
 function summonCombatant(b: Battle, u: Combatant, def: SummonDef, id: number, col: number, row: number): Combatant {
   // Field Engineer: sturdier constructs that act sooner.
   const construct = def.tags.includes("construct");
-  // Beastmasters: every summon sturdier.
-  const hp = Math.max(1, Math.round(((u.maxHp * def.hp) / 100) * (1 + ((construct ? (u.mods.constructHpPct ?? 0) : 0) + (u.mods.summonHpPct ?? 0)) / 100)));
+  // Beastmasters: every summon sturdier. The Conjurer's Sagacity holds it together (Josh 2026-12-06).
+  const hp = Math.max(1, Math.round(((u.maxHp * def.hp) / 100) * (1 + ((construct ? (u.mods.constructHpPct ?? 0) : 0) + (u.mods.summonHpPct ?? 0) + u.sagacity * S.sagacityHpPct) / 100)));
   const ticks = def.ticks ? def.ticks + (u.mods.summonTicks ?? 0) : 0;
   return {
     id,
@@ -67,7 +67,7 @@ function summonCombatant(b: Battle, u: Combatant, def: SummonDef, id: number, co
     evasion: def.evasion ?? 0,
     accuracy: 0,
     defense: Math.round(u.defense * (def.defense ?? 1)),
-    // Summons hit with the spell power block at the Conjurer's level, scaled by the Conjurer's Acuity.
+    // Summons hit with the spell power block at the Conjurer's level, scaled by the Conjurer's Acuity; a Drone's shield grows with Sagacity (damage.ts).
     weapon: { kind: "natural", power: spellBase(u.level) * def.atk, acc: S.accuracy, crit: 0, reach: "melee", hands: 1 },
     enemyScale: 1 + u.acuity / TUNING.combat.acuityDivisor,
     broken: [],

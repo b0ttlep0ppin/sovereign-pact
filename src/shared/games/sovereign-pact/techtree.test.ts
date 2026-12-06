@@ -46,6 +46,7 @@ describe("the Commons tech tree: the Flesh branch", () => {
     expect(injure(b, loaded(1), b.units[0]!, "body", 0).id).toBe("arms_severed");
     expect(b.units[0]!.lastStand).toBeFalsy();
     expect(b.events.find((e) => e.t === "injury")).toMatchObject({ table: "arms", rite: true });
+    b.units[0]!.injuryRolls = 0;
     expect(injure(b, loaded(1), b.units[0]!, "body", 0).id).toBe("body_mortal_wound");
   });
 

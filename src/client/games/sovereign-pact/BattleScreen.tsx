@@ -988,7 +988,7 @@ function Injury({ e, name, mine, rolled, onRolled, onDone, sound }: { e: Extract
           <span className="sp-injury__sum">
             d20 rolled {e.roll}
             {e.rerolled !== undefined ? ` (the Dice of the Marches rerolled a ${e.rerolled})` : ""}
-            {bonus ? `, ${bonus > 0 ? "+" : ""}${bonus} from Resilience${e.table === "sanity" ? " and Sagacity" : ""}, traits and how they were struck` : ""} = <b>{e.total}</b>
+            {bonus ? `, ${bonus > 0 ? "+" : ""}${bonus} from Resilience${e.table === "sanity" ? " and Sagacity" : ""}, traits${e.again ? `, wounds already taken this battle (${e.again * TUNING.combat.injury.step})` : ""} and how they were struck` : ""} = <b>{e.total}</b>
           </span>
           <strong>{res?.name ?? words(e.result)}</strong>
           {res?.text ? <p className="sp-injury__text">{res.text}</p> : null}

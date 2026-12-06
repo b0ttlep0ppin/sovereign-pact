@@ -86,7 +86,7 @@ export function describeEvent(b: Battle, e: BattleEvent): string {
     case "status":
       return statusLine(n(e.target), e.status, e.on);
     case "injury":
-      return `${n(e.target)} rolls ${e.roll} (total ${e.total}) on ${e.table}: ${INJURY_BY_ID.get(e.result)?.name ?? e.result}`;
+      return `${n(e.target)} rolls ${e.roll} (total ${e.total}${e.again ? `, ${e.again} steps for the wounds already taken this battle` : ""}) on ${e.table}: ${INJURY_BY_ID.get(e.result)?.name ?? e.result}`;
     case "steeled":
       return `${n(e.target)} steels themselves (${e.loc})`;
     case "down":

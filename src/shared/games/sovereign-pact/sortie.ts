@@ -4,16 +4,17 @@
 // JP if they come through, and the pool's finds to the House. It resolves as the expedition comes home.
 import { tally } from "./hunt.ts";
 import { ARC } from "./arc.ts";
-import { INJURY_BY_ID, POOL_BY_ID, SORTIE_BY_ID, type SortieDef } from "./content.ts";
+import { INJURY_BY_ID, SORTIE_BY_ID, type SortieDef } from "./content.ts";
 import { encounterBattle } from "./combat/encounter.ts";
 import { recorded } from "./combat/replay.ts";
 import type { Battle } from "./combat/types.ts";
 import { holders, slots } from "./assign.ts";
+import { dropRolls } from "./loot.ts";
 import { roster } from "./expedition.ts";
 import { band } from "./gate.ts";
 import { die, partyOf, person } from "./journey.ts";
 import { battlePay, gainJp, gainXp, grown } from "./progression.ts";
-import { lastingInjury, type SovState, type Stores } from "./state.ts";
+import { lastingInjury, type SovState } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 import { log, withRng } from "./year.ts";
 
@@ -100,14 +101,7 @@ function settle(s: SovState, b: Battle, def: SortieDef, won: boolean): void {
 /** A won battle's rolls on the pool's drop table go straight to the House. */
 function finds(s: SovState, house: number, def: SortieDef, level: number): void {
   if (!def.rolls) return;
-  const drops = POOL_BY_ID.get(def.pool)!.drops;
-  const got: Stores = {};
-  withRng(s, (rng) => {
-    for (let i = 0; i < def.rolls; i++) {
-      for (const [id, pct] of drops.materials) if (rng.int(100) < pct) got[id] = (got[id] ?? 0) + 1 + Math.floor(level / TUNING.loot.qtyDiv.common);
-      if (rng.int(100) < drops.essencePct) got.essence = (got.essence ?? 0) + 1;
-    }
-  });
+  const got = withRng(s, (rng) => dropRolls(rng, def.pool, level, def.rolls));
   const st = s.houses[house]!.stores;
   for (const [k, n] of Object.entries(got)) st[k] = (st[k] ?? 0) + n!;
 }

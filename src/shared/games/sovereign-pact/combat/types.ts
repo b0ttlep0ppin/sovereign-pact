@@ -324,6 +324,8 @@ export interface Combatant {
   counter: number;
   /** Injury roll steps from Resilience and traits (§11.1). */
   steps: number;
+  /** Rolls on a body table this battle: each one after the first costs a step (Josh 2026-12-06). */
+  injuryRolls?: number;
   abilities: AbilityDef[];
   gambits: GambitRule[];
   cooldowns: Record<string, number>;
@@ -385,7 +387,7 @@ export type BattleEvent =
   /** An ailment's chance against its target (after resistance), and whether it took. */
   | { t: "roll"; target: number; status: string; chance: number; landed: boolean }
   | { t: "status"; target: number; status: string; on: boolean; /** Who tore it away (a Siphon). */ by?: number }
-  | { t: "injury"; target: number; table: string; roll: number; total: number; result: string; rerolled?: number; tooth?: true; rite?: true }
+  | { t: "injury"; target: number; table: string; roll: number; total: number; result: string; rerolled?: number; tooth?: true; rite?: true; again?: number }
   | { t: "steeled"; target: number; loc: Location | "sanity" }
   | { t: "down"; target: number }
   /** Dice thrown: `dice` as they landed (a total can differ: Weighted, House Rules); `cast` for Cast Lots; `double` for the nth Double Down. */

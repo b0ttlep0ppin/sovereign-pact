@@ -73,8 +73,15 @@ export const TUNING = {
   gambits: { maxRules: 3 },
   /** Loot (§9.8, §9.10, first pass). Drop tables are per pool in content/pools.json. */
   loot: {
-    /** Each hit on a drop table: a common material 1 + level/3, Essence 1 + level/4, a rare material 1. */
-    qtyDiv: { common: 3, essence: 4 },
+    /**
+     * Each hit on a drop table: a common material 3–6 + level/2, Essence 2–3 + level/3, a rare material 1–2
+     * (Josh 2026-12-06: "bigger allotments"; was 1 + level/3, 1 + level/4 and 1).
+     */
+    qty: {
+      common: { range: [3, 6] as const, perLevel: 0.5 },
+      essence: { range: [2, 3] as const, perLevel: 1 / 3 },
+      rare: { range: [1, 2] as const, perLevel: 0 },
+    },
     /** A won Encounter: one roll on the table, and this % chance of an item. */
     encounterGearPct: 10,
     /** Found items: Common, or Fine at finePct + finePerLevel × level %. */
@@ -428,7 +435,8 @@ export const TUNING = {
     /** Drunkards (§5.7): their accuracy malus lasts this many ticks into a battle. */
     drunkTicks: 200,
     /** Conjurer summons (§12.2): two bound at once (+1 with Legion), and their accuracy. */
-    summons: { cap: 2, accuracy: 90 },
+    /** `sagacityHpPct`: a summon's HP +this % per point of its Conjurer's Sagacity (Josh 2026-12-06), and so does a summon's shield. */
+    summons: { cap: 2, accuracy: 90, sagacityHpPct: 1 },
     jobs: { healCapPct: 50, lowHpBelow: 30, mirrorTp: 20, oneCutMult: 2, stillWaterPct: 20, graftTicks: 200, hybridTicks: 100 },
     /** The Magus (§12.8): Elemental Mastery's MP cut, %. */
     magus: { masteryMpPct: 10 },
@@ -500,7 +508,8 @@ export const TUNING = {
     mightDivisor: 25,
     tp: { max: 100, gainBase: 10, gainPer: 20 },
     /** §11.1: a step is 2 points; +1 step per 15 Resilience. */
-    injury: { step: 2, resiliencePerStep: 15, hpZero: -1, broken: -1, telegraph: -1, defend: 1 },
+    /** `again`: each earlier roll on a body table this battle costs a step more, to at most `againMax` (Josh 2026-12-06). */
+    injury: { step: 2, resiliencePerStep: 15, hpZero: -1, broken: -1, telegraph: -1, defend: 1, again: -1, againMax: 3 },
     /** §7.4: after a roll, 2 × Resilience % (max 60) to refill the location to 25%. */
     steel: { perPoint: 2, cap: 60, refill: 25 },
     /** §10.9. */
@@ -520,6 +529,8 @@ export const TUNING = {
     bleedDurability: 2,
     /** % of a blow's HP damage its hit location also loses in Durability (Josh 2026-11-11: "a fraction like 35%", then "like 55%"). */
     durabilityTakenPct: 55,
+    /** A crit takes the location's Durability in full, not a share (Josh 2026-12-06). */
+    critDurabilityPct: 100,
     burn: 3,
     regen: 3,
     /** Bosses take Readiness damage at half (§10.4). */

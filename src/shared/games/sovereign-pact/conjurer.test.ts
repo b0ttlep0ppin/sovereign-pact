@@ -37,7 +37,7 @@ describe("summons", () => {
     expect(u.charge?.ability.id).toBe("call_hound");
     resolve(b, createRng(1), u, u.charge!.ability, cellOf(u));
     const [hound] = owned(b, u);
-    expect(hound).toMatchObject({ side: "party", col: 0, summon: "bone_hound", maxHp: Math.round(u.maxHp * 0.6), ct: 0 });
+    expect(hound).toMatchObject({ side: "party", col: 0, summon: "bone_hound", maxHp: Math.round(u.maxHp * 0.6 * (1 + u.sagacity / 100)), ct: 0 });
     expect(hound!.expires).toBe(b.tick + 300);
   });
 

@@ -42,7 +42,8 @@ describe("the Soothsayer", () => {
     injure(b, createRng(4), a, "body", 0);
     const [shielded, after] = totals(b);
     expect(shielded! - totals(plain)[0]!).toBe(4);
-    expect(after).toBe(totals(plain)[0]);
+    // The second roll this battle is a step worse (Josh 2026-12-06), the Shield spent.
+    expect(after).toBe(totals(plain)[0]! - 2);
   });
 
   it("reads every enemy with Commune: weak point and affinities show, charges are telegraphed", () => {

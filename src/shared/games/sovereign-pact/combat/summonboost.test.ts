@@ -18,9 +18,22 @@ describe("a House's blood on its summons", () => {
     const plain = call([]);
     const blooded = call(["beastmasters", "hive_touched"]);
     expect(blooded.got).toHaveLength(plain.got.length + 1);
-    expect(blooded.got[0]!.maxHp).toBe(Math.round(plain.got[0]!.maxHp * 1.15));
+    // +15 on top of the Sagacity share: base × (1 + (sag + 15)/100) against base × (1 + sag/100).
+    const sag = plain.b.units[0]!.sagacity;
+    expect(blooded.got[0]!.maxHp).toBe(Math.round((plain.got[0]!.maxHp * (100 + sag + 15)) / (100 + sag)));
     const e = blooded.b.events.find((x) => x.t === "summon")!;
     expect(e).toMatchObject({ boost: { hpPct: 15, extra: 1 } });
     expect(plain.b.events.find((x) => x.t === "summon")).not.toHaveProperty("boost");
+  });
+
+  it("gives summons 1% more HP per point of the Conjurer's Sagacity (Josh 2026-12-06)", () => {
+    const s = calm(campaign(1, 5));
+    const p = s.people.find((x) => x.status === "scion")!;
+    const call = (sagacity: number) => {
+      const u = { ...scionCombatant(p, { id: 1, col: 0, row: 3, house: s.houses[p.house] }), sagacity };
+      const b = newBattle(1, [u, enemyCombatant("barrow_skeleton", { id: 10, level: 3, col: 0, row: 3 })]);
+      return summon(b, u, "bone_hound")[0]!.maxHp;
+    };
+    expect(Math.abs(call(50) - call(0) * 1.5)).toBeLessThanOrEqual(1);
   });
 });
