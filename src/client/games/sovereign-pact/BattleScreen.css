@@ -55,7 +55,7 @@
 .sp-cell__ground { position: absolute; right: 3px; bottom: 1px; font-style: normal; font-size: 0.8rem; line-height: 1; color: var(--g-ink, rgba(230, 220, 200, 0.5)); pointer-events: none; }
 .sp-cell--mire { --g-bg: rgba(52, 44, 26, 0.55); --g-edge: rgba(120, 100, 60, 0.45); --g-ink: rgba(170, 150, 100, 0.7); }
 .sp-cell--briar { --g-bg: rgba(30, 48, 28, 0.5); --g-edge: rgba(80, 120, 70, 0.45); --g-ink: rgba(140, 180, 120, 0.7); }
-.sp-cell--standing_stone { --g-bg: repeating-linear-gradient(135deg, rgba(70, 70, 76, 0.75) 0 6px, rgba(50, 50, 56, 0.75) 6px 12px); --g-edge: rgba(150, 150, 160, 0.6); --g-ink: rgba(210, 210, 220, 0.8); }
+.sp-cell--standing_stone { --g-bg: radial-gradient(circle at 40% 35%, rgba(84, 84, 92, 0.8), rgba(44, 44, 50, 0.8) 75%); --g-edge: rgba(150, 150, 160, 0.6); --g-ink: rgba(210, 210, 220, 0.8); }
 .sp-cell--leyline { --g-bg: rgba(48, 30, 70, 0.5); --g-edge: rgba(150, 110, 210, 0.55); --g-ink: rgba(190, 160, 240, 0.8); }
 .sp-cell--embers { --g-bg: rgba(70, 28, 16, 0.5); --g-edge: rgba(190, 90, 50, 0.5); --g-ink: rgba(230, 130, 80, 0.8); }
 .sp-cell--shallows { --g-bg: rgba(18, 40, 62, 0.5); --g-edge: rgba(70, 130, 180, 0.5); --g-ink: rgba(120, 170, 220, 0.8); }
