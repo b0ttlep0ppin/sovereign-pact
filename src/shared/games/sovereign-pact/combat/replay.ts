@@ -38,7 +38,7 @@ export interface ReplayUnit {
 }
 
 /** One combatant's vitals: id, HP, MP, TP, Sanity, col, row, state bits (see `FLAG`), Durability (H/B/A/L) and status ids. */
-export type Vitals = [id: number, hp: number, mp: number, tp: number, sanity: number, col: number, row: number, flags: number, dur: number[], statuses: string[]];
+export type Vitals = [id: number, hp: number, mp: number, tp: number, sanity: number, col: number, row: number, flags: number, dur: number[], statuses: string[], ct?: number];
 
 export const FLAG = { down: 1, dead: 2, lastStand: 4, charging: 8, fled: 16, defending: 32 } as const;
 
@@ -78,6 +78,8 @@ export const vitalsOf = (u: Combatant): Vitals => [
   u.dur ? LOCATIONS.map((l) => (u.broken.includes(l) ? -1 : u.dur![l])) : [],
   // A Ward-Sensed foe's timed buffs carry their ticks left ("haste@120").
   u.statuses.map((s) => (u.mods.sensed && s.ticks > 0 && meta(s.id).kind === "buff" ? `${s.id}@${s.ticks}` : s.id)),
+  // Readiness, for the party cards (Josh 2026-12-06: "a 'CT: ' label in the party screen").
+  Math.round(u.ct),
 ];
 
 export const unitOf = (u: Combatant): ReplayUnit => ({

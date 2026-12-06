@@ -12,7 +12,7 @@ import { canShift, feralPick, graft, revert, shift } from "./forms.ts";
 import { keepParts, missingParts, offerParts, spendParts } from "./parts.ts";
 import { crescendo, playSong } from "./songs.ts";
 import { atCap, deathThroes, devour, hasRoom, openingSummons, raise, sacrifice, summon } from "./summons.ts";
-import { affinityMult, kindOf, knit, mend, offHandPct, offHandStrike, strike } from "./damage.ts";
+import { affinityMult, kindOf, knit, mend, offHandPct, offHandStrike, restore, strike } from "./damage.ts";
 import { hasStatus, isFree, standing } from "./grid.ts";
 import { kill } from "./injury.ts";
 import { cannotUseItem, itemAbility, spendItem } from "./items.ts";
@@ -126,8 +126,8 @@ function beginTurn(b: Battle, rng: Rng, u: Combatant): boolean {
   for (const k of Object.keys(u.cooldowns)) if (u.cooldowns[k]! > 0) u.cooldowns[k]!--;
   if (u.lastStand) u.tp = Math.min(C.tp.max, u.tp + C.lastStand.tp);
   // Attuned and Resolute accessories (§13.4).
-  if (u.mods.mpPerTurn) u.mp = Math.min(u.maxMp, u.mp + u.mods.mpPerTurn);
-  if (u.mods.sanityPerTurn) u.sanity = Math.min(u.maxSanity, u.sanity + u.mods.sanityPerTurn);
+  if (u.mods.mpPerTurn) restore(b, u, "mp", u.mods.mpPerTurn);
+  if (u.mods.sanityPerTurn) restore(b, u, "sanity", u.mods.sanityPerTurn);
   if (u.mods.durPctPerTurn && u.dur && u.maxDur) for (const l of LOCATIONS) knit(b, u.id, u, l, Math.round((u.maxDur[l] * u.mods.durPctPerTurn) / 100), true);
   if (hasStatus(u, "fear") && (u.mods.sanityTakenPct ?? 0) > -100) u.sanity = Math.max(0, u.sanity - 5);
   // An opening's Hiding ends at the next turn; Vanish's (value 1) only when the Vagabond acts.
@@ -209,7 +209,7 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = fa
     u.defending = true;
     b.events.push({ t: "defend", unit: u.id });
     // Quiet Mind and Hold Fast (Josh 2026-12-02): a cheap passive that gives back a little on Defend.
-    if (u.mods.defendMpPct && u.maxMp) u.mp = Math.min(u.maxMp, u.mp + Math.max(1, Math.round((u.maxMp * u.mods.defendMpPct) / 100)));
+    if (u.mods.defendMpPct && u.maxMp) restore(b, u, "mp", Math.max(1, Math.round((u.maxMp * u.mods.defendMpPct) / 100)));
     if (u.mods.defendHpPct) mend(b, u, u.id, Math.max(1, Math.round((u.maxHp * u.mods.defendHpPct) / 100)));
   } else if (action.do === "item") {
     cost = useItem(b, rng, u, action.item, action.target);

@@ -384,6 +384,8 @@ export type BattleEvent =
   /** Durability put back on one location (Knit Bone, a salve, Durability regen); `unbroken` when it was Broken and holds again. */
   | { t: "mend"; unit: number; target: number; loc: Location; amount: number; unbroken?: true; quiet?: true }
   | { t: "sanity"; target: number; amount: number }
+  /** MP, TP or Sanity given back with no spell to show it (regen, a song, Defend's passives): a number over the head (Josh 2026-12-06). */
+  | { t: "restore"; target: number; what: "mp" | "tp" | "sanity"; amount: number }
   /** An ailment's chance against its target (after resistance), and whether it took. */
   | { t: "roll"; target: number; status: string; chance: number; landed: boolean }
   | { t: "status"; target: number; status: string; on: boolean; /** Who tore it away (a Siphon). */ by?: number }

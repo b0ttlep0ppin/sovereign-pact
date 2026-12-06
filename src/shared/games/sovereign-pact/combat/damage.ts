@@ -361,11 +361,19 @@ export function mend(b: Battle, u: Combatant, by: number, amount: number): void 
   if (u.hp > before) b.events.push({ t: "heal", unit: by, target: u.id, amount: u.hp - before, quiet: true });
 }
 
+/** MP, TP or Sanity given back, capped, with a number over the head for what actually came back (Josh 2026-12-06). */
+export function restore(b: Battle, u: Combatant, what: "mp" | "tp" | "sanity", amount: number): void {
+  const max = what === "mp" ? u.maxMp : what === "tp" ? C.tp.max : u.maxSanity;
+  const before = u[what];
+  u[what] = Math.max(before, Math.min(max, before + amount));
+  if (u[what] > before) b.events.push({ t: "restore", target: u.id, what, amount: u[what] - before });
+}
+
 /** Draining, Mana-thirst, Siphoning and on-hit ailments (§13.4); Sanguine blood drains on melee blows (§5.7). */
 function afterWeaponHit(b: Battle, rng: Rng, u: Combatant, t: Combatant, damage: number): void {
   const drain = (u.mods.drainPct ?? 0) + (u.weapon.reach !== "ranged" ? (u.mods.meleeDrainPct ?? 0) : 0);
   if (drain && !u.down) mend(b, u, u.id, Math.round((damage * drain) / 100));
-  if (u.mods.mpPerHit) u.mp = Math.min(u.maxMp, u.mp + u.mods.mpPerHit);
+  if (u.mods.mpPerHit) restore(b, u, "mp", u.mods.mpPerHit);
   if (t.dead) return;
   if (u.mods.siphon) {
     const buff = t.statuses.find((x) => meta(x.id).kind === "buff" && !meta(x.id).fixed);
@@ -569,7 +577,7 @@ function supportEffects(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abi
   for (const c of ab.cure ?? []) for (const x of [...t.statuses]) if ((x.id === c || meta(x.id).kind === c) && !meta(x.id).fixed) removeStatus(b, t, x.id);
   if (ab.sanityPct && t.maxSanity) t.sanity = Math.max(0, Math.min(t.maxSanity, t.sanity + Math.round((t.maxSanity * ab.sanityPct) / 100)));
   if (ab.tpGrant) t.tp = Math.min(C.tp.max, t.tp + ab.tpGrant);
-  if (ab.mpPct && t.maxMp) t.mp = Math.min(t.maxMp, t.mp + Math.round((t.maxMp * ab.mpPct) / 100));
+  if (ab.mpPct && t.maxMp) restore(b, t, "mp", Math.round((t.maxMp * ab.mpPct) / 100));
   if (ab.flag && !t.flags.includes(ab.flag)) t.flags.push(ab.flag);
   if (ab.interpose && t.id !== u.id) addStatus(b, u, "interposing", 0, { value: t.id });
   // Second Breath (§12.10): Breath also clears the head.

@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11z): CT on the party cards; numbers for what seeps back
+- Josh: "theres a little room to the right of durability for a 'CT: ' label in the party screen". Each frame's vitals carry the unit's CT, and each Scion's card shows "CT: n" beside the Durability figure.
+- Josh: "MP Regen should pop up over your head, or HP ticks, including when you defend or a song processes". MP, TP and Sanity given back without a spell (Meditation and the other per-100 passives, MP/TP Regen, Chorus songs, Attuned and Resolute, Quiet Mind on Defend, Mana-thirst, a restoring spell) are a `restore` event: a "+3 MP" (blue), "+5 TP" (amber) or "+2 San" (lilac) over the head and a log line. HP ticks already popped as heals. A Defend pops "Defend" over the defender.
+
 ## 2026-12-06 (Josh, 11y): Arcana keep pace with the Year and with big parties
 - Josh: "arcana seem scaled for 4 person parties, 8 person party just annihilated it. Also should probably scale with party levels too (or more likely, settlement year makes more sense)". An Arcana (a node or an Arcana Hunt) now fights at the card's level or the top of the Year's band (§9.1), whichever is higher. A boss with no adds (every Arcana, some others) facing more than four Scions takes, for each Scion over four, +25% HP and +10% damage (`bigParty.soloHpPerScion`, `soloDamagePerScion`), and is Quickened for the battle (acts twice as often; a Vagabond can steal it). Bosses with adds keep 11l. Bot sims, 22 Arcana × 2 seeds: the party ends with 79% HP against 4 Scions and 82% against 8 at level 3 (it was 88% before); 76% and 79% at level 5.
 

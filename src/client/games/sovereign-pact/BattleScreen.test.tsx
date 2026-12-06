@@ -32,6 +32,8 @@ describe("the battle screen (§15.5)", () => {
     for (const label of ["HP", "MP", "TP", "San"]) expect(party.querySelectorAll(`[role="meter"][aria-label="${label}"]`).length).toBeGreaterThan(0);
     const first = replay.units.find((u) => u.side === "party")!;
     expect(party.textContent).toContain(`${first.maxHp}/${first.maxHp}`);
+    // CT beside Durability (Josh 2026-12-06).
+    expect(party.textContent).toMatch(/CT: \d+/);
   });
 
   it("lights a unit in the turn order while the pointer is on it (Josh 2026-12-06)", () => {

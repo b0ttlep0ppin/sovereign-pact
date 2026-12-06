@@ -97,7 +97,7 @@ interface Pop {
   key: string;
   target: number;
   text: string;
-  kind: "hit" | "crit" | "heal" | "sanity" | "miss";
+  kind: "hit" | "crit" | "heal" | "sanity" | "miss" | "mp" | "tp" | "calm" | "guard";
   tag?: string;
 }
 
@@ -133,6 +133,9 @@ function popsOf(ev: Event[], frame: number, units: Map<number, ReplayUnit>): Pop
     } else if (e.t === "heal") out.push({ key, target: e.target, text: `+${e.amount}`, kind: "heal" });
     else if (e.t === "mend") out.push({ key, target: e.target, text: `+${e.amount}`, kind: "heal", tag: e.unbroken ? `${words(e.loc)} mended!` : words(e.loc) });
     else if (e.t === "sanity") out.push({ key, target: e.target, text: `-${e.amount}`, kind: "sanity" });
+    // What seeps back with no spell to show it, and a Defend taken (Josh 2026-12-06: "more feedback flowing in combat").
+    else if (e.t === "restore") out.push({ key, target: e.target, text: `+${e.amount} ${e.what === "mp" ? "MP" : e.what === "tp" ? "TP" : "San"}`, kind: e.what === "sanity" ? "calm" : e.what });
+    else if (e.t === "defend") out.push({ key, target: e.unit, text: "Defend", kind: "guard" });
     else if (e.t === "miss") out.push({ key, target: e.target, text: "Miss", kind: "miss" });
     else if (e.t === "pocket") out.push({ key, target: e.unit, text: `${Content.CONSUMABLE_BY_ID.get(e.item)?.name ?? e.item}!`, kind: "heal", tag: e.target === undefined ? "Made" : "Stolen" });
   });
@@ -240,7 +243,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     const v = now.get(injury.target);
     if (!was || !v) return now;
     const out = new Map(now);
-    out.set(injury.target, [v[0], v[1], v[2], v[3], v[4], v[5], v[6], was[7], v[8], was[9]]);
+    out.set(injury.target, [v[0], v[1], v[2], v[3], v[4], v[5], v[6], was[7], v[8], was[9], v[10]]);
     return out;
   }, [states, at, held, injury, impacted, strikes]);
   // A command sent waits for the battle's answer (Josh 2026-12-06: "clicking on the guy doesn't cause the move to
@@ -814,7 +817,7 @@ function Panel({ title, units, vit, actor, hover, onHover, onPick, soon, color, 
     <section className="sp-battle__panel" aria-label={title}>
       <ul>
         {units.map((u) => {
-          const [, hp, mp, tp, sanity, , , flags, dur, statuses] = vit.get(u.id)!;
+          const [, hp, mp, tp, sanity, , , flags, dur, statuses, ct] = vit.get(u.id)!;
           return (
             <li
               key={u.id}
@@ -842,7 +845,14 @@ function Panel({ title, units, vit, actor, hover, onHover, onPick, soon, color, 
                   <Bar kind="mp" label="MP" tip="Magic points, spent on spells and arts" value={mp} max={u.maxMp} />
                   <Bar kind="tp" label="TP" tip="Tension, built by striking and being struck; spent on techniques. It resets each battle." value={tp} max={100} />
                   <Bar kind="sanity" label="San" tip="Sanity: at 0 the mind breaks" value={sanity} max={u.maxSanity} />
-                  <Durability dur={dur} max={u.maxDur ?? []} />
+                  <span className="sp-panel__durct">
+                    <Durability dur={dur} max={u.maxDur ?? []} />
+                    {ct !== undefined ? (
+                      <small className="sp-panel__ct" title="Readiness: at 100 they act; each action spends some">
+                        CT: {ct}
+                      </small>
+                    ) : null}
+                  </span>
                   {/* How soon they act (Josh 2026-12-02: "CT count visible on party member"), from the turn order. */}
                   {soon?.(u.id) !== undefined ? (
                     <small className="sp-panel__soon" title="Turns before theirs, by the turn order">
