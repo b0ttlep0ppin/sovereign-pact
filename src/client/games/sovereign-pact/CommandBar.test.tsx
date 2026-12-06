@@ -100,10 +100,11 @@ describe("commanding a turn (§15.5)", () => {
     const { send } = setup((unit, foe) => ({ ...turnOf(unit, foe), acted: true, abilities: [], items: [] }));
     expect(screen.getByText(/has acted: move now, or end the turn/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Defend" })).toBe(null);
-    fireEvent.click(screen.getByRole("button", { name: "End the turn" }));
-    expect(send).toHaveBeenCalledWith({ end: true });
     fireEvent.click(screen.getByRole("button", { name: "Move" }));
     expect(screen.getByRole("group", { name: "Choose a target" })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "End the turn" }));
+    expect(send).toHaveBeenCalledWith({ end: true });
   });
 
   it("only plays a fight being fought forward: no stepping back off the waiting turn (Josh's playtest)", () => {
@@ -142,11 +143,57 @@ describe("commanding a turn (§15.5)", () => {
     expect(send).toHaveBeenCalledWith({ move: [1, 0] });
   });
 
-  it("sends a self-aimed choice at once, and hands turns to the gambits", () => {
+  it("sends a self-aimed choice at once", () => {
     const { send } = setup(turnOf);
     fireEvent.click(screen.getByRole("button", { name: "Warfare ▸" }));
     fireEvent.click(screen.getByRole("button", { name: /^Rally/ }));
     expect(send.mock.calls[0]![0]).toMatchObject({ action: { do: "ability", ability: "rally", target: { side: "party" } } });
+  });
+
+  it("holds the bar back once a command is sent, until the turn moves on or the command is refused (Josh 2026-12-06)", () => {
+    vi.useFakeTimers();
+    try {
+      const s = found(campaign(1, 2));
+      const view = g.view(s, s.players[0]!);
+      const { replay } = recorded(warbandBattle(3, 3), "An Encounter");
+      const live = { ...replay, frames: replay.frames.slice(0, 2) };
+      const scion = live.units.find((u) => u.side === "party")!.id;
+      const at = live.start.find((v) => live.units.find((u) => u.id === v[0])?.side === "enemy")!;
+      const foe = { side: "enemy" as const, col: at[5], row: at[6] };
+      const send = vi.fn();
+      const seat = (error: { message: string } | null, turn = turnOf(scion, foe)) => (
+        <BattleScreen replay={live} view={view} onClose={() => {}} live={{ turn, waiting: null, send, error }} />
+      );
+      const { rerender } = render(seat(null));
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "End" });
+      fireEvent.click(screen.getByRole("button", { name: "Attack" }));
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+      expect(send).toHaveBeenCalledTimes(1);
+      // The answer has not come: the same turn is not offered again, so a second click can't go astray.
+      expect(screen.queryByRole("group", { name: /'s turn$/ })).toBe(null);
+      expect(screen.getByText("The command is given…")).toBeTruthy();
+      // A refusal hands the turn back and says why.
+      rerender(seat({ message: "That foe is out of reach." }));
+      expect(screen.getByRole("alert").textContent).toBe("That foe is out of reach.");
+      expect(screen.getByRole("group", { name: /'s turn$/ })).toBeTruthy();
+      // The turn moving on (here: the Scion has acted) offers the bar at once.
+      fireEvent.click(screen.getByRole("button", { name: "Attack" }));
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
+      expect(screen.queryByRole("group", { name: /'s turn$/ })).toBe(null);
+      rerender(seat(null, { ...turnOf(scion, foe), acted: true, abilities: [], items: [] }));
+      expect(screen.getByText(/has acted: move now, or end the turn/)).toBeTruthy();
+      // No answer at all: the bar comes back after a few seconds.
+      fireEvent.click(screen.getByRole("button", { name: "End the turn" }));
+      expect(screen.getByText("The command is given…")).toBeTruthy();
+      act(() => void vi.advanceTimersByTime(4000));
+      expect(screen.getByText(/has acted: move now, or end the turn/)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("hands the next turns to the gambits from the bar", () => {
+    setup(turnOf);
     fireEvent.click(screen.getByRole("button", { name: "Gambits: the rest of the battle" }));
     expect(screen.getByText(/The gambits command your Scions/)).toBeTruthy();
   });

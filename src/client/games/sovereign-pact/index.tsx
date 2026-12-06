@@ -322,6 +322,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
         order: fight.order,
         waiting: fight.house === null || fight.house === view.me ? null : `House ${view.houses[fight.house]?.name}`,
         send: (c) => sendMove({ type: "command", ...c }),
+        error: lastError,
       }}
     />
   ) : null;

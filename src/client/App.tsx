@@ -124,7 +124,8 @@ function startTable(bots: boolean[], options: Record<string, string>, save?: unk
 export function App() {
   const [table, setTable] = useState<Table | null>(null);
   const [viewing, setViewing] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  // One object per refusal, as Vibe Pulse sends it: the same reason twice shows twice.
+  const [error, setError] = useState<{ code: string; message: string } | null>(null);
 
   const state = table?.state ?? null;
   const players: RoomPlayer[] = useMemo(
@@ -160,7 +161,7 @@ export function App() {
     if (r.ok) {
       setTable({ ...table, state: r.state });
       setError(null);
-    } else setError(r.error);
+    } else setError({ code: "illegal_move", message: r.error });
   };
 
   const me = table ? seatIds(table.bots.length)[viewing]! : "";
@@ -202,7 +203,7 @@ export function App() {
             players={players}
             isMyTurn={g.activePlayers(state).includes(me)}
             sendMove={send}
-            lastError={error ? { code: "illegal_move", message: error } : null}
+            lastError={error}
           />
         ) : prologue ? (
           <Prologue onDone={() => setPrologue(false)} />
