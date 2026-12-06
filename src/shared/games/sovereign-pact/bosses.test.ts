@@ -232,13 +232,17 @@ describe("Scylla", () => {
     expect(back.col).toBe(0);
   });
 
-  it("dives at half health: nothing can pick her or catch her in an area until she surfaces, and a Kelpie joins her", () => {
+  it("calls a Kelpie at half, and sinks only while the Undertow gathers: nothing can pick her or catch her in an area until it breaks (Josh 2026-12-06)", () => {
     const { b, scylla, kelpies } = sc();
     scylla.hp = Math.floor(scylla.maxHp * 0.5);
     checkEnd(b);
     expect(scylla.phase).toBe(1);
-    expect(scylla.statuses.some((s) => s.id === "submerged")).toBe(true);
+    expect(scylla.statuses.some((s) => s.id === "submerged")).toBe(false);
     expect(b.units.filter((u) => u.enemy === "marsh_kelpie" && !u.dead).length).toBe(kelpies.length + 1);
+    b.actor = scylla.id;
+    act(b, createRng(1), scylla, { do: "ability", ability: "undertow_f", target: { side: "party", col: 0, row: 0 } });
+    expect(scylla.charge?.ability.id).toBe("undertow_f");
+    expect(scylla.statuses.some((s) => s.id === "submerged")).toBe(true);
     const scion = b.units.find((u) => u.side === "party")!;
     const shot = { id: "test_shot", shape: "single", side: "foe", power: 1, reach: "ranged" } as const;
     expect(singleTargets(b, scion, shot)).not.toContain(scylla);

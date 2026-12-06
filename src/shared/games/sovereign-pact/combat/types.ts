@@ -94,6 +94,8 @@ export interface AbilityDef {
   tp?: number;
   /** Charge time in ticks before Acuity (§7.3); 0 or missing: instant. */
   charge?: number;
+  /** A status on the user for as long as the charge gathers (Scylla Submerged under her Undertow). */
+  chargeStatus?: string;
   /** Shown to the other side while it charges (§10.7). */
   telegraph?: boolean;
   /** Most single-target spells follow their target; big AoEs land where they were aimed (§10.5). */
@@ -407,6 +409,8 @@ export type BattleEvent =
   | { t: "flee"; unit: number }
   | { t: "pocket"; unit: number; target?: number; item: string }
   | { t: "hazard"; hazard: string; what: "set" | "trigger" | "disarmed"; col?: number; row?: number }
+  /** Ground laid on a cell by an ability, or faded (`id` null). */
+  | { t: "ground"; side: Side; col: number; row: number; id: string | null }
   | { t: "shift"; unit: number; form: string | null }
   | { t: "dead"; target: number }
   | { t: "wait" | "defend"; unit: number }
@@ -441,6 +445,17 @@ export interface Battle {
   used?: string[];
   /** The worst injury band this battle can deal (a Sortie's: Moderate, §6.11); a worse roll lands on the next milder result. */
   injuryCap?: "moderate" | "mild";
+  /** Ground under cells on either side (terrain.ts, DECISIONS 12b); ground an ability left lasts until `until`. */
+  terrain?: Ground[];
+}
+
+/** A cell's ground: content/terrain.json's id, and the tick it fades on if an ability left it. */
+export interface Ground {
+  side: Side;
+  col: number;
+  row: number;
+  id: string;
+  until?: number;
 }
 
 /** A hazard on the party's grid: where it lies, and when its timer runs out. */

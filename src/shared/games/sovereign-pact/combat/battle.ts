@@ -256,6 +256,8 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = fa
       u.charge = { ability: ab, target: action.target, homingOn, ticks };
       // A read enemy's charge shows, telegraphed or not (Commune, §12.9).
       b.events.push({ t: "charge", unit: u.id, ability: ab.id, target: action.target, ticks, telegraph: !!ab.telegraph || hasStatus(u, "communed") });
+      // Scylla under the water while the Undertow gathers, up again once it breaks (Josh 2026-12-06).
+      if (ab.chargeStatus) addStatus(b, u, ab.chargeStatus, ticks);
     } else {
       if (ab.charge) u.flags.splice(instant, 1);
       resolve(b, rng, u, ab, action.target, homingOn, action.doubleDown, action.rolled);

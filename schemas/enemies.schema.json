@@ -130,6 +130,7 @@
         "locationBias": { "$ref": "#/definitions/location" },
         "cost": { "type": "integer", "minimum": 10, "maximum": 200 },
         "charge": { "type": "integer", "minimum": 0, "description": "Ticks before Acuity" },
+        "chargeStatus": { "$ref": "defs.schema.json#/definitions/id", "description": "A status on the user while the charge gathers (Scylla Submerged under her Undertow)" },
         "telegraph": { "type": "boolean" },
         "homing": { "type": "boolean" },
         "drain": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Heals the user for this % of the damage dealt" },

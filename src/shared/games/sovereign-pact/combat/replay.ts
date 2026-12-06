@@ -66,21 +66,25 @@ export interface Replay {
 const flagsOf = (u: Combatant): number =>
   (u.down ? FLAG.down : 0) | (u.dead ? FLAG.dead : 0) | (u.lastStand ? FLAG.lastStand : 0) | (u.charge ? FLAG.charging : 0) | (u.flags.includes("fled") ? FLAG.fled : 0) | (u.defending ? FLAG.defending : 0);
 
-export const vitalsOf = (u: Combatant): Vitals => [
-  u.id,
-  u.hp,
-  u.mp,
-  u.tp,
-  u.sanity,
-  u.col,
-  u.row,
-  flagsOf(u),
-  u.dur ? LOCATIONS.map((l) => (u.broken.includes(l) ? -1 : u.dur![l])) : [],
-  // A Ward-Sensed foe's timed buffs carry their ticks left ("haste@120").
-  u.statuses.map((s) => (u.mods.sensed && s.ticks > 0 && meta(s.id).kind === "buff" ? `${s.id}@${s.ticks}` : s.id)),
-  // Readiness, for the party cards (Josh 2026-12-06: "a 'CT: ' label in the party screen").
-  Math.round(u.ct),
-];
+export const vitalsOf = (u: Combatant): Vitals => {
+  const v: Vitals = [
+    u.id,
+    u.hp,
+    u.mp,
+    u.tp,
+    u.sanity,
+    u.col,
+    u.row,
+    flagsOf(u),
+    u.dur ? LOCATIONS.map((l) => (u.broken.includes(l) ? -1 : u.dur![l])) : [],
+    // A Ward-Sensed foe's timed buffs carry their ticks left ("haste@120").
+    u.statuses.map((s) => (u.mods.sensed && s.ticks > 0 && meta(s.id).kind === "buff" ? `${s.id}@${s.ticks}` : s.id)),
+  ];
+  // Readiness, for the party cards (Josh 2026-12-06: "a 'CT: ' label in the party screen"); Scions only,
+  // so the replay stays small.
+  if (u.person !== undefined && u.owner === undefined) v[10] = Math.round(u.ct);
+  return v;
+};
 
 export const unitOf = (u: Combatant): ReplayUnit => ({
   id: u.id,

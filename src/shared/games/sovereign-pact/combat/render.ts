@@ -79,6 +79,8 @@ export function describeEvent(b: Battle, e: BattleEvent): string {
       return `${n(e.unit)} heals ${n(e.target)} for ${e.amount}`;
     case "mend":
       return `${e.quiet ? `${n(e.target)} regains ${e.amount} Durability (${e.loc})` : `${n(e.unit)} mends ${n(e.target)}'s ${e.loc} (+${e.amount} Durability)`}${e.unbroken ? ", no longer Broken" : ""}`;
+    case "ground":
+      return e.id ? `${words(e.id)} spreads under ${e.side === "party" ? "the party" : "the enemy"}` : `The ground under ${e.side === "party" ? "the party" : "the enemy"} settles`;
     case "restore":
       return `${n(e.target)} regains ${e.amount} ${e.what === "mp" ? "MP" : e.what === "tp" ? "TP" : "Sanity"}`;
     case "sanity":
