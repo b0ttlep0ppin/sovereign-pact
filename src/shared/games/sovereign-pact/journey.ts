@@ -28,7 +28,7 @@ import { idolEvent, idolSlain, withIdol } from "./idols.ts";
 import { coreSpoils } from "./cures.ts";
 import { offerReflection } from "./bargains.ts";
 import { ARC, arcDoom, arcResult, arcStep, withReflection, bastionFallBack, bastionShields, withRaid } from "./arc.ts";
-import { divided, gate, partyGone, rally } from "./split.ts";
+import { divided, gate, partyGone, rally, satchelHere, spendSatchel } from "./split.ts";
 import { endCampaign, log, mandatoryYears, withRng } from "./year.ts";
 import { campTalk } from "./banter.ts";
 
@@ -145,9 +145,9 @@ function settle(s: SovState, b: Battle, cause: string): void {
   const won = b.outcome === "victory";
   const pay = battlePay(b, s.year);
   // What a Vagabond stole joins the satchel, as the thief's House's (§12.6).
-  for (const ev of b.events) if (ev.t === "pocket") (e.satchel ??= []).push({ id: ev.item, house: person(s, b.units.find((u) => u.id === ev.unit)!.person!).host });
+  for (const ev of b.events) if (ev.t === "pocket") (e.satchel ??= []).push({ id: ev.item, house: person(s, b.units.find((u) => u.id === ev.unit)!.person!).host, ...(divided(e) ? { party: e.split!.turn } : {}) });
   // The first packed of a kind is the first used.
-  for (const id of b.used ?? []) e.satchel!.splice(e.satchel!.findIndex((x) => x.id === id), 1);
+  for (const id of b.used ?? []) spendSatchel(e, id);
   tally(s, b, [...new Set(b.units.flatMap((u) => (u.side === "party" && u.person !== undefined && u.owner === undefined ? [person(s, u.person).host] : [])))]);
   // Catch-up XP is measured against the most seasoned Scion who fought.
   const top = Math.max(1, ...b.units.flatMap((u) => (u.side === "party" && u.person !== undefined && u.owner === undefined ? [person(s, u.person).level] : [])));
@@ -217,7 +217,8 @@ function fight(s: SovState, boss: boolean, o: FightOpts): LiveFight {
     : // A pool with no boss near the level ends in a fight a level above the card's (reading, see DECISIONS).
       encounterBattle(seed, scions, { pool, level, year: s.year, spread: s.flags.includes(ARC.nestLost), quarry: o.lair ? lairOf(s) : undefined, ...(lit ? { modifier: "surprise" as const } : o.modifier ? { modifier: o.modifier } : {}), ...(o.template ? { template: o.template } : {}) }).battle;
   // The party satchel goes into the fight; what is used there is gone (§13.7).
-  if (s.expedition!.satchel?.length) b.satchel = s.expedition!.satchel.map((x) => x.id);
+  const satchel = satchelHere(s.expedition!);
+  if (satchel.length) b.satchel = satchel.map((x) => x.id);
   const title = id ? (BOSS_BY_ID.get(id)?.name ?? "The boss") : o.raid ? "A raid" : o.lair ? "The quarry's lair" : "An Encounter";
   return { b, title, boss, o, replay: begun(b, title, whyFight(s, boss, o, lit)), seen: b.events.length, turns: 0 };
 }

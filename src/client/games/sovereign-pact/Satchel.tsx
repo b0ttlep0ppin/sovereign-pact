@@ -24,15 +24,23 @@ export function fitted(pack: Pack, room: number): Pack {
   return out;
 }
 
-export default function Satchel({ view, fielded, pack, setPack }: { view: SovView; fielded: number; pack: Pack; setPack: (p: Pack) => void }) {
-  const room = view.expedition?.packRoom?.[fielded] ?? 0;
-  const items = packable(view);
+/**
+ * One satchel's packing. On a 2×4 card each party has its own (Josh 2026-12-05): `party` names it, `fielded`
+ * counts the House's Scions in that party, and `reserved` is what the other party's satchel already takes from home.
+ */
+export default function Satchel({ view, fielded, pack, setPack, party, reserved = {} }: { view: SovView; fielded: number; pack: Pack; setPack: (p: Pack) => void; party?: 0 | 1; reserved?: Pack }) {
+  const e = view.expedition;
+  const room = (party === undefined ? e?.packRoom?.[fielded] : e?.parties?.packRoom[party][fielded]) ?? 0;
+  const items = packable(view)
+    .map(([id, n]): [string, number] => [id, n - (reserved[id] ?? 0)])
+    .filter(([, n]) => n > 0);
   const packed = Object.values(fitted(pack, room)).reduce((a, n) => a + n, 0);
-  const already = view.expedition?.satchel?.length ?? 0;
+  const already = (e?.satchel ?? []).filter((x) => party === undefined || x.party === party).length;
+  const title = party === undefined ? "The satchel" : `The ${party ? "second" : "first"} party's satchel`;
   return (
-    <section className="sp-satchel-pack" aria-label="Pack the satchel">
+    <section className="sp-satchel-pack" aria-label={party === undefined ? "Pack the satchel" : `Pack the ${party ? "second" : "first"} party's satchel`}>
       <h3>
-        The satchel <small>{fielded ? `${packed} of your ${room} slot${room === 1 ? "" : "s"}` : "choose who goes first"}</small>
+        {title} <small>{fielded ? `${packed} of your ${room} slot${room === 1 ? "" : "s"}` : party === undefined ? "choose who goes first" : "put someone in this party first"}</small>
       </h3>
       {already ? <p className="sp-event__status">The other Houses have packed {already} already.</p> : null}
       {!items.length ? (
@@ -47,7 +55,7 @@ export default function Satchel({ view, fielded, pack, setPack }: { view: SovVie
               <li key={id} title={def?.text}>
                 <ItemIcon id={id} size={26} />
                 <span className="sp-satchel-pack__what">
-                  <strong>{def?.name ?? id}</strong> <small>you hold {held}</small>
+                  <strong>{def?.name ?? id}</strong> <small>{party === undefined ? "you hold" : "left at home"} {held}</small>
                   <span className="sp-ability__text">{def?.text}</span>
                 </span>
                 <Amount label={`Pack ${def?.name ?? id}`} max={Math.max(0, Math.min(held, room - others))} value={Math.min(mine, Math.max(0, room - others))} onChange={(n) => setPack({ ...pack, [id]: n })} />

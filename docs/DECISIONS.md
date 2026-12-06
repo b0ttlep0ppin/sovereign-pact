@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-05 (Josh, 10z): Houses choose their Scions' parties on a 2×4 card, and each party packs its own satchel
+- Josh: "For 'two parties of four' expeditions, we need to be able to assign our scions to the proper parties" and "unique satchels probably for each party as well". At fielding a House puts each Scion in the first party or the second; no party takes more than four, counting the Houses that fielded before. Bots place theirs where there is more room. Anyone not placed (an older client) is dealt to the smaller party as before, and picks that would leave a party empty are dealt afresh. The Leader's party still walks first, so the numbering can flip at departure.
+- Each party has a satchel of the full 12 slots; a House's share is its Scions in that party out of four. A party uses only its own satchel until the two meet, then both are one. A party that turns back carries its satchel home; a party that falls loses it.
+
 ## 2026-12-05 (implementation, 10y): Forge-Born's crafting discount takes hold
 - Josh asked whether Forge-Born's discount applies to "Craft a Common piece" and shows on the order. It did neither: `craftPct` was never read. It now takes 15% off every Year order that makes gear or consumables (the Forge's and the Workshop's), each material rounded, never below 1. The Construction tab's orders show the price the House pays, with the list price after it ("was ...") when they differ. Every other House trait and Seat economy key was checked and is read somewhere.
 

@@ -4,6 +4,8 @@
 // first is through. So control passes A, B, A, B. Both chains end at the meeting place, where whoever is
 // left faces the boss together. A party that turns back or falls is gone; the other goes on alone, and
 // its Gate no longer waits.
+import { give } from "./consumables.ts";
+import { seatsOf } from "./expedition.ts";
 import { lose, person, rollChain } from "./journey.ts";
 import type { Expedition, NodeKind, PartyState, SovState, Split } from "./state.ts";
 import { TUNING } from "./tuning.ts";
@@ -23,14 +25,30 @@ function chainOf(s: SovState): NodeKind[] {
 }
 
 /**
- * The parties at departure: the roster dealt out by House, so a House with two or more Scions is in
- * both. The Leader's party walks first; the other's Leader is its most travelled Scion.
+ * The parties at departure. Each House put its Scions in the first party or the second at fielding
+ * (Josh 2026-12-05); anyone it did not place is dealt out by House to the smaller party, so a House with
+ * two or more Scions is in both. If the picks leave a party empty, the roster is dealt out afresh. The
+ * Leader's party walks first; the other's Leader is its most travelled Scion. Each satchel slot rides
+ * with the party it was packed for; one packed for neither is dealt out in turn.
  */
 export function divide(s: SovState, ids: number[], leader: number): void {
   const e = s.expedition!;
   const order = [...ids].sort((a, b) => person(s, a).host - person(s, b).host || a - b);
-  let teams: [number[], number[]] = [order.filter((_, i) => i % 2 === 0), order.filter((_, i) => i % 2 === 1)];
-  if (!teams[0].includes(leader)) teams = [teams[1], teams[0]];
+  const cap = seatsOf(e.card) / 2;
+  let teams: [number[], number[]] = [[], []];
+  for (const id of order) {
+    const side = e.sides?.[id];
+    if (side !== undefined && teams[side].length < cap) teams[side].push(id);
+  }
+  for (const id of order) if (!teams[0].includes(id) && !teams[1].includes(id)) teams[teams[0].length <= teams[1].length ? 0 : 1].push(id);
+  if (!teams[0].length || !teams[1].length) teams = [order.filter((_, i) => i % 2 === 0), order.filter((_, i) => i % 2 === 1)];
+  let k = 0;
+  for (const x of e.satchel ?? []) x.party ??= (k++ % 2) as 0 | 1;
+  if (!teams[0].includes(leader)) {
+    teams = [teams[1], teams[0]];
+    for (const x of e.satchel ?? []) x.party = (1 - x.party!) as 0 | 1;
+  }
+  delete e.sides;
   const second = teams[1].reduce((a, b) => (runs(s, b) > runs(s, a) || (runs(s, b) === runs(s, a) && b < a) ? b : a));
   const chains: [NodeKind[], NodeKind[]] = [chainOf(s), chainOf(s)];
   e.split = { teams, leaders: [leader, second], chains, at: [0, 0], turn: 0, state: ["walking", "walking"], home: [] };
@@ -38,6 +56,15 @@ export function divide(s: SovState, ids: number[], leader: number): void {
   e.at = 0;
   const p = person(s, second);
   log(s, `Beyond the Gate the way divides. ${person(s, leader).name} leads one party of ${teams[0].length}; ${p.name} of House ${s.houses[p.host]!.name} leads the other.`);
+}
+
+/** The satchel the party on the way can reach: on a 2×4 card, its own until the parties meet (Josh 2026-12-05). */
+export const satchelHere = (e: Expedition): NonNullable<Expedition["satchel"]> => (e.satchel ?? []).filter((x) => !divided(e) || x.party === e.split!.turn);
+
+/** Takes one `id` out of the satchel the party on the way can reach. */
+export function spendSatchel(e: Expedition, id: string): void {
+  const i = e.satchel?.findIndex((x) => x.id === id && (!divided(e) || x.party === e.split!.turn)) ?? -1;
+  if (i >= 0) e.satchel!.splice(i, 1);
 }
 
 /** The walking party's place goes back into the split, and party `t` takes the way. */
@@ -110,6 +137,10 @@ export function partyGone(s: SovState, how: "retreated" | "wiped", walkers: numb
       for (const id of walkers) if (rng.int(100) < TUNING.journey.lostPct) lose(s, person(s, id));
     });
   else x.home.push(...walkers);
+  // The party's satchel is lost with it, or carried home and unpacked there.
+  const theirs = (e.satchel ?? []).filter((y) => y.party === x.turn);
+  e.satchel = (e.satchel ?? []).filter((y) => y.party !== x.turn);
+  if (how === "retreated") for (const y of theirs) give(s.houses[y.house]!, y.id, 1);
   for (const id of walkers) if (!e.out.includes(id)) e.out.push(id);
   x.state[x.turn] = how;
   const o = (1 - x.turn) as 0 | 1;

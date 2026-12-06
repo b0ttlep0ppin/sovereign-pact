@@ -712,6 +712,8 @@ function Muster({ view, sendMove, chosen, setChosen, openBattle }: { view: SovVi
   const able = ableOf(view);
   const name = (id: number) => view.people.find((p) => p.id === id)?.name ?? `#${id}`;
   const [packing, setPacking] = useState<Pack>({});
+  const [packing2, setPacking2] = useState<Pack>({});
+  const [sides, setSides] = useState<Record<number, 0 | 1>>({});
   if (e.pool && e.draft?.length) {
     const turn = e.draft[0]!;
     const label = (x: (typeof e.pool)[number]) =>
@@ -826,6 +828,20 @@ function Muster({ view, sendMove, chosen, setChosen, openBattle }: { view: SovVi
   if (e.party[me] !== null) return <p>{seats ? `You sent ${e.party[me]!.map(name).join(", ") || "no one"}.` : "Your House has no seats this time."} Waiting for the other Houses.</p>;
   const toggle = (id: number) => setChosen(chosen.includes(id) ? chosen.filter((x) => x !== id) : chosen.length < seats ? [...chosen, id] : chosen);
   const full = chosen.length >= seats;
+  // A 2×4 card (Josh 2026-12-05): each Scion goes in the first party or the second, the one with more room unless moved.
+  const parties = e.parties;
+  const placed: (0 | 1)[] = [];
+  if (parties) {
+    const left = [...parties.room];
+    for (const id of chosen) {
+      const side = sides[id] ?? (left[1]! > left[0]! ? 1 : 0);
+      left[side]! -= 1;
+      placed.push(side);
+    }
+  }
+  const sideOf = (id: number) => placed[chosen.indexOf(id)] ?? 0;
+  const inSide = (side: 0 | 1) => placed.filter((x) => x === side).length;
+  const partyName = (side: 0 | 1) => (side ? "second" : "first");
   return (
     <div className="sp-muster sp-field">
       <p className="sp-field__count" role="status">
@@ -856,19 +872,55 @@ function Muster({ view, sendMove, chosen, setChosen, openBattle }: { view: SovVi
                 L{p.level} {job}
               </small>
               <span className="sp-field__mark" aria-hidden="true">
-                {on ? `Seat ${chosen.indexOf(p.id) + 1}` : "Stays home"}
+                {on ? (parties ? `${sideOf(p.id) ? "Second" : "First"} party` : `Seat ${chosen.indexOf(p.id) + 1}`) : "Stays home"}
               </span>
             </button>
           );
         })}
       </div>
-      {seats ? <Satchel view={view} fielded={chosen.length} pack={packing} setPack={setPacking} /> : null}
+      {parties && seats ? (
+        <div className="sp-parties" role="group" aria-label="The two parties">
+          <p className="sp-event__status">This expedition walks as two parties of four, each with its own satchel. The Leader's party walks first.</p>
+          {([0, 1] as const).map((side) => (
+            <section key={side} className="sp-parties__col" aria-label={`The ${partyName(side)} party`}>
+              <h3>
+                The {partyName(side)} party{" "}
+                <small>
+                  {inSide(side)} of yours, room for {parties.room[side]}
+                </small>
+              </h3>
+              <ul>
+                {chosen
+                  .filter((id) => sideOf(id) === side)
+                  .map((id) => (
+                    <li key={id}>
+                      <span>{name(id)}</span>
+                      <button type="button" className="sp-button sp-button--quiet" disabled={inSide((1 - side) as 0 | 1) >= parties.room[1 - side]!} onClick={() => setSides({ ...sides, ...Object.fromEntries(chosen.map((x, i) => [x, placed[i]!])), [id]: (1 - side) as 0 | 1 })}>
+                        Move to the {partyName((1 - side) as 0 | 1)} party
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+          <Satchel view={view} fielded={inSide(0)} pack={packing} setPack={setPacking} party={0} reserved={fitted(packing2, parties.packRoom[1][inSide(1)] ?? 0)} />
+          <Satchel view={view} fielded={inSide(1)} pack={packing2} setPack={setPacking2} party={1} reserved={fitted(packing, parties.packRoom[0][inSide(0)] ?? 0)} />
+        </div>
+      ) : seats ? (
+        <Satchel view={view} fielded={chosen.length} pack={packing} setPack={setPacking} />
+      ) : null}
       <div className="sp-actions">
         <button
           type="button"
           className="sp-button"
           data-sfx={chosen.length ? "ui_confirm" : "ui_back"}
           onClick={() => {
+            if (parties && chosen.length) {
+              const pack = fitted(packing, parties.packRoom[0][inSide(0)] ?? 0);
+              const pack2 = fitted(packing2, parties.packRoom[1][inSide(1)] ?? 0);
+              sendMove({ type: "field", people: chosen, sides: placed, ...(Object.keys(pack).length ? { pack } : {}), ...(Object.keys(pack2).length ? { pack2 } : {}) });
+              return;
+            }
             const pack = chosen.length ? fitted(packing, e.packRoom?.[chosen.length] ?? 0) : {};
             sendMove({ type: "field", people: chosen, ...(Object.keys(pack).length ? { pack } : {}) });
           }}

@@ -63,6 +63,36 @@ describe("fielding your seats on an expedition (§9.2)", () => {
     expect(r.state.expedition!.satchel).toHaveLength(room);
   });
 
+  it("puts each Scion in a party on a 2×4 card, with a satchel for each (Josh 2026-12-05)", () => {
+    const s = calm(campaign(2, 5));
+    for (let h = 0; h < 2; h++) {
+      const one = s.people.find((p) => p.host === h && p.status === "scion")!;
+      s.people.push({ ...(JSON.parse(JSON.stringify(one)) as typeof one), id: s.nextId++, name: `${one.name} the Younger` });
+    }
+    s.phase = "expedition";
+    const tonic = Content.CONSUMABLES.find((c) => c.use === "battle")!;
+    s.houses[0]!.consumables = { [tonic.id]: 3 };
+    muster(s, { type: "delve", pool: "beast_lands", level: 1, size: "2x4" });
+    const sendMove = vi.fn();
+    render(<SovereignPact me="p1" players={[]} isMyTurn={true} sendMove={sendMove} lastError={null} view={g.view(s, "p1")} />);
+    const first = screen.getByRole("region", { name: "The first party" });
+    const second = screen.getByRole("region", { name: "The second party" });
+    expect(within(first).getAllByRole("listitem")).toHaveLength(2);
+    fireEvent.click(within(first).getAllByRole("button", { name: "Move to the second party" })[0]!);
+    expect(within(second).getAllByRole("listitem")).toHaveLength(3);
+    const satchel2 = screen.getByRole("region", { name: "Pack the second party's satchel" });
+    fireEvent.change(within(satchel2).getByLabelText(`Pack ${tonic.name}, slider`), { target: { value: "2" } });
+    // What the second party takes is no longer at home for the first.
+    expect(within(screen.getByRole("region", { name: "Pack the first party's satchel" })).getByText(/left at home 1/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Send 4 Scions on the expedition" }));
+    const sent = sendMove.mock.calls.at(-1)![0] as Extract<SovMove, { type: "field" }>;
+    expect([...sent.sides!].sort()).toEqual([0, 1, 1, 1]);
+    expect(sent.pack2).toEqual({ [tonic.id]: 2 });
+    const r = g.applyMove(s, "p1", sent);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.expedition!.satchel!.filter((x) => x.party === 1)).toHaveLength(2);
+  });
+
   it("declines the seats when no one is chosen", () => {
     const { sendMove } = mustering();
     for (const c of within(screen.getByRole("group", { name: "Your Scions" })).getAllByRole("button", { pressed: true })) fireEvent.click(c);

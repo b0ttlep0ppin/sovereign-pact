@@ -333,8 +333,10 @@ export interface Expedition {
   result?: "won" | "retreated" | "wiped" | "unanswered" | "stayed";
   /** A 2×4 card's two parties (§9.3, split.ts); `chain`, `at` and `leader` above are the walking party's. */
   split?: Split;
-  /** The party satchel (§9.10, §13.7): one consumable a slot, with the House that packed it. */
-  satchel?: { id: string; house: number }[];
+  /** The party satchel (§9.10, §13.7): one consumable a slot, with the House that packed it; on a 2×4 card, the party (0: the first, 1: the second) whose satchel it rides in. */
+  satchel?: { id: string; house: number; party?: 0 | 1 }[];
+  /** On a 2×4 card, the party each fielded Scion was put in by their House (Josh 2026-12-05), as numbered at fielding: 0 the first, 1 the second. */
+  sides?: Record<number, 0 | 1>;
   /** The node a Lantern lights (§13.7): it cannot Ambush the party, and an Encounter there is a Surprise. */
   lit?: number;
   /** The battle being fought, turn by turn (fight.ts). */
@@ -628,8 +630,8 @@ export type SovMove =
   | { type: "seal" }
   /** Vote for one of the Rift Gate's cards (§9.1). */
   | { type: "pick_card"; card: number }
-  /** Field your Scions in your seats (fewer declines the rest) and pack the satchel, then vote a Leader (§9.2). */
-  | { type: "field"; people: number[]; pack?: Partial<Record<string, number>> }
+  /** Field your Scions in your seats (fewer declines the rest) and pack the satchel, then vote a Leader (§9.2). On a 2×4 card, `sides` puts each of `people` in the first party (0) or the second (1), `pack` is the first party's satchel and `pack2` the second's. */
+  | { type: "field"; people: number[]; pack?: Partial<Record<string, number>>; sides?: (0 | 1)[]; pack2?: Partial<Record<string, number>> }
   | { type: "lead"; person: number }
   /** The Leader's House: on to the next node, or home (§9.9). */
   | { type: "press_on" }
