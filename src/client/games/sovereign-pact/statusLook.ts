@@ -154,6 +154,6 @@ export function statusAbout(s: string): string {
   const kind = statusMeta(id!).kind;
   // A song or a buff carried as a status says what its ability does (Josh 2026-12-04: "Hymn of Iron: Tooltip is weird").
   const ab = ABOUT[id!] ? undefined : Content.ACTIVE_BY_ID.get(id!);
-  const text = ABOUT[id!] ?? (ab?.text ? `${ab.song ? "A song: " : ""}${ab.text}` : undefined) ?? (id!.startsWith("form_") ? "A Form: the body is changed until it Reverts." : kind === "buff" ? "A blessing on it." : "An affliction on it.");
+  const text = ABOUT[id!] ?? (ab?.text ? (ab.song && !/ song: /.test(ab.text) ? `A song: ${ab.text}` : ab.text) : undefined) ?? (id!.startsWith("form_") ? "A Form: the body is changed until it Reverts." : kind === "buff" ? "A blessing on it." : "An affliction on it.");
   return `${text}${ticks ? ` ${ticks} ticks left.` : ""}`;
 }

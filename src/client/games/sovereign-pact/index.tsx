@@ -357,8 +357,10 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
     );
   }
 
+  // A battle covers the screen: what lies under it stops moving (Josh 2026-12-06: "frame loss in sortie battles",
+  // the Town Map's torn crown kept animating some seventy shapes behind the fight).
   return (
-    <div className={`sp sp--${scene}`} {...accessAttrs(access)}>
+    <div className={`sp sp--${scene}${battle ? " is-battling" : ""}`} {...accessAttrs(access)}>
       <header className="sp-head" aria-label="The kingdom">
         <div className="sp-top__year">
           <strong>

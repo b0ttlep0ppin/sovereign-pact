@@ -370,6 +370,9 @@
 .sp-settings summary::-webkit-details-marker { display: none; }
 .sp-settings[open] summary { color: var(--gold); border-color: var(--gold); }
 .sp-settings__body { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(420px, 90vw); max-height: 70vh; overflow: auto; padding: 14px; background: var(--panel); border: 1px solid var(--line-hi); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); }
+/* Under a battle nothing moves: the fight covers it, and its animations only cost frames. */
+.sp.is-battling > :not(.sp-battle):not(.sp-told),
+.sp.is-battling > :not(.sp-battle):not(.sp-told) * { animation-play-state: paused !important; }
 .sp-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 16px; align-items: start; }
 .sp-stage__side { display: grid; gap: 16px; align-content: start; }
 .sp-chronicle .sp-log { max-height: 320px; overflow: auto; padding-left: 0; list-style: none; }

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11o): Mana Font costs 1 passive point; nothing moves under a battle
+- Josh: "make mana font 1 passive point and wellspring 2 points". Mana Font (Magus, MP +2 per 100 ticks) now costs 1 point; Wellspring (Soothsayer, MP +5) already cost 2.
+- Josh: "little bit of frame loss in sortie battles". A Sortie's battle plays over the Town Map, whose torn crown kept some seventy SVG animations running behind the fight (profiled: the browser's own work fell from about 1.9 s to 0.9 s per 12 s of battle once they stopped). While a battle is open, every animation outside it is paused (`.sp.is-battling`); they resume when it closes.
+- Josh: "how do the layers work for minstrel? If some songs are only eligible for layer 1 2 or 3 then should say so." Each song's text now opens with its layer ("Melody song: …", "Harmony song: …", "Chorus song: …"), wherever abilities are listed.
+
 ## 2026-12-06 (Josh, 11n): a Gold Mine
 - Josh: "maybe 'gold mine' building". The Gold Mine is a producer of Gold: +8, +14, +20 Gold a Year by level (`town.produceGold`), +4 for its worker as at any producer, tithed to the Commons like the House's other Gold. It costs as an expensive building (L1 30 Timber, 10 Stone, 40 Gold), so it pays for itself in about five Years and takes a plot. Its Year order, Chase the deep vein, turns 15 Timber and 10 Grain into 12 Gold. The Vault's interest is now on the Gold held before the Reckoning's income, so the Mine's Gold is not counted twice. Bots build it after the Jeweler. SPEC §8.4.
 
