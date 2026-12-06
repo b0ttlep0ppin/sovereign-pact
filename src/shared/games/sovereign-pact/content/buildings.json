@@ -43,8 +43,8 @@
       "levels": ["Year order: craft a Common weapon or piece of armour.", "Year order: craft a Fine piece.", "Year order: forge a Masterwork with Wyrmbone."],
       "picks": [{"id": "sword", "name": "Sword"}, {"id": "axe", "name": "Axe"}, {"id": "spear", "name": "Spear"}, {"id": "mace", "name": "Mace"}, {"id": "knife", "name": "Knife"}, {"id": "knuckles", "name": "Knuckles"}, {"id": "staff", "name": "Staff"}, {"id": "bow", "name": "Bow"}, {"id": "crossbow", "name": "Crossbow"}, {"id": "thrown", "name": "Throwing weapon"}, {"id": "shield", "name": "Shield"}, {"id": "light", "name": "Light armor"}, {"id": "medium", "name": "Medium armor"}, {"id": "heavy", "name": "Heavy armor"}],
       "orders": [
-        {"id": "craft", "level": 1, "name": "Craft a Common piece", "cost": {"iron": 15, "timber": 5}, "text": "A Common weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 2}}]},
-        {"id": "masterwork", "level": 2, "name": "Craft a Fine piece", "cost": {"iron": 30, "stone": 10}, "text": "A Fine weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 3}}]},
+        {"id": "craft", "level": 1, "name": "Craft a Common piece", "cost": {"iron": 18}, "text": "A Common weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 2}}]},
+        {"id": "masterwork", "level": 2, "name": "Craft a Fine piece", "cost": {"iron": 35, "gold": 15}, "text": "A Fine weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 3}}]},
         {"id": "wyrmforge", "level": 3, "name": "Forge with Wyrmbone", "cost": {"iron": 30, "wyrmbone": 1}, "text": "A Masterwork, quenched in dragon marrow.", "effects": [{"item": {"tier": 4}}]}
       ]
     },

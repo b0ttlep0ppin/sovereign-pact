@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12e): the Forge runs on Iron; a resource audit
+- Josh: "probably shouldn't use much stone or timber when building items at the forge. Should mostly be metal since its a forge". Craft a Common piece now costs 18 Iron (was 15 Iron, 5 Timber); Craft a Fine piece costs 35 Iron and 15 Gold (was 30 Iron, 10 Stone). Forge with Wyrmbone is unchanged (30 Iron, 1 Wyrmbone).
+- The audit he asked for ("which resources are in demand... are these resources all roughly as valuable as each other"), from 8 bot campaigns of 2 Houses (per House per campaign, to about Year 13): Gold in 775, out 743 (the currency of shops, promotions and upkeep); Grain in 254, out 182 (upkeep, crises, expedition costs), ending with 86 spare; Timber in 125, out 158 (106 of it on building), ending with 9, the tightest; Stone in 104, out 82, ending with 38 spare, the least wanted, since only level 2 and 3 buildings and crises ask for it; Iron in 70, out 38, ending with 33, though bots never give Year orders, where Iron goes (Forge, Workshop, Training Ground); Essence in 11, out 5, the rarest by far (Shrine, traits, a few drops), wanted by the Jeweler, Chapel, Infirmary, Shrine, Crypt and every level 3 expensive building. Producers make Timber, Stone and Iron at the same rate from buildings of the same cost, so supply treats them as equals; demand does not.
+
 ## 2026-12-06 (Josh, 12d): terrain fills its whole square
 - Josh asked to see "what a full square pattern would look like? Maybe with no highlighting?" and on the mock-up said "I think that looks good actually". A ground cell now repeats its kind's symbol across the whole square in the kind's colour, with no tint and no coloured border. The corner glyph stays only for screen readers; the cell's title still names the ground and says what it does. Josh: "might as well keep the pattern under the red": a telegraphed cell, and a cell being aimed at, draws its colour over the pattern rather than hiding it.
 
