@@ -6,6 +6,7 @@ import { CHANGE_BY_ID, ITEM_BASE_BY_ID, NAMED_BY_ID, PROPERTIES, PROPERTY_BY_ID,
 import { jobStat } from "./formulas.ts";
 import { jobOf, mayShield, mayWear, mayWield } from "./progression.ts";
 import { type GearSlot, type Item, type ItemTier, type Location, type Person, type SovState } from "./state.ts";
+import { houseEffects } from "./houses.ts";
 import { TUNING } from "./tuning.ts";
 import type { Weapon } from "./combat/types.ts";
 
@@ -155,6 +156,9 @@ export function cannotEquip(s: Pick<SovState, "items">, p: Person, item: Item, s
   if (b.type === "shield" && !mayShield(p)) return "the Job forbids shields";
   if (b.type === "thrown" && !mayWield(p, "thrown", 1)) return "the Job forbids it";
   if (b.armor && !mayWear(p, b.armor as ArmorClass)) return "too heavy for the Job";
+  // Fae Changeling blood cannot bear heavy armor, whatever the Job (§5.7).
+  const blood = (s as Partial<SovState>).houses?.[p.house];
+  if (b.armor === "heavy" && blood && houseEffects(blood).tags.includes("no_heavy_armor")) return "fae blood cannot bear heavy armor";
   if (slot === "off") {
     const main = itemById(s, p.gear.main);
     if (main && (baseOf(main).hands ?? 1) === 2) return "two-handed weapon";

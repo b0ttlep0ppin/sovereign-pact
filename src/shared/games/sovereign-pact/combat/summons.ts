@@ -33,7 +33,8 @@ export const hasRoom = (b: Battle, u: Combatant, id: string): boolean => !!cellF
 function summonCombatant(b: Battle, u: Combatant, def: SummonDef, id: number, col: number, row: number): Combatant {
   // Field Engineer: sturdier constructs that act sooner.
   const construct = def.tags.includes("construct");
-  const hp = Math.max(1, Math.round(((u.maxHp * def.hp) / 100) * (construct ? 1 + (u.mods.constructHpPct ?? 0) / 100 : 1)));
+  // Beastmasters: every summon sturdier.
+  const hp = Math.max(1, Math.round(((u.maxHp * def.hp) / 100) * (1 + ((construct ? (u.mods.constructHpPct ?? 0) : 0) + (u.mods.summonHpPct ?? 0)) / 100)));
   const ticks = def.ticks ? def.ticks + (u.mods.summonTicks ?? 0) : 0;
   return {
     id,
@@ -97,7 +98,8 @@ export function summon(b: Battle, u: Combatant, id: string, at?: Cell, count?: n
   const def = SUMMON_BY_ID.get(id);
   if (!def) throw new Error(`unknown summon ${id}`);
   const out: Combatant[] = [];
-  for (let i = 0; i < (count ?? def.count); i++) {
+  // Hive-Touched: one more of each summons.
+  for (let i = 0; i < (count ?? def.count) + (u.mods.summonExtra ?? 0); i++) {
     const cell = cellFor(b, u, def, i === 0 ? at : undefined);
     if (!cell) break;
     const s = summonCombatant(b, u, def, Math.max(...b.units.map((x) => x.id)) + 1, cell.col, cell.row);

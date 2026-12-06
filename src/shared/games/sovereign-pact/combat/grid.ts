@@ -111,7 +111,9 @@ export function pickWeighted(rng: Rng, candidates: Combatant[], rule: keyof type
     const bg = TUNING.combat.knight.bodyguardPct / 100;
     const guarded = candidates.some((g) => g.id !== c.id && g.mods.bodyguard && Math.abs(g.col - c.col) + Math.abs(g.row - c.row) === 1);
     const guard = (c.mods.bodyguard ? 1 + bg : 1) * (guarded ? 1 - bg : 1);
-    return { c, w: (weights[c.col]! / inCol) * provoke * guard };
+    // Beautiful: the eye goes to them.
+    const drawn = 1 + (c.mods.targetedPct ?? 0) / 100;
+    return { c, w: (weights[c.col]! / inCol) * provoke * guard * drawn };
   });
   const total = scored.reduce((s, x) => s + x.w, 0);
   let roll = rng.next() * total;

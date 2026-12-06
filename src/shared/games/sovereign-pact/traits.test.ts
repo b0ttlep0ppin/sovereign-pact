@@ -13,6 +13,8 @@ describe("the individual trait set (§6.7)", () => {
       /^headDurabilityPct$/,
       /^(ward)\.(holy|dark|fire|water|earth|wind)$/,
       /^(resist|immune)\.\w+$/,
+      // The audit's battle clauses (DECISIONS 11c).
+      /^(clumsy|bleedTicksPct|desperatePct|steadyCharge|sanityDealtPct|targetedPct|spared\.(head|body|arms|legs))$/,
     ];
     for (const t of TRAITS) for (const key of Object.keys(t.mods ?? {})) expect(read.some((r) => r.test(key)), `${t.id}: ${key}`).toBe(true);
     expect(TRAITS.filter((t) => t.weight > 0).length).toBeGreaterThanOrEqual(40);
