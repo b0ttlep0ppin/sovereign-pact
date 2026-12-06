@@ -100,6 +100,8 @@ export function strikesOf(ev: Event[], units: Map<number, ReplayUnit>): Strike[]
     if (e.t !== "hit" && e.t !== "miss" && e.t !== "heal" && e.t !== "mend") continue;
     // HP or Durability seeping back (a drain, Regen) shows only as its number.
     if ((e.t === "heal" || e.t === "mend") && e.quiet) continue;
+    // So does an ailment's harm (Poison, Burn, Bleed): no blow is struck.
+    if (e.t === "hit" && e.of) continue;
     if (!units.has(e.unit) || !units.has(e.target)) continue;
     if (user !== e.unit) {
       used = undefined;

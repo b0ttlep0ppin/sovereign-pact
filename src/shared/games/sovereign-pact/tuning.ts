@@ -415,6 +415,8 @@ export const TUNING = {
     /** Ravager and Sword Saint (§12.12–12.13): Hold Together's HP cap %, Iron Will's HP % threshold, Mirror Stance's TP per counter, One Cut's crit multiplier, Still Water's power %. */
     /** Dual wield (§13.2): the off-hand hit's power %, and with Dual Wield Mastery. */
     dualWield: { offPower: 50, mastery: 80 },
+    /** Iron Fists with knuckles or claws on (Josh 2026-12-05): this share, %, of what it gives bare hands (level × 2) added to the weapon's power. */
+    knucklesIronFistsPct: 50,
     /** Conjurer summons (§12.2): two bound at once (+1 with Legion), and their accuracy. */
     summons: { cap: 2, accuracy: 90 },
     jobs: { healCapPct: 50, lowHpBelow: 30, mirrorTp: 20, oneCutMult: 2, stillWaterPct: 20, graftTicks: 200, hybridTicks: 100 },

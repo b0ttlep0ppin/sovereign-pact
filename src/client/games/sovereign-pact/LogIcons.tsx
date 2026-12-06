@@ -102,7 +102,14 @@ export function BattleLine({ e, text, replay, view, ability }: { e: BattleEvent;
   const unit = (id: number | undefined) => (id === undefined ? undefined : replay.units.find((u) => u.id === id));
   const lead = unit(leadOf(e));
   let tail: ReactNode = null;
-  if (e.t === "hit") tail = <Mark kind={harmOf(e, ability, lead)} />;
+  if (e.t === "hit" && e.of) {
+    const l = statusLook(e.of);
+    tail = (
+      <i className="sp-mark sp-mark--status" style={{ color: l.color }} title={statusText(e.of)} aria-label={statusText(e.of)}>
+        {l.glyph}
+      </i>
+    );
+  } else if (e.t === "hit") tail = <Mark kind={harmOf(e, ability, lead)} />;
   else if (e.t === "heal" || e.t === "mend") tail = <Mark kind="heal" />;
   else if (e.t === "injury") tail = <Mark kind="blood" />;
   else if (e.t === "sanity" && e.amount < 0) tail = <Mark kind="mind" />;

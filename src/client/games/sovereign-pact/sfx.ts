@@ -90,6 +90,9 @@ function tagsOf(u: ReplayUnit): readonly string[] {
   return TAGS.get(id) ?? [...TAGS].find(([k]) => id.startsWith(`${k}_`))?.[1] ?? [];
 }
 
+/** What an ailment's harm sounds like: Bleed wet flesh, Poison a sickly sting, Burn the fire. */
+const AILMENT_CUE: Record<string, string> = { bleed: "crunch_flesh", poison: "debuff", burn: "impact_fire" };
+
 /** The swing and the landing of `u`'s plain blows. */
 export function blowOf(u: ReplayUnit | undefined): [swing: string | null, hit: string] {
   if (!u) return [null, "hit_blade"];
@@ -126,7 +129,9 @@ export function soundsOf(ev: readonly Event[], units: ReadonlyMap<number, Replay
     // A spell lands once it has risen beside its caster and crossed the field (BattleFx's IMPACT_MS).
     const at = (spell ? 860 : 170) + i * 90;
     const struck = units.get(h.target);
-    if (spell) add(`impact_${h.element ?? element ?? "arcane"}`, at);
+    // An ailment's harm sounds like itself, not a blow (Josh 2026-12-05).
+    if (h.of) add(AILMENT_CUE[h.of] ?? "crunch_flesh", at);
+    else if (spell) add(`impact_${h.element ?? element ?? "arcane"}`, at);
     else if (by?.weapon && h.unit === by.id) {
       // A Scion's blow: the steel, then the body giving way, then a magic weapon's element bursting.
       add(blow, at);

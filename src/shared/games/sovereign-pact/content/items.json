@@ -117,6 +117,19 @@
       "aims": []
     },
     {
+      "id": "claws",
+      "name": "Claws",
+      "slot": "main",
+      "type": "knuckles",
+      "hands": 1,
+      "power": 50,
+      "acc": 95,
+      "crit": 8,
+      "reach": "melee",
+      "aims": ["arms", "head"],
+      "critStatus": "bleed"
+    },
+    {
       "id": "bow",
       "name": "Bow",
       "slot": "main",

@@ -66,14 +66,16 @@ function per100(b: Battle, u: Combatant): void {
 
 /** Every 50 ticks: Poison, Bleed, Burn hurt; Regen, MP Regen, TP Regen restore (§10.8). */
 function pulseOf(b: Battle, rng: Rng, u: Combatant): void {
-  let hurt = 0;
-  if (hasStatus(u, "poison")) hurt += pctOf(u.maxHp, C.poison);
-  if (hasStatus(u, "burn")) hurt += statusValue(u, "burn") ?? pctOf(u.maxHp, C.burn);
+  // Each ailment's harm is its own line, named (Josh 2026-12-05: "suffers 1 Bleed"), with its own sound.
+  const harms: [string, number][] = [];
+  if (hasStatus(u, "poison")) harms.push(["poison", pctOf(u.maxHp, C.poison)]);
+  if (hasStatus(u, "burn")) harms.push(["burn", statusValue(u, "burn") ?? pctOf(u.maxHp, C.burn)]);
   const bleed = u.statuses.find((s) => s.id === "bleed");
   if (bleed) {
-    hurt += pctOf(u.maxHp, C.bleed);
+    harms.push(["bleed", pctOf(u.maxHp, C.bleed)]);
     if (bleed.loc && u.dur) u.dur[bleed.loc] = Math.max(0, u.dur[bleed.loc] - C.bleedDurability);
   }
+  const hurt = harms.reduce((a, [, n]) => a + n, 0);
   if (hasStatus(u, "regen")) mend(b, u, u.id, pctOf(u.maxHp, C.regen));
   if (hasStatus(u, "mp_regen")) u.mp = Math.min(u.maxMp, u.mp + 2);
   if (hasStatus(u, "tp_regen")) u.tp = Math.min(C.tp.max, u.tp + 5);
@@ -83,7 +85,7 @@ function pulseOf(b: Battle, rng: Rng, u: Combatant): void {
   if (u.mods.tpPerPulse) u.tp = Math.min(C.tp.max, u.tp + u.mods.tpPerPulse);
   if (!hurt) return;
   u.hp = Math.max(0, u.hp - hurt);
-  b.events.push({ t: "hit", unit: u.id, target: u.id, damage: hurt });
+  for (const [of, damage] of harms) if (damage) b.events.push({ t: "hit", unit: u.id, target: u.id, damage, of });
   if (u.hp > 0) return;
   if (u.side === "enemy") return kill(b, u);
   if (u.lastStand) return down(b, u);
