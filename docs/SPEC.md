@@ -1198,7 +1198,7 @@ Enemies have a role and a small priority list, the same gambit format Sorties us
 | Soothsayer | Sagacity ×1.2, MP ×1.15 | staves, maces; light/medium armor | Meditation: MP +3 per 100 ticks | Second Sight: injury rolls of adjacent allies +1 step |
 | Vagabond | Guile ×1.2, Speed +1 | knives, bows, swords (one-hand); light armor | Quick Hands: items cost 60 CT | Shadowstep: first Move each battle is free |
 | Pugilist | Might ×1.1, Guile ×1.1, Speed +1 | unarmed, knuckles, staves; light armor | Flow: TP +10 per hit instead of +10 shared | Iron Body: Arms and Legs Durability +15% |
-| Minstrel | Sagacity ×1.1, Guile ×1.1 | knives, bows, crossbows, with an instrument worn as an accessory (Josh 2026-12-02); light armor | Perfect Pitch: songs cost 25 CT | Encore: a fourth layer slot |
+| Minstrel | Sagacity ×1.1, Guile ×1.1 | knives, bows, crossbows, with an instrument worn as an accessory (Josh 2026-12-02); light armor | Perfect Pitch: songs cost 25 CT | Encore: a fourth song; one more of a layer already playing joins it instead of replacing it (DECISIONS 11q) |
 | Gambler | Guile ×1.15, Acuity ×1.05 | knives, thrown, pistols-as-crossbows; light/medium armor | Cast Lots (§12.2) | House Edge: Double Down fizzles only at −5 or lower |
 | Ravager | Might ×1.3, HP ×1.15, Resilience ×0.9 | two-handed only (greatsword, greataxe, maul); medium armor, no shield | Ironhide: Body and Arms injury rolls +1 step | Deathless: once per battle survive a Death result as Mortal wound |
 | Sword Saint | Might ×1.2, Guile ×1.1 | swords only (one or two-hand); medium armor | Focus: TP +5 per 100 ticks | Iaijutsu: the first sword technique each battle costs no TP |

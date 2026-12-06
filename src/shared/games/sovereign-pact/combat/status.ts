@@ -210,7 +210,7 @@ function addMods(u: Combatant, mods: Record<string, number> | undefined, sign: 1
 
 /** Ends a Minstrel's songs (all layers, or one): every hearer loses them. */
 export function endSongs(b: Battle, u: Combatant, layer?: keyof NonNullable<Combatant["songs"]>): void {
-  const ids = layer ? [u.songs?.[layer]] : Object.values(u.songs ?? {});
+  const ids = layer ? [u.songs?.[layer]] : [...Object.values(u.songs ?? {}), u.encore];
   for (const id of ids) {
     if (!id) continue;
     for (const t of b.units) if (t.statuses.some((s) => s.id === id && s.src === u.id)) removeStatus(b, t, id);
@@ -222,6 +222,7 @@ export function endSongs(b: Battle, u: Combatant, layer?: keyof NonNullable<Comb
     delete u.songs;
     delete u.songSince;
     delete u.swelled;
+    delete u.encore;
   }
 }
 

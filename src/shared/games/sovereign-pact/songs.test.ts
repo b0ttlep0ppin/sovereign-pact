@@ -83,4 +83,21 @@ describe("songs", () => {
     act(b, createRng(1), minstrel, { do: "ability", ability: "march", target: cellOf(minstrel) });
     expect(minstrel.ct).toBe(75);
   });
+
+  it("with Encore, keeps a second song of a layer already playing, once, and ends it with the rest (Josh 2026-12-06)", () => {
+    const { minstrel, ally, play, b } = field();
+    minstrel.mods.encore = 1;
+    play("march");
+    play("hymn_of_iron");
+    expect([ally.mods.speed, ally.mods.physicalTakenPct]).toEqual([1, -15]);
+    expect([minstrel.songs, minstrel.encore]).toEqual([{ melody: "march" }, "hymn_of_iron"]);
+    // Sung again, the encore is sung afresh and does not stack.
+    play("hymn_of_iron");
+    expect(ally.mods.physicalTakenPct).toBe(-15);
+    // With the fourth slot taken, a third Melody replaces the layer's own song as usual.
+    play("ballad_of_embers");
+    expect([minstrel.songs, minstrel.encore, ally.mods.speed, ally.mods.physicalTakenPct]).toEqual([{ melody: "ballad_of_embers" }, "hymn_of_iron", undefined, -15]);
+    down(b, minstrel);
+    expect([minstrel.songs, minstrel.encore, ally.mods.physicalTakenPct]).toEqual([undefined, undefined, undefined]);
+  });
 });

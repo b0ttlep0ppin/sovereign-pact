@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (implementation, 11q): Encore holds a fourth song
+- Found while answering Josh's question about song layers: Encore, the Minstrel's mastery ("a fourth song layer"), had no rule behind it. Reading, told to Josh: with Encore, a different song of a layer already playing joins it in a fourth slot while that slot is free, rather than replacing it (no Heartstring, since nothing is replaced). Played again, it is sung afresh, never stacked. With the slot taken, a new song of a layer replaces that layer's own song as usual. It ends with the others (Silence, Deaf, Down). Finale still asks for all three layers. SPEC §12.
+
 ## 2026-12-06 (Josh, 11p): plots limit building; Scions clear ground for more
 - Josh: "Scions should be able to clear the occupied squares in house layouts (such as trees) in order to get more slots to build on, but it just takes their time for the year". Asked whether plots should limit building at all (until now the map just added rows); Josh chose "Plots limit it; clear scenery for more".
 - The Seat layouts moved into content (`seats.json` `layout`) so the rules can count them (`plots.ts`). A House holds its layout's 8 plots plus the cells it has cleared (`House.cleared`, public on the map). A new building needs a free plot ("Every plot is taken. Set a Scion to clear ground in your district for another."); upgrades and buildings already standing are untouched, so an older campaign with more than 8 keeps them.

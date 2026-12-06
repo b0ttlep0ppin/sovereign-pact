@@ -352,6 +352,8 @@ export interface Combatant {
   offer?: string[];
   /** The songs a Minstrel is playing, by layer; the tick each began, and the layers Crescendo has swelled. */
   songs?: Partial<Record<SongLayer, string>>;
+  /** Encore (§12.11): a fourth song, of a layer already playing, that joined it rather than replacing it. */
+  encore?: string;
   songSince?: Partial<Record<SongLayer, number>>;
   swelled?: SongLayer[];
   defending?: boolean;
