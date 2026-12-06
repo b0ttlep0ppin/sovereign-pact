@@ -39,6 +39,7 @@ const word = (id: string) => id.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpp
 
 export function snap(s: SovState, ids: number[], houses: number[]): Snap {
   const e = s.expedition;
+  s.rolls = [];
   const people: Snap["people"] = {};
   for (const id of ids) {
     const p = s.people.find((x) => x.id === id);
@@ -92,6 +93,13 @@ const amounts = (was: Partial<Record<string, number>>, now: Partial<Record<strin
 export function tell(s: SovState, before: Snap): Told[] {
   const out: Told[] = [];
   const say = (text: string, of: number | null, open: boolean) => out.push({ text, of, open });
+  // Each wound's roll first, with its table (Josh 2026-12-06).
+  for (const r of s.rolls ?? []) {
+    const p = s.people.find((x) => x.id === r.person) ?? null;
+    const was = before.people[r.person];
+    out.push({ text: `${p?.name ?? was?.name ?? "A Scion"}'s wound: ${r.roll} of 20 on the ${word(r.table)} table. ${INJURY_BY_ID.get(r.result)?.name ?? word(r.result)}.`, of: p?.host ?? was?.host ?? null, open: true, roll: r });
+  }
+  delete s.rolls;
   for (const [key, was] of Object.entries(before.people)) {
     const id = Number(key);
     const p = s.people.find((x) => x.id === id);

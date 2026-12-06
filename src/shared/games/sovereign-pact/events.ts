@@ -420,11 +420,12 @@ export function befall(s: SovState, at: number, fx: TripEffect, where = "in the 
   if (fx.injury) {
     const sat = s.expedition?.satchel;
     const carried = sat ? { has: (id: string) => sat.some((x) => x.id === id), spend: (id: string) => void sat.splice(sat.findIndex((x) => x.id === id), 1) } : undefined;
-    const hit = withRng(s, (rng) => carriedRoll(rng, fx.injury!, 0, carried)).result;
-    // An event's wound never kills outright (Josh 2026-12-06: a Scion "comes back with straw in their lungs", then
-    // dies): a killing result becomes the worst one on the table that leaves them alive. Events kill with scion_lost.
-    const r = hit.death || hit.mortal ? (INJURY_TABLE_BY_ID.get(fx.injury)!.results.find((x) => !x.death && !x.mortal) ?? hit) : hit;
-    log(s, `${p.name}: ${r.name}.`);
+    const thrown = withRng(s, (rng) => carriedRoll(rng, fx.injury!, 0, carried));
+    const r = thrown.result;
+    // The roll goes on the page with its table (Josh 2026-12-06: "wounds from town events can kill just show the roll on the table as well").
+    const again = thrown.rerolled !== undefined ? ` (the Dice of the Marches threw again after a ${thrown.rerolled})` : "";
+    log(s, `${p.name}'s wound: ${thrown.roll} of 20 on the ${thrown.table} table${again}. ${r.name}.`);
+    s.rolls?.push({ person: p.id, table: thrown.table, roll: thrown.roll, result: r.id });
     if (r.death || r.mortal) die(s, p, r.id, where);
     else if (r.lasting) p.injuries.push(lastingInjury(r.id, r.lasting.years));
   }

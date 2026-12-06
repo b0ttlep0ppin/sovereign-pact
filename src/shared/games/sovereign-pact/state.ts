@@ -358,6 +358,16 @@ export interface Told {
   text: string;
   of: number | null;
   open: boolean;
+  /** A wound's d20 on its injury table, drawn on the table (Josh 2026-12-06: "show the roll on the table"). */
+  roll?: WoundRoll;
+}
+
+/** One injury roll an event made: who, the table, the die and where it fell. */
+export interface WoundRoll {
+  person: number;
+  table: string;
+  roll: number;
+  result: string;
 }
 
 /** The account of the last expedition (homecoming.ts), shown once when the party is home. Not saved. */
@@ -581,6 +591,8 @@ export interface SovState {
   omensSeen?: { key: string; year: number }[];
   /** What this Year's and last Year's town events did (told.ts). Not saved. */
   omensTold?: OmenTold[];
+  /** The injury rolls an event makes between snap() and tell() (told.ts): tell() puts them in its lines and clears them. */
+  rolls?: WoundRoll[];
   /** This Year's Crisis, open through the Settlement Phase. */
   crisis?: Crisis;
   /** The vote now open, if any. */
