@@ -3,6 +3,7 @@
 // goes with them. Loyalty 0–100 is hidden from both Houses (the host reads it with Insight 3). Below 50
 // the Ward may leak a secret of the host's to their birth House each Year; at 80 they are Sworn, the
 // host's entirely, and may be given onward; at 10 or less they may slip home between Years.
+import { HOUSE_TRAIT_BY_ID } from "./content.ts";
 import { ascendancy } from "./score.ts";
 import type { Person, SovState } from "./state.ts";
 import { TUNING } from "./tuning.ts";
@@ -12,6 +13,26 @@ const W = TUNING.wards;
 
 export const isWard = (p: Person): boolean => p.house !== p.host;
 export const sworn = (p: Person): boolean => isWard(p) && (p.loyalty ?? 0) >= W.sworn;
+
+/**
+ * What a House's Wards bring in each Year from their birth Houses' traits (Josh 2026-12-05: "exchanging wards
+ * with traits like Deep Delvers should provide the house with the +4 iron per year, but not ... start with 10
+ * iron"): each trait's yearly yield once, however many Wards carry it, and none for a trait the House has itself.
+ */
+export function wardYields(s: SovState, house: number): { trait: string; name: string; material: string; n: number }[] {
+  const seen = new Set(s.houses[house]!.traits);
+  const out: { trait: string; name: string; material: string; n: number }[] = [];
+  for (const p of s.people) {
+    if (p.host !== house || !isWard(p) || p.status === "lost") continue;
+    for (const id of s.houses[p.house]?.traits ?? []) {
+      const t = HOUSE_TRAIT_BY_ID.get(id);
+      if (seen.has(id) || !t) continue;
+      seen.add(id);
+      for (const [k, n] of Object.entries(t.economy ?? {})) if (k.startsWith("yield.") && n) out.push({ trait: id, name: t.name, material: k.slice(6), n });
+    }
+  }
+  return out;
+}
 
 /** Why House `from` cannot give person `id` to House `to` as a Ward, or null. */
 export function cannotGiveWard(s: SovState, from: number, to: number, id: number): string | null {

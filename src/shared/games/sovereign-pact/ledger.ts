@@ -8,6 +8,7 @@ import { BUILDING_BY_ID, PROJECT_BY_ID } from "./content.ts";
 import { byPct, econ, econEach } from "./houses.ts";
 import type { SovState } from "./state.ts";
 import { levelOf, upkeepDue } from "./town.ts";
+import { wardYields } from "./wards.ts";
 import { forHouses, TUNING } from "./tuning.ts";
 
 export interface LedgerLine {
@@ -47,6 +48,7 @@ export function ledger(s: SovState, house: number): Ledger {
   earn("grain", Math.round(TUNING.economy.income.grain * scale), "The House's fields");
   if (built(s, "great_market")) earn("gold", TUNING.commons.marketGold, "The Great Market");
   for (const [k, n] of econEach(h, "yield.")) earn(k, n, "The House's traits");
+  for (const y of wardYields(s, house)) earn(y.material, y.n, `Your Wards' ${y.name}`);
   for (const [k, n] of Object.entries(tithes)) add(k, -n, "The Commons' tithe");
   // Upkeep (§8.1), counted as upkeepDue counts it.
   const due = upkeepDue(s, house);
