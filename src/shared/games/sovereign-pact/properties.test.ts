@@ -9,7 +9,7 @@ import { standardParty } from "./combat/fixtures.ts";
 import type { Combatant } from "./combat/types.ts";
 import { ITEM_BASES, PROPERTIES, PROPERTY_BY_ID } from "./content.ts";
 import { promote, rollRecruit } from "./generate.ts";
-import { equip, gearTotals, mint, propertyKinds, rollProps } from "./items.ts";
+import { addProperty, clashes, equip, gearTotals, mint, propertyKinds, rollProps } from "./items.ts";
 import type { ItemTier } from "./state.ts";
 import { campaign } from "./testing.ts";
 
@@ -27,6 +27,8 @@ describe("rolling properties", () => {
       const kinds = propertyKinds(item);
       const groups = props.flatMap(([p]) => (p.group ? [p.group] : []));
       expect(new Set(groups).size).toBe(groups.length);
+      // Nothing that pulls against another (Josh 2026-12-06: Warded: Wind beside Exposed: Wind).
+      for (const [p] of props) for (const [q] of props) if (p !== q) expect(clashes(p, q), `${p.id} with ${q.id}`).toBe(false);
       for (const [p, v] of props) {
         expect(p.on.some((k) => kinds.includes(k)), `${p.id} on ${item.base}`).toBe(true);
         expect(p.minTier ?? 0).toBeLessThanOrEqual(tier);
@@ -34,6 +36,19 @@ describe("rolling properties", () => {
         expect(v).toBeLessThanOrEqual(p.roll?.[1] ?? 1);
       }
       if (n % 7 === 0 && tier >= 3) expect(item.cursed && props.some(([p]) => p.curse)).toBe(true);
+    }
+  });
+
+  it("never puts a property beside its opposite (Josh 2026-12-06: \"items shouldn't have conflicting stuff like this\")", () => {
+    expect(clashes(PROPERTY_BY_ID.get("warded_wind")!, PROPERTY_BY_ID.get("exposed_wind")!)).toBe(true);
+    expect(clashes(PROPERTY_BY_ID.get("warded_wind")!, PROPERTY_BY_ID.get("exposed_fire")!)).toBe(false);
+    const s = campaign(1);
+    const rng = createRng(5);
+    for (let n = 0; n < 200; n++) {
+      const helm = mint(s, "helm", 0, 4);
+      helm.props = [["warded_wind", 24]];
+      const added = addProperty(rng, helm, "bad");
+      expect(added).not.toBe("exposed_wind");
     }
   });
 

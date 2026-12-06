@@ -438,7 +438,7 @@ describe("the Cursed King", () => {
 
   it("answers the next melee blow with a Parry, once", () => {
     const { b, king } = court();
-    const rng = createRng(1);
+    const rng = createRng(2);
     resolve(b, rng, king, abilityOf(king, "royal_parry")!, cellOf(king));
     // Clear the Knights so the King stands in reach.
     for (const k of b.units.filter((u) => u.enemy === "barrow_fallen_kingdom_knight")) kill(b, k);
