@@ -629,7 +629,8 @@ Unassigned Scions idle (Sanity +10% only). A Scion on the expedition still gets 
 | **Scriptorium** | Insight 1 | Insight 2 | Insight 3; once a Year, peek one expedition event |
 | **Infirmary** | Moderate injuries heal 1 Year sooner | 2 Scions treated per Year; disease immunity in town | A Devastating injury may be downgraded once per campaign (prosthetics, surgery) |
 | **Chapel** | Sanity +25% per Year in town; 2nd promotion slot | Mental ailment resist +10% for House Scions | Resurrection and redemption events become possible |
-| **Forge** | Craft tier 1 weapons and armor; repair | Tier 2; reforge (reroll one gear property) | Tier 3; rare-material recipes |
+| **Forge** | Craft tier 1 weapons and armor; repair. [DECIDED, Josh 2026-12-06] An order may name a weapon type, Shield or armor class (light, medium, heavy); unnamed, it rolls among them, never an accessory | Tier 2; reforge (reroll one gear property) | Tier 3; rare-material recipes |
+| **Jeweler** [DECIDED, Josh 2026-12-06] | Year order: a Common ring, amulet, charm or instrument, for Essence and Gold | A Fine piece | A Masterwork set in Moonsilver |
 | **Workshop** | Consumables; Tinkerers start with +1 Component | Thrown weapons, traps, prosthetics | Constructs can be pre-built for battle |
 | **Hall of Petitions** | Recruit arrival +25% | Choose between 2 arriving recruits | Recruits arrive with Insight 1 revealed |
 | **Vault** | Treasury score +10%; immune to theft events | +20%; interest 5%/Year on Gold | +30%; Relics score +10% |

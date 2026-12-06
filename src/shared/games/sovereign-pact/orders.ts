@@ -22,7 +22,7 @@ export function orderCost(s: SovState, house: number, o: BuildingOrder): Buildin
 }
 
 /** Why House `house` cannot give that order now, or null. */
-export function cannotOrder(s: SovState, house: number, building: string, order: string, person?: number): string | null {
+export function cannotOrder(s: SovState, house: number, building: string, order: string, person?: number, pick?: string): string | null {
   const h = s.houses[house]!;
   const o = orderOf(building, order);
   if (!o) return "That building has no such order.";
@@ -30,6 +30,7 @@ export function cannotOrder(s: SovState, house: number, building: string, order:
   if (level < o.level) return level ? `That order needs the ${BUILDING_BY_ID.get(building)!.name} at level ${o.level}.` : `Build the ${BUILDING_BY_ID.get(building)!.name} first.`;
   if (h.ordered?.includes(building)) return `The ${BUILDING_BY_ID.get(building)!.name} has had its order this Year.`;
   for (const [k, n] of Object.entries(orderCost(s, house, o))) if (have(s, house, k) < (n ?? 0)) return `That takes ${n} ${word(k)}, and you have ${have(s, house, k)}.`;
+  if (pick !== undefined && !(o.effects.some((e) => e.item) && BUILDING_BY_ID.get(building)!.picks?.some((c) => c.id === pick))) return "That order cannot make that.";
   if (o.person) {
     const p = s.people.find((x) => x.id === person);
     if (!p || p.host !== house || (p.status !== "scion" && p.status !== "retired")) return "Choose one of your own Scions.";
@@ -38,9 +39,13 @@ export function cannotOrder(s: SovState, house: number, building: string, order:
 }
 
 /** Pays for the order and carries it out; the building is spent for the Year. */
-export function giveOrder(s: SovState, house: number, building: string, order: string, person?: number): void {
+export function giveOrder(s: SovState, house: number, building: string, order: string, person?: number, pick?: string): void {
   const h = s.houses[house]!;
   const o = orderOf(building, order)!;
+  // Its item comes from the category picked, or from any the building makes (Josh 2026-12-06).
+  const picks = BUILDING_BY_ID.get(building)!.picks;
+  const chosen = picks?.find((c) => c.id === pick);
+  const effects = picks ? o.effects.map((e) => (e.item ? { ...e, item: { ...e.item, of: chosen ? [chosen.id] : picks.map((c) => c.id) } } : e)) : o.effects;
   for (const [k, n] of Object.entries(orderCost(s, house, o))) {
     if (k === "gold") h.gold -= n ?? 0;
     else h.stores[k] = (h.stores[k] ?? 0) - (n ?? 0);
@@ -48,6 +53,7 @@ export function giveOrder(s: SovState, house: number, building: string, order: s
   (h.ordered ??= []).push(building);
   // Private: a House's orders are its own business, told only to it, as its own events are.
   const who = o.person ? s.people.find((p) => p.id === person)?.name : undefined;
-  recordOmen(s, `order:${building}`, house, house, `${o.name}${who ? `, for ${who}` : ""}.`, o.text, () => applyEffects(s, o.effects, house, false, undefined, person));
-  (s.notes[house] ??= []).push(`${o.name} (${BUILDING_BY_ID.get(building)!.name}): ${o.text}`);
+  const what = `${o.name}${chosen ? `: ${chosen.name}` : ""}${who ? `, for ${who}` : ""}`;
+  recordOmen(s, `order:${building}`, house, house, `${what}.`, o.text, () => applyEffects(s, effects, house, false, undefined, person));
+  (s.notes[house] ??= []).push(`${what} (${BUILDING_BY_ID.get(building)!.name}): ${o.text}`);
 }

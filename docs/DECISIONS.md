@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11m): Forge orders pick a category; a Jeweler makes accessories for Essence
+- Josh: "When making items at the forge, let people select a general category (weapon type, class of armor (light med heavy), etc). Also maybe a jeweler shop to make accessories, maybe it costs essence to make them."
+- A building's `picks` list what its item orders can be pointed at: an item base's id, type or armor class (`inCategory`). The order card has a Make drop-down; Any rolls among the building's picks. The Forge's: the ten weapon types, Shield, and Light, Medium and Heavy armor (the slot is rolled). Unpicked, the Forge no longer makes accessories.
+- The **Jeweler** (standard cost) makes a ring, amulet, charm or instrument: Common for 4 Essence and 10 Gold, Fine for 8 Essence and 20 Gold at L2, a Masterwork for 8 Essence and 1 Moonsilver at L3. Readings: Gold beside the Essence, since Essence alone would be scarce early (2 to start, the Shrine's 2 a Year); Moonsilver for the rare material. Forge-Born's crafting discount covers it. Bots build it after the Workshop. SPEC §8.4.
+
 ## 2026-12-06 (Josh, 11l): bosses push back against big parties
 - Josh: "Sahagin chief 2x4 party mission was really a bit too weak btw, he needed reinforcements. Also when they have a lot of scions they should be doing a goodly amount of AOE attacks to apply pressure or they will just get action economy'd into oblivion. At least statuses and stuff doesn't have to just be pumping aoe damage".
 - Against more than 4 Scions a boss has +25% HP and brings 1.5× each group of its adds, rounded (the Chief: 5 warriors and 2 sirens). When it is down to one add it calls its opening adds once more, once per fight. Every second turn the boss and its adds reach first for an area ability that can go now, the ones with statuses first, aimed at the densest row (rows, lines, bands) or cluster (the rest); otherwise they follow their own lists. Regular encounters already scale with the party (§14.4), so this is bosses only. SPEC §14.6.

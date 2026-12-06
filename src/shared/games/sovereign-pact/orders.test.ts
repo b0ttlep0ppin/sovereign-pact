@@ -1,7 +1,8 @@
 // Year orders (Josh 2026-11-03: "only Year orders"): once a Year each standing building may be given one
 // of its orders, which spends materials for what it makes.
 import { describe, expect, it } from "vitest";
-import { BUILDINGS, CONSUMABLE_BY_ID, RARE_MATERIALS, TRAIT_BY_ID } from "./content.ts";
+import { BUILDINGS, CONSUMABLE_BY_ID, ITEM_BASE_BY_ID, ITEM_BASES, RARE_MATERIALS, TRAIT_BY_ID } from "./content.ts";
+import { inCategory } from "./items.ts";
 import { sovereignPact as g, type SovMove, type SovState } from "./index.ts";
 import { calm, campaign } from "./testing.ts";
 import { lastingInjury } from "./state.ts";
@@ -56,6 +57,33 @@ describe("Year orders", () => {
     expect(s.items.filter((i) => i.house === 0)).toHaveLength(items + 1);
     expect(s.items.filter((i) => i.house === 0).at(-1)!.tier).toBe(2);
     expect(s.notes[0]!.at(-1)).toMatch(/Craft a Common piece/);
+  });
+
+  it("makes a piece of the category picked, and from the building's own categories when none is (Josh 2026-12-06)", () => {
+    for (const b of BUILDINGS.filter((x) => x.picks)) for (const c of b.picks!) expect(ITEM_BASES.some((x) => inCategory(x, c.id)), `${b.id} ${c.id}`).toBe(true);
+    for (const pick of ["axe", "heavy", "shield"]) {
+      let s = town();
+      s.houses[0]!.buildings.forge = 1;
+      s = move(s, "p1", { type: "order", building: "forge", order: "craft", pick });
+      expect(inCategory(ITEM_BASE_BY_ID.get(s.items.at(-1)!.base)!, pick)).toBe(true);
+      expect(s.notes[0]!.at(-1)).toMatch(/Craft a Common piece: /);
+    }
+    let s = town();
+    s.houses[0]!.buildings.forge = 1;
+    expect(error(s, "p1", { type: "order", building: "forge", order: "craft", pick: "ring" })).toMatch(/cannot make that/);
+    s.houses[0]!.buildings.workshop = 1;
+    expect(error(s, "p1", { type: "order", building: "workshop", order: "bombs", pick: "axe" })).toMatch(/cannot make that/);
+    // Unpicked, the Forge never makes an accessory, and the Jeweler makes nothing else, for Essence.
+    for (let seed = 0; seed < 12; seed++) {
+      s = town();
+      s.rng = seed * 7919 + 13;
+      Object.assign(s.houses[0]!.buildings, { forge: 1, jeweler: 1 });
+      s = move(s, "p1", { type: "order", building: "forge", order: "craft" });
+      expect(ITEM_BASE_BY_ID.get(s.items.at(-1)!.base)!.slot).not.toBe("acc");
+      s = move(s, "p1", { type: "order", building: "jeweler", order: "set" });
+      expect(ITEM_BASE_BY_ID.get(s.items.at(-1)!.base)!.slot).toBe("acc");
+      expect(s.houses[0]!.stores.essence).toBe(16);
+    }
   });
 
   it("gives each building one order a Year", () => {

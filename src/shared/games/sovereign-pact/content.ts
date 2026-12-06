@@ -507,6 +507,11 @@ export interface BuildingDef {
   levels: string[];
   /** Once-a-Year orders (Josh 2026-11-03: "only Year orders"), each from a building level up. */
   orders?: BuildingOrder[];
+  /**
+   * What its item orders can be pointed at (Josh 2026-12-06: "let people select a general category"): each
+   * an item base's id, type or armor class. With none picked they roll from all of these.
+   */
+  picks?: { id: string; name: string }[];
 }
 /** A Year order: what it costs (materials, rare ones too), whether it falls on a chosen Scion, and what it does. */
 export interface BuildingOrder {
@@ -556,7 +561,7 @@ export interface TownEffect {
    *  2026-11-02: town events need real consequences). */
   scion?: TownScionEffect;
   /** Something found or given (Josh 2026-11-03: "powerful artifacts up for grabs"): a rolled item of a tier, or a named one if it is not yet made. */
-  item?: { tier?: 2 | 3 | 4 | 5; named?: string };
+  item?: { tier?: 2 | 3 | 4 | 5; named?: string; /** Rolled only from bases in these categories (`inCategory`). */ of?: string[] };
   /** Consumables into the House's stores. */
   consumable?: { id: string; n?: number };
   /** "+id" marks the House with a House trait, "-id" lifts one (Josh: "it might apply some traits to your house"). */
