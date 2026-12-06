@@ -38,7 +38,7 @@ describe("votes on the Commons (§8.1)", () => {
     expect(error(s, "p2", { type: "vote", choice: NO })).toMatch(/already voted/);
     s = move(s, "p3", { type: "vote", choice: NO });
     expect(s.vote).toBeUndefined();
-    expect(s.commons.funds.granary!.paid).toEqual({ timber: 26, gold: 26 });
+    expect(s.commons.funds.granary!.paid).toEqual({ timber: 21, stone: 10, gold: 26 });
     expect(s.commons.gold).toBe(500 - 26);
     expect(s.houses.map((h) => h.score.renown)).toEqual([TUNING.tracks.voteWonRenown, TUNING.tracks.voteWonRenown, 0]);
   });

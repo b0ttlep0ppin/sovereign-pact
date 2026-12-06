@@ -62,6 +62,7 @@ describe("going on a Sortie", () => {
     expect(sortieParty(s, 0)).toEqual([b!.id, c!.id]);
     const before = s.people.find((p) => p.id === b!.id)!;
     const iron = s.houses[0]!.stores.iron ?? 0;
+    const stone = s.houses[0]!.stores.stone ?? 0;
     runSorties(s);
     const after = s.people.find((p) => p.id === b!.id)!;
     expect(s.log.some((l) => l.includes("Sortie: Dig the old mine"))).toBe(true);
@@ -75,7 +76,9 @@ describe("going on a Sortie", () => {
     expect(after.jp[after.job!]! - (before.jp[before.job!] ?? 0)).toBeGreaterThanOrEqual(def.jp + 2 * Math.round((P.battleJp * P.sortiePct) / 100));
     expect(after.hist.sorties).toBe(1);
     expect(s.people.find((p) => p.id === a!.id)!.hist.sorties).toBeUndefined();
-    expect(s.houses[0]!.stores.iron ?? 0).toBeGreaterThan(iron);
+    // The finds, and the card's own pay in Iron and Stone (Josh 2026-12-06).
+    expect(s.houses[0]!.stores.iron ?? 0).toBeGreaterThanOrEqual(iron + def.resources!.iron!);
+    expect(s.houses[0]!.stores.stone ?? 0).toBeGreaterThanOrEqual(stone + def.resources!.stone!);
   });
 
   it("caps its injuries at Moderate: nobody dies on a Sortie", () => {

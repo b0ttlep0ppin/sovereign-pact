@@ -66,6 +66,14 @@
             "minimum": 0,
             "description": "Gold to the House if the Sortie is won."
           },
+          "resources": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+              "^(grain|timber|stone|iron|essence)$": { "type": "integer", "minimum": 1 }
+            },
+            "description": "Materials to the House if the Sortie is won (Josh 2026-12-06)."
+          },
           "score": {
             "type": "object",
             "additionalProperties": false,

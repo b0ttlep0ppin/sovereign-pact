@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12g): more Stone, less Timber, cheaper Iron; Sorties pay in materials
+- Josh, on the audit (12e): "yeah increase stone utilization, decrease timber a bit, cheapen iron usage slightly". Buildings and Commons projects: level 1 now asks for Stone too, Timber is down about a fifth, Stone up at levels 2 and 3, Iron down about a fifth (`town.costs`). Orders: Drill 7 Iron, Copy the bestiary 8 Timber, Craft a Common piece 16 Iron, a Fine piece 32 Iron and 15 Gold, Wyrmbone 27 Iron, Bombs 8 Timber and 4 Iron, Void lamps 9 Iron, the Gold Mine's deep vein 8 Timber, 10 Stone and 10 Grain, the Watchtower's signal fires 8 Timber and 8 Stone. Re-run of the audit: Houses now spend about 102 Stone a campaign (was 82) and end with 14 spare (was 38); Timber ends at 14 (was 9).
+- Josh: "escort a caravan gives 20 gold, maybe the other ones should give some resources as well". A won Sortie pays its card's materials: Patrol the walls 10 Grain and 8 Stone, Hunt the marsh 12 Grain and 6 Timber, Dig the old mine 12 Iron and 6 Stone (Sortie `resources`).
+
 ## 2026-12-06 (Josh, 12f): the off hand, the dice, event wounds, whole terrain symbols
 - Josh: "your dual wielding changes are on the wrong hand". In the side rows the off-hand weapon is now the far hand's: the main hand's resting blade, turned around so it points back behind the body, held there through every frame. The portrait row still mirrors it into the other hand.
 - Josh, on "The dice: 67 of 100. The worst that could fall": "how does this make any sense". The dice line now always reads higher as better. The table's outcomes are laid worst to best and the roll keeps its place within the outcome it fell on, so the worst outcome of a 50/50 shows a number from 1 to 50.

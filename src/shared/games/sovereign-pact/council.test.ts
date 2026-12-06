@@ -62,7 +62,7 @@ describe("the Commons Council", () => {
     s.commons.stores = {};
     for (const h of s.houses) Object.assign(h, { gold: 500, stores: { timber: 500, stone: 500, iron: 500, grain: 500 } });
     s = move(s, "p2", { type: "pledge", project: "beacon", give: { timber: 10 } });
-    s = move(s, "p3", { type: "pledge", project: "beacon", give: { timber: 200, gold: 200 } });
+    s = move(s, "p3", { type: "pledge", project: "beacon", give: { timber: 200, stone: 200, gold: 200 } });
     reckoning(s);
     expect(s.commons.hosts?.beacon).toBe(2);
   });

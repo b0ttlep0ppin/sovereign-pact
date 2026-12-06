@@ -68,6 +68,7 @@ function sortie(s: SovState, house: number, def: SortieDef, ids: number[]): void
     if (i >= 0) s.people[i] = gainJp(s.people[i]!, grown(def.jp, s.year));
   }
   if (def.gold) H.gold += def.gold;
+  for (const [k, n] of Object.entries(def.resources ?? {})) H.stores[k] = (H.stores[k] ?? 0) + (n ?? 0);
   for (const [k, v] of Object.entries(def.score ?? {})) H.score[k as keyof typeof H.score] += v!;
   log(s, `The Sortie comes home: ${def.name}, done.`);
 }
