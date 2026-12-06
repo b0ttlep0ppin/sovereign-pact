@@ -1,8 +1,8 @@
 {
   "job": "gambler",
   "actives": [
-    {"id": "loaded_dice", "name": "Loaded Dice", "jp": 100, "text": "The ally's next attack: crit chance +25%.", "shape": "single", "side": "ally", "power": 0, "kind": "support", "mp": 15, "statuses": [{"id": "loaded_dice", "chance": 100, "ticks": 0, "value": 25}]},
-    {"id": "mulligan", "name": "Mulligan", "jp": 100, "text": "The ally may reroll their next miss.", "shape": "single", "side": "ally", "power": 0, "kind": "support", "mp": 10, "flag": "mulligan"},
+    {"id": "loaded_dice", "name": "Loaded Dice", "jp": 100, "text": "An ally and those beside them in a cross: each one's next attack has crit chance +25%.", "shape": "cross", "side": "ally", "power": 0, "kind": "support", "mp": 15, "statuses": [{"id": "loaded_dice", "chance": 100, "ticks": 0, "value": 25}]},
+    {"id": "mulligan", "name": "Mulligan", "jp": 100, "text": "An ally and those beside them in a cross: each may reroll their next miss.", "shape": "cross", "side": "ally", "power": 0, "kind": "support", "mp": 10, "flag": "mulligan"},
     {"id": "knife_toss", "name": "Knife Toss", "jp": 100, "text": "2d6 × 10% of weapon damage; Double Down.", "shape": "lob", "side": "foe", "power": 1, "tp": 15, "reach": "ranged", "dice": {"scale": 10, "doubleDown": true}},
     {"id": "snake_eyes", "name": "Snake Eyes", "jp": 150, "text": "2d6: 4 or under, 300% damage; otherwise 50%.", "shape": "single", "side": "foe", "power": 0.5, "tp": 25, "dice": {"low": 4, "lowPower": 3, "otherwise": 0.5}},
     {"id": "fortunes_cure", "name": "Fortune's Cure", "jp": 150, "text": "Heal 2d6 × 5% of max HP; Double Down.", "shape": "single", "side": "ally", "power": 0, "kind": "support", "mp": 20, "dice": {"restorePct": 5, "doubleDown": true}},

@@ -12,6 +12,7 @@ import { fallen, hasRoom, prey } from "./summons.ts";
 
 export { holds };
 import { hasStatus, isFree, other, pickWeighted, shapeCells, standing } from "./grid.ts";
+import { groundAt } from "./terrain.ts";
 import { allegiance, bestCell, cellOf, crossDistance, isSingle, singleTargets, targetSide } from "./targets.ts";
 import type { Location } from "../state.ts";
 import { COLS, type AbilityDef, type Battle, type Combatant, type GambitRule } from "./types.ts";
@@ -150,7 +151,9 @@ function approach(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef, rule?: stri
     for (let dr = -2; dr <= 2; dr++) {
       const d = Math.abs(dc) + Math.abs(dr);
       if (d < 1 || d > Math.min(TUNING.combat.move.maxCells, u.mods.maxMove ?? 9) || !isFree(b, u.side, col + dc, row + dr, u.size, u.id)) continue;
-      options.push([col + dc, row + dr, d * 10 + (col + dc)]);
+      // Mire costs; Briar hides (terrain.ts): a bot steps around the one and into the other when it can.
+      const g = groundAt(b, u.side, col + dc, row + dr);
+      options.push([col + dc, row + dr, d * 10 + (col + dc) + (g?.moveCt ?? 0) / 2 - (g?.evasion ?? 0) / 3]);
     }
   }
   options.sort((x, y) => x[2] - y[2]);

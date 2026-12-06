@@ -87,6 +87,20 @@ describe("the Soothsayer", () => {
 });
 
 describe("the Gambler", () => {
+  it("lays Mulligan and Loaded Dice on a cross of allies, not one (Josh 2026-12-06)", () => {
+    const u = scion("gambler");
+    const [a, c, far] = [ally(2, 4), ally(3, 2), ally(4, 6)];
+    const b = ready(u, a, c, far, foe());
+    use(b, u, "mulligan", u);
+    expect([u, a, c].every((x) => x.flags.includes("mulligan"))).toBe(true);
+    expect(far.flags).not.toContain("mulligan");
+    b.actor = u.id;
+    b.acted = false;
+    b.moved = false;
+    use(b, u, "loaded_dice", u);
+    expect([u, a, c].every((x) => x.statuses.some((s) => s.id === "loaded_dice"))).toBe(true);
+  });
+
   it("rolls injuries twice and keeps the better under Cheat Death", () => {
     let better = 0;
     for (let seed = 1; seed <= 30; seed++) {

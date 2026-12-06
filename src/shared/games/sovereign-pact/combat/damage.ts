@@ -6,6 +6,7 @@ import { TUNING } from "../tuning.ts";
 import { bodyOf, bodyShare } from "./enemyparts.ts";
 import { bestParts, PARTS } from "./parts.ts";
 import { hasStatus } from "./grid.ts";
+import { groundEvasion, groundMult } from "./terrain.ts";
 import { down, injure, kill, steel, steelSanity } from "./injury.ts";
 import { addStatus, extraOf, meta, removeStatus, statusValue, tryStatus } from "./status.ts";
 import type { AbilityDef, Battle, Combatant } from "./types.ts";
@@ -31,6 +32,8 @@ export function hitChance(u: Combatant, t: Combatant, ab: AbilityDef, b?: Battle
     let evasion = t.evasion + (t.mods.evasion ?? 0) + (t.mods["turn.evasion"] ?? 0);
     if (hasStatus(t, "knockdown")) evasion += C.knockdownEvasion;
     if (hasStatus(t, "frozen")) evasion += C.frozenEvasion;
+    // Briar and the like hide whoever stands in them (terrain.ts).
+    if (b) evasion += groundEvasion(b, t);
     const drill = reachOf(u, ab) !== "ranged" ? (u.mods.meleeAccuracy ?? 0) : (u.mods.rangedAccuracy ?? 0);
     // Drunkards (§5.7): the first ticks of a battle are unsteady.
     const drunk = b && b.tick < C.drunkTicks ? (u.mods.drunkAccuracy ?? 0) : 0;
@@ -252,6 +255,8 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   const element = ab.element === undefined ? (physical ? (enchantOf(u) ?? u.weapon.element) : undefined) : ab.element;
   dmg *= affinityMult(t, element);
   dmg *= pct(affinityEdge(u, element));
+  // A Leyline feeds spells, and an element's ground feeds that element, dealt from it or taken on it (terrain.ts).
+  dmg *= groundMult(b, u, t, !physical && kindOf(ab) === "magic", element);
   if (physical && hasStatus(t, "protect")) dmg *= pct(-C.protect);
   if (!physical && hasStatus(t, "shell")) dmg *= pct(-C.shell);
   if (!physical) dmg *= pct(-C.spellReduction * t.sagacity);

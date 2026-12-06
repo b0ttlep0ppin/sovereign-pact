@@ -3,6 +3,7 @@ import type { Rng } from "../../../rng.ts";
 import { TUNING } from "../tuning.ts";
 import { reachOf } from "./damage.ts";
 import { cellsOf, frontEachRow, hasStatus, isFree, lineTargets, meleeTargets, other, shapeCells, standing, unitsIn, unseen, untouchable } from "./grid.ts";
+import { sightBlocked } from "./terrain.ts";
 import { ROWS, type AbilityDef, type Battle, type Cell, type Combatant, type Side } from "./types.ts";
 
 /** The side `u` fights for: a Charmed combatant fights for the other one (§10.8). */
@@ -45,7 +46,8 @@ export function singleTargets(b: Battle, u: Combatant, ab: AbilityDef): Combatan
   if (ab.swap) return b.units.filter((t) => !t.dead && t.side === side && t.id !== u.id && !t.hazard && t.row === u.row && t.size[0] * t.size[1] === 1 && t.partOf === undefined);
   if (ab.side === "ally") return b.units.filter((t) => !t.dead && t.side === side && !t.hazard && (ab.kind !== "heal" || !t.down) && (!ab.interpose || t.id !== u.id));
   const reach = reachOf(u, ab);
-  if (reach === "ranged" || ab.leap || side === u.side) return standing(b, side).filter((t) => !unseen(t));
+  // A Standing Stone keeps ranged shots and single spells off whoever is behind it in its row (terrain.ts).
+  if (reach === "ranged" || ab.leap || side === u.side) return standing(b, side).filter((t) => !unseen(t) && (side === u.side || ab.leap || !sightBlocked(b, t)));
   // A lurker that leapt in stands among the Scions: every Scion's melee reaches it (§14.3).
   const exposed = standing(b, side).filter((t) => hasStatus(t, "exposed"));
   if (u.side === "party") {

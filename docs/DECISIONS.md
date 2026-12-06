@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12b–12c): battle terrain; Mulligan and Loaded Dice reach a cross
+- 12b. Josh: "Lets add some combat terrain, doesn't have to be anything crazy but some squares cost extra CT to move through, provide evasion bonus, maybe block LOS, maybe theres a leyline that can amp magic damage taken/dealt out etc etc. Just some flavor and more reasons to move aorund", then "enemies can have terrain too, and they can be elemental modifiers as well I realise, but incoming and outgoing. Maybe even enemy moves affect terrain as riders to their damage". Ten kinds in content/terrain.json (SPEC §10.1): Mire, Briar, Standing Stone, Leyline and a ground for each element. Encounters and boss fights lay 1–3 cells on each side (`combat.terrain.perSide`) from the pool's kinds, from their own RNG so the fight's rolls stay as they were. A boss's telegraphed or charged elemental area ability (shape not `all`) leaves its element's ground on the cells it struck for 300 ticks (`combat.terrain.ticks`); scorched ground replaces what was there, except a Standing Stone. "Line of sight" reads as: a Standing Stone nearer the Front in a unit's row keeps ranged attacks and single-target spells off it; area attacks and melee are not blocked. Bots step around Mire and into Briar when choosing where to move; they do not yet seek Leylines.
+- 12c. Josh: "mulligan and loaded dice should be aoe at least a bit considering their cost". Both now take a cross (the ally and those beside them).
+
 ## 2026-12-06 (Josh, 12a+): Scylla is under only while the Undertow gathers
 - Josh: "she should probably jsut be submerged while casting it and then pop up for a bit". Her Dive is gone, and so is Submerged at her second phase. An enemy ability may name a `chargeStatus`, a status on the user for as long as its charge gathers; each Undertow's is Submerged, so she sinks as she starts it and surfaces as it breaks (about 30 ticks). The Undertow comes every third turn in her first phase and every other turn in her second.
 
