@@ -371,6 +371,10 @@
 @keyframes sp-ground { from { opacity: 0.55; } to { opacity: 1; } }
 /* While aiming, everything that cannot be chosen sinks back; what can is bracketed, the cursor in red. */
 .sp-battle.is-aiming .sp-unit:not(.is-targetable):not(.is-acting) { filter: brightness(0.45) saturate(0.5); }
+/* While aiming, a combatant who can't be chosen lets a click through (Josh 2026-12-06: "clicking on the guy doesn't
+   cause the move to occur"): a Scion's sprite stands taller than its cell, so the one a row down covered the head of
+   the target above, and the click fell on them and did nothing. */
+.sp-battle.is-aiming .sp-unit:not(.is-targetable) { pointer-events: none; }
 .sp-battle.is-aiming .sp-cell:not(.is-target) { opacity: 0.45; }
 .sp-unit.is-targetable {
   outline: none;
@@ -653,3 +657,6 @@ button.sp-injury__die.is-waiting:hover, button.sp-injury__die.is-waiting:focus-v
 .sp-command--pilot { color: var(--muted, #a89a8a); font-size: 0.9rem; }
 .sp-command--pilot .sp-button { margin-left: auto; }
 .sp-pilot-note { margin: 0 0 4px; padding: 4px 10px; border-left: 3px solid #a83a32; color: #e0c8a8; font-size: 0.9rem; }
+
+/* A command the battle refused, said where the command bar stands (Josh 2026-12-06). */
+.sp-battle__refused { margin: 0; padding: 6px 10px; background: rgba(36, 8, 8, 0.92); border: 1px solid #a8322a; border-radius: 3px; color: #f0c8b8; font-weight: 600; }

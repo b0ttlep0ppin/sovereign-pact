@@ -172,11 +172,17 @@ export interface Live {
   send: (c: Command) => void;
   /** Who acts next (§10.4), from the battle as it stands. */
   order?: { unit: number; charge?: boolean }[];
+  /** The server's last refusal: a new object for each, so the same reason twice shows twice. */
+  error?: { message: string } | null;
 }
 
 const NONE: Event[] = [];
 /** How long a turn handed to the gambits shows before they take it. */
 const PILOT_MS = 700;
+/** How long a sent command holds the command bar back before it is offered again, should no answer come. */
+const SEND_WAIT_MS = 4000;
+/** How long a refused command's reason stays on screen. */
+const REFUSAL_MS = 5000;
 const same = (a: Cell, b: Cell) => a.side === b.side && a.col === b.col && a.row === b.row;
 
 /** How many turns the log keeps in view when it is not the full log. */
@@ -237,8 +243,40 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     out.set(injury.target, [v[0], v[1], v[2], v[3], v[4], v[5], v[6], was[7], v[8], was[9]]);
     return out;
   }, [states, at, held, injury, impacted, strikes]);
+  // A command sent waits for the battle's answer (Josh 2026-12-06: "clicking on the guy doesn't cause the move to
+  // occur"): until the turn changes, the bar stays down rather than offering the same turn again, so a slow answer
+  // never reads as a dropped click or takes a second one meant for the next Scion. A refusal or no answer at all
+  // hands the turn back.
+  const turnKey = live?.turn ? `${last}|${live.turn.unit}|${+live.turn.moved}|${+live.turn.acted}|${live.turn.dice?.rolls.length ?? 0}` : null;
+  const [sentFor, setSentFor] = useState<string | null>(null);
+  const sending = sentFor !== null && sentFor === turnKey;
+  useEffect(() => {
+    if (!sending) return;
+    const t = setTimeout(() => setSentFor(null), SEND_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [sending]);
+  const [refused, setRefused] = useState<string | null>(null);
+  const [seenError, setSeenError] = useState(live?.error);
+  if (live?.error !== seenError) {
+    setSeenError(live?.error);
+    if (live?.error) {
+      setSentFor(null);
+      setRefused(live.error.message);
+    }
+  }
+  useEffect(() => {
+    if (!refused) return;
+    const t = setTimeout(() => setRefused(null), REFUSAL_MS);
+    return () => clearTimeout(t);
+  }, [refused, seenError]);
+  const command = (c: Command) => {
+    if (!live) return;
+    setSentFor(turnKey);
+    setRefused(null);
+    live.send(c);
+  };
   // A turn waiting on this seat's command is the one on screen.
-  const commanding = live?.turn && at >= last ? live.turn : null;
+  const commanding = live?.turn && at >= last && !sending ? live.turn : null;
   // Gambits for the rest of the battle (Josh 2026-12-04: "'Cancel' gambits… or maybe 'pause gambit on telegraph
   // attack'"): this seat's turns go to the gambits one at a time, so command can be taken back at any turn, and a
   // foe's telegraphed wind-up hands it back. Tied to the battle's seed, so it never carries into the next fight.
@@ -355,7 +393,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   const fire = (c: Cell) => {
     if (!aiming || !live) return;
     uiSound("ui_confirm");
-    live.send(aiming.send(c));
+    command(aiming.send(c));
     setAiming(null);
   };
   // Each turn sounds as it comes on screen, stepping forward; stepping back is silent. A new turn arriving
@@ -723,6 +761,11 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
           <input type="range" min={0} max={last} value={at} aria-label="Turn" onChange={(e) => step(Number(e.target.value) - at)} />
         </div>
       )}
+      {refused ? (
+        <p className="sp-error sp-battle__refused" role="alert">
+          {refused}
+        </p>
+      ) : null}
       {live && piloting ? (
         <p className="sp-command sp-command--pilot" role="status">
           The gambits command your Scions{live.waiting ? `; waiting on ${live.waiting}` : ""}. They hand command back if a foe winds up a telegraphed blow.{" "}
@@ -749,14 +792,14 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             send={(c) => {
               setAiming(null);
               setPilot(null);
-              live.send(c);
+              command(c);
             }}
             gambitsBattle={() => setPilot({ seed: replay.seed, from: replay.frames.length })}
           />
           </>
         ) : (
           <p className="sp-command" role="status">
-            {live.waiting ? `Waiting on ${live.waiting}.` : "The battle runs on."}
+            {sending ? "The command is given…" : live.waiting ? `Waiting on ${live.waiting}.` : "The battle runs on."}
           </p>
         )
       ) : null}
