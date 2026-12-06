@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12a+): Scylla is under only while the Undertow gathers
+- Josh: "she should probably jsut be submerged while casting it and then pop up for a bit". Her Dive is gone, and so is Submerged at her second phase. An enemy ability may name a `chargeStatus`, a status on the user for as long as its charge gathers; each Undertow's is Submerged, so she sinks as she starts it and surfaces as it breaks (about 30 ticks). The Undertow comes every third turn in her first phase and every other turn in her second.
+
 ## 2026-12-06 (Josh, 12a): Scylla brings the undertow from the start
 - Josh: "bosses may be depending on generating TP too much so they aren't getting to cast their big abilities? Scylla over here for example is kinda chilling". No boss spends or waits on TP; their gambits run on turn counts and phases. Scylla was the one regular boss whose first phase held none of her big moves: the Undertow came only below half HP and only while submerged, so a party that burst her past half barely saw it. Now every third turn of her first phase the Undertow (charged, telegraphed) rises through one column, Front, then Middle, then Back. In her second phase she stays under for 120 ticks, not 200 (about one or two of her turns), dives every fifth turn, not every fourth, and keeps the every-third-turn Undertow when she is up (Josh: "how long til scylla surfaces?": she had been under about 70% of the time). An audit of all 53 bosses found no other whose opening phase lacks an area, charged or heavy ability (the Cursed King's first form is a duel by design; the End Ruler opens with its Decree).
 
