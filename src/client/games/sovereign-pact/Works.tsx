@@ -140,7 +140,7 @@ function Orders({ building, orders, view, sendMove, canAct }: { building: string
         return (
           <li key={o.id}>
             <span>
-              <strong>{def.name}</strong> <small>Year order · {costText(def.cost)}</small>
+              <strong>{def.name}</strong> <small>Year order · {costText(o.cost)}{costText(o.cost) !== costText(def.cost) ? ` (was ${costText(def.cost)})` : ""}</small>
               <span className="sp-ability__text">{def.text}</span>
             </span>
             {def.person ? (

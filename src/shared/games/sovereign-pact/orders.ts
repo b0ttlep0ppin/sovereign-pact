@@ -3,6 +3,7 @@
 // orders, which spends materials (rare ones at level 3) for what the order makes. Content: buildings.json.
 import { BUILDING_BY_ID, type BuildingOrder } from "./content.ts";
 import { applyEffects } from "./effects.ts";
+import { byPct, econ } from "./houses.ts";
 import { recordOmen } from "./omens.ts";
 import type { SovState } from "./state.ts";
 
@@ -10,6 +11,15 @@ const word = (k: string) => (k === "gold" ? "Gold" : k.split("_").map((w) => w[0
 const have = (s: SovState, house: number, k: string) => (k === "gold" ? s.houses[house]!.gold : (s.houses[house]!.stores[k] ?? 0));
 
 export const orderOf = (building: string, order: string): BuildingOrder | undefined => BUILDING_BY_ID.get(building)?.orders?.find((o) => o.id === order);
+
+/** An order that makes gear or consumables (the Forge's, the Workshop's): what a crafting discount lowers. */
+const crafts = (o: BuildingOrder) => o.effects.some((e) => "item" in e || "consumable" in e);
+
+/** What an order costs House `house`: Forge-Born's crafting discount on gear and consumables (§5.7; Josh 2026-12-05). */
+export function orderCost(s: SovState, house: number, o: BuildingOrder): BuildingOrder["cost"] {
+  const pct = crafts(o) ? econ(s.houses[house]!, "craftPct") : 0;
+  return pct ? Object.fromEntries(Object.entries(o.cost).map(([k, n]) => [k, Math.max(1, byPct(n ?? 0, pct))])) : o.cost;
+}
 
 /** Why House `house` cannot give that order now, or null. */
 export function cannotOrder(s: SovState, house: number, building: string, order: string, person?: number): string | null {
@@ -19,7 +29,7 @@ export function cannotOrder(s: SovState, house: number, building: string, order:
   const level = h.buildings[building] ?? 0;
   if (level < o.level) return level ? `That order needs the ${BUILDING_BY_ID.get(building)!.name} at level ${o.level}.` : `Build the ${BUILDING_BY_ID.get(building)!.name} first.`;
   if (h.ordered?.includes(building)) return `The ${BUILDING_BY_ID.get(building)!.name} has had its order this Year.`;
-  for (const [k, n] of Object.entries(o.cost)) if (have(s, house, k) < (n ?? 0)) return `That takes ${n} ${word(k)}, and you have ${have(s, house, k)}.`;
+  for (const [k, n] of Object.entries(orderCost(s, house, o))) if (have(s, house, k) < (n ?? 0)) return `That takes ${n} ${word(k)}, and you have ${have(s, house, k)}.`;
   if (o.person) {
     const p = s.people.find((x) => x.id === person);
     if (!p || p.host !== house || (p.status !== "scion" && p.status !== "retired")) return "Choose one of your own Scions.";
@@ -31,7 +41,7 @@ export function cannotOrder(s: SovState, house: number, building: string, order:
 export function giveOrder(s: SovState, house: number, building: string, order: string, person?: number): void {
   const h = s.houses[house]!;
   const o = orderOf(building, order)!;
-  for (const [k, n] of Object.entries(o.cost)) {
+  for (const [k, n] of Object.entries(orderCost(s, house, o))) {
     if (k === "gold") h.gold -= n ?? 0;
     else h.stores[k] = (h.stores[k] ?? 0) - (n ?? 0);
   }
