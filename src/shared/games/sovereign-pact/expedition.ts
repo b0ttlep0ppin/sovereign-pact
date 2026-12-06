@@ -68,7 +68,25 @@ export function muster(s: SovState, card: ExpeditionCard): void {
 }
 
 /** Why House `house` cannot field `people`, or null. */
-export function cannotField(s: SovState, house: number, people: unknown): string | null {
+/** On a 2×4 card, the room left in each party for `house`'s Scions: what the other Houses' placed Scions leave of four. */
+export function sideRoom(s: SovState, house: number): [number, number] {
+  const e = s.expedition!;
+  const cap = seatsOf(e.card) / 2;
+  const taken = [0, 1].map((side) => e.party.reduce((n, p, h) => n + (h === house || !p ? 0 : p.filter((id) => e.sides?.[id] === side).length), 0));
+  return [Math.max(0, cap - taken[0]!), Math.max(0, cap - taken[1]!)];
+}
+
+/** A party for each of `people` on a 2×4 card: the one with more room, the first on a tie (how bots place theirs). */
+export function dealSides(s: SovState, house: number, people: number[]): (0 | 1)[] {
+  const room = sideRoom(s, house);
+  return people.map(() => {
+    const side: 0 | 1 = room[1] > room[0] ? 1 : 0;
+    room[side] -= 1;
+    return side;
+  });
+}
+
+export function cannotField(s: SovState, house: number, people: unknown, sides?: unknown): string | null {
   const e = s.expedition;
   if (!e || e.leader !== undefined || e.votes || e.result) return "No seats are being filled.";
   if (e.party[house] !== null) return e.seats[house] ? "You have already fielded your Scions." : "Your House has no seats on this expedition.";
@@ -79,15 +97,25 @@ export function cannotField(s: SovState, house: number, people: unknown): string
   if (away) return `${away.name} is going on the Sortie, not the expedition.`;
   const mine = new Set(able(s, house).map((p) => p.id));
   if (!people.every((id) => mine.has(id as number))) return "Field only your own Scions.";
+  if (sides === undefined) return null;
+  if (e.card.size !== "2x4") return "Only a 2×4 expedition walks as two parties.";
+  if (!Array.isArray(sides) || sides.length !== people.length || sides.some((x) => x !== 0 && x !== 1)) return "Put each Scion in the first party or the second.";
+  const room = sideRoom(s, house);
+  for (const side of [0, 1] as const) {
+    const n = sides.filter((x) => x === side).length;
+    if (n > room[side]) return `The ${side ? "second" : "first"} party has room for ${room[side]} more.`;
+  }
   return null;
 }
 
 /**
- * House `house` fields `people`; seats it leaves empty are declined and pass on to the Houses that
+ * House `house` fields `people` (on a 2×4 card, each in the party `sides` names); seats it leaves empty are declined and pass on to the Houses that
  * filled theirs and have more able Scions. When every House has fielded, the Leader vote opens.
  */
-export function field(s: SovState, house: number, people: number[]): void {
+export function field(s: SovState, house: number, people: number[], sides?: (0 | 1)[]): void {
   const e = s.expedition!;
+  for (const id of Object.keys(e.sides ?? {})) if (s.people.find((p) => p.id === +id)?.host === house) delete e.sides![+id];
+  if (sides) people.forEach((id, i) => ((e.sides ??= {})[id] = sides[i]!));
   e.party[house] = people;
   if (people.length < e.seats[house]!) {
     e.seats[house] = people.length;

@@ -48,6 +48,8 @@ import { buildCost, cannotBuild, levelOf } from "./town.ts";
 import { cannotLevy, cannotPropose, owed } from "./votes.ts";
 import { cannotAskCommons, commonsCrisisGift, crisisRoom } from "./crisis.ts";
 import { cannotOpen } from "./satchel.ts";
+import { sideRoom } from "./expedition.ts";
+import { satchelHere } from "./split.ts";
 import { ceremonies } from "./promotion.ts";
 import { cureOf, mends } from "./cures.ts";
 import { stash } from "./items.ts";
@@ -451,7 +453,7 @@ export function view(s: SovState, playerId: PlayerId): SovView {
  */
 /** Each kind in the satchel the House may open now: alone, or naming one of the Scions it may go to. */
 function opensFor(s: SovState, me: number): SovView["opens"] {
-  const ids = [...new Set((s.expedition?.satchel ?? []).map((x) => x.id))];
+  const ids = [...new Set((s.expedition ? satchelHere(s.expedition) : []).map((x) => x.id))];
   return ids.flatMap((id): SovView["opens"] => {
     if (!cannotOpen(s, me, { id })) return [{ id, people: null }];
     const people = s.people.filter((p) => !cannotOpen(s, me, { id, person: p.id })).map((p) => p.id);
@@ -470,6 +472,8 @@ export type ExpeditionView = Omit<Expedition, "fight"> & {
   closed?: number[];
   /** While this House has not fielded: the satchel slots it may pack for each number of Scions it fields (§9.10). */
   packRoom?: number[];
+  /** On a 2×4 card while this House has not fielded: each party's satchel slots it may pack for each number of its Scions in that party, and the room the other Houses leave in each party. */
+  parties?: { packRoom: [number[], number[]]; room: [number, number] };
 };
 
 function expeditionView(s: SovState, e: Expedition, me: number | null): ExpeditionView {
@@ -478,6 +482,8 @@ function expeditionView(s: SovState, e: Expedition, me: number | null): Expediti
   const v: ExpeditionView = { ...rest, chain: e.chain.slice(0, e.at), length: e.chain.length, fight: fightView(s, me) };
   // A 2×4 card's other party's way shows only as far as it has walked.
   if (e.split) v.split = { ...e.split, chains: e.split.chains.map((c, i) => c.slice(0, e.split!.at[i])) as typeof e.split.chains };
+  // Each party carries its own satchel until they meet.
+  if (e.satchel && e.split && !e.split.united) v.satchel = satchelHere(e);
   // A secret event's picks stay hidden until all are in (§9.4): another House's shows only as chosen (-2).
   if (e.event && secretEvent(e.event.id)) v.event = { ...e.event, votes: e.event.votes.map((x, h) => (x === null || x === -1 || h === me ? x : -2)) };
   if (e.event && !secretEvent(e.event.id) && !eachScion(e.event.id)) v.ahead = TRIP_EVENT_BY_ID.get(e.event.id)!.options.map((o) => foresee(s, o.rule));
@@ -493,7 +499,11 @@ function expeditionView(s: SovState, e: Expedition, me: number | null): Expediti
     delete seen.props;
     return seen;
   };
-  if (me !== null && e.party[me] === null) v.packRoom = Array.from({ length: (e.seats[me] ?? 0) + 1 }, (_, n) => packRoom(s, me, n));
+  if (me !== null && e.party[me] === null) {
+    const upTo = (side?: 0 | 1) => Array.from({ length: (e.seats[me] ?? 0) + 1 }, (_, n) => packRoom(s, me, n, side));
+    v.packRoom = upTo();
+    if (e.card.size === "2x4") v.parties = { packRoom: [upTo(0), upTo(1)], room: sideRoom(s, me) };
+  }
   if (e.haul) v.haul = { ...e.haul, items: e.haul.items.map(blind) };
   if (e.pool) v.pool = e.pool.map((x) => (x.item ? { ...x, item: blind(x.item) } : x));
   return v;

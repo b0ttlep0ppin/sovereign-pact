@@ -161,3 +161,65 @@ describe("the bots", () => {
     }
   });
 });
+
+describe("each House places its Scions in a party, and each party packs its own satchel (Josh 2026-12-05)", () => {
+  /** Two Houses of four Scions on a 2×4 card, nobody fielded yet; House 0 holds Tonics and Lanterns. */
+  function mustering(): SovState {
+    const s = calm(campaign(2, 5));
+    for (let h = 0; h < 2; h++) {
+      const one = s.people.find((p) => p.host === h && p.status === "scion")!;
+      s.people.push({ ...(JSON.parse(JSON.stringify(one)) as typeof one), id: s.nextId++, name: `${one.name} the Younger` });
+    }
+    s.phase = "expedition";
+    s.houses[0]!.consumables = { tonic: 6, lantern: 2 };
+    muster(s, { type: "delve", pool: "beast_lands", level: 1, size: "2x4" });
+    return s;
+  }
+  const refusal = (s: SovState, player: string, m: SovMove) => {
+    const r = g.applyMove(s, player, m);
+    if (r.ok) throw new Error("expected a refusal");
+    return r.error;
+  };
+
+  it("keeps each House's picks, and no party takes more than four", () => {
+    let s = mustering();
+    const mine = able(s, 0).map((p) => p.id);
+    const theirs = able(s, 1).map((p) => p.id);
+    expect(view(s, "p1").expedition!.parties!.room).toEqual([4, 4]);
+    s = move(s, "p1", { type: "field", people: mine, sides: [0, 0, 0, 1] });
+    expect(view(s, "p2").expedition!.parties!.room).toEqual([1, 3]);
+    expect(refusal(s, "p2", { type: "field", people: theirs, sides: [0, 0, 1, 1] })).toMatch(/first party has room for 1 more/);
+    s = move(s, "p2", { type: "field", people: theirs, sides: [0, 1, 1, 1] });
+    s = move(s, "p1", { type: "lead", person: mine[0]! });
+    s = move(s, "p2", { type: "lead", person: mine[0]! });
+    const x = s.expedition!.split!;
+    expect(x.teams[0].sort()).toEqual([mine[0], mine[1], mine[2], theirs[0]].sort());
+    expect(x.teams[1].sort()).toEqual([mine[3], theirs[1], theirs[2], theirs[3]].sort());
+  });
+
+  it("gives each party its own satchel, walking with it until they meet", () => {
+    let s = mustering();
+    const mine = able(s, 0).map((p) => p.id);
+    // Two in a party of four: half its 12 slots.
+    expect(refusal(s, "p1", { type: "field", people: mine, sides: [0, 0, 1, 1], pack: { tonic: 6 }, pack2: { tonic: 1 } })).toMatch(/holds only 6 Tonic/);
+    s.houses[0]!.consumables = { tonic: 9, lantern: 2 };
+    expect(refusal(s, "p1", { type: "field", people: mine.slice(0, 3), sides: [0, 1, 1], pack: { tonic: 4 } })).toMatch(/3 of the first party's 12/);
+    s = move(s, "p1", { type: "field", people: mine, sides: [0, 0, 1, 1], pack: { tonic: 4 }, pack2: { lantern: 2 } });
+    s = move(s, "p2", { type: "field", people: able(s, 1).map((p) => p.id) });
+    // The Leader is in the second party as fielded, so it walks first and its Lanterns with it.
+    s = move(s, "p1", { type: "lead", person: mine[3]! });
+    s = move(s, "p2", { type: "lead", person: mine[3]! });
+    const e = s.expedition!;
+    expect(e.split!.teams[0]).toContain(mine[3]);
+    expect(view(s, "p1").expedition!.satchel!.map((x) => x.id)).toEqual(["lantern", "lantern"]);
+    expect(e.satchel!.filter((x) => x.party === 1).map((x) => x.id)).toEqual(["tonic", "tonic", "tonic", "tonic"]);
+    expect(view(s, "p1").opens.map((o) => o.id)).not.toContain("tonic");
+  });
+
+  it("lets bots place theirs where there is room", () => {
+    let s = mustering();
+    s = move(s, "p1", { type: "field", people: able(s, 0).map((p) => p.id), sides: [0, 0, 0, 0] });
+    const bot = g.botMove!(s, "p2", undefined as never) as Extract<SovMove, { type: "field" }>;
+    expect(bot.sides).toEqual([1, 1, 1, 1]);
+  });
+});

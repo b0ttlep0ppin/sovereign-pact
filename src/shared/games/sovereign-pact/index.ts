@@ -40,7 +40,7 @@ import { botDecide, botPicksFor, cannotDecide, decide } from "./events.ts";
 import { cannotLay, lay } from "./altar.ts";
 import { cannotOrder, giveOrder } from "./orders.ts";
 import { botDraft, cannotDraft, draftPick } from "./loot.ts";
-import { botField, botLeader, cannotField, cannotLead, field, voteLeader, waiting } from "./expedition.ts";
+import { botField, botLeader, cannotField, cannotLead, dealSides, field, voteLeader, waiting } from "./expedition.ts";
 
 export type { SovMove, SovState } from "./state.ts";
 export { ELEMENTS, MATERIALS } from "./state.ts";
@@ -251,11 +251,14 @@ export function applyMove(state: SovState, playerId: PlayerId, move: SovMove): M
     case "field":
     case "lead": {
       if (s.phase !== "expedition") return fail("The party is chosen in the Expedition Phase.");
-      const why = move.type === "field" ? (cannotField(s, house, move.people) ?? cannotPack(s, house, move.people.length, move.pack)) : cannotLead(s, house, move.person);
+      const why = move.type === "field" ? (cannotField(s, house, move.people, move.sides) ?? cannotPackField(s, house, move)) : cannotLead(s, house, move.person);
       if (why) return fail(why);
       if (move.type === "field") {
-        pack(s, house, move.pack);
-        field(s, house, move.people);
+        if (move.sides) {
+          pack(s, house, move.pack, 0);
+          pack(s, house, move.pack2, 1);
+        } else pack(s, house, move.pack);
+        field(s, house, move.people, move.sides);
       }
       else voteLeader(s, house, move.person);
       s.phaseMoves += 1;
@@ -622,9 +625,24 @@ export function describeResult(s: SovState): string | null {
 }
 
 /** The settlement bot is cautious (HANDOFF §3.4): it builds what it can afford by its plan, then seals. */
-/** A bot fields its best and packs its share of the satchel. */
+/** The satchel packing a fielding asks: one satchel, or on a 2×4 card with parties named, one for each party from the same stock. */
+function cannotPackField(s: SovState, house: number, move: Extract<SovMove, { type: "field" }>): string | null {
+  if (!move.sides) return move.pack2 === undefined ? cannotPack(s, house, move.people.length, move.pack) : "Pack a second satchel only when you name each Scion's party.";
+  const n = (side: 0 | 1) => move.sides!.filter((x) => x === side).length;
+  const other = (p: unknown) => (p && typeof p === "object" && !Array.isArray(p) ? (p as Partial<Record<string, number>>) : undefined);
+  return cannotPack(s, house, n(0), move.pack, 0, other(move.pack2)) ?? cannotPack(s, house, n(1), move.pack2, 1, other(move.pack));
+}
+
+/** A bot fields its best and packs its share of the satchel; on a 2×4 card it places them where there is room and packs each party's. */
 function botFieldMove(s: SovState, house: number): SovMove {
   const people = botField(s, house);
+  if (s.expedition!.card.size === "2x4" && people.length) {
+    const sides = dealSides(s, house, people);
+    const n = (side: 0 | 1) => sides.filter((x) => x === side).length;
+    const first = botPack(s, house, n(0), 0);
+    const second = botPack(s, house, n(1), 1, first);
+    return { type: "field", people, sides, ...(first ? { pack: first } : {}), ...(second ? { pack2: second } : {}) };
+  }
   const kit = botPack(s, house, people.length);
   return { type: "field", people, ...(kit ? { pack: kit } : {}) };
 }

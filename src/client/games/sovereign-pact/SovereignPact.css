@@ -667,6 +667,12 @@
 .sp-passive:not(:disabled):hover .sp-passive__switch { border-color: var(--gold); }
 /* Packing the satchel at the muster (Josh 2026-11-11). */
 .sp-satchel-pack { margin: 10px 0; }
+.sp-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 10px 0; }
+.sp-parties > p { grid-column: 1 / -1; margin: 0; }
+.sp-parties__col h3 { margin: 0 0 6px; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.sp-parties__col h3 small { text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.sp-parties__col ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sp-parties__col li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 4px 8px; background: rgba(255, 255, 255, 0.04); }
 .sp-satchel-pack h3 { margin: 0 0 6px; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sp-satchel-pack h3 small { text-transform: none; letter-spacing: 0; margin-left: 6px; }
 .sp-satchel-pack__list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }

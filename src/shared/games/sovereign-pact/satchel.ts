@@ -3,7 +3,7 @@
 // House with a Scion marching may open it, as any Scion may in battle. Battle items are used in battle
 // (combat/items.ts).
 import { CONSUMABLE_BY_ID } from "./content.ts";
-import { divided } from "./split.ts";
+import { divided, satchelHere, spendSatchel } from "./split.ts";
 import { marching, partyOf, person } from "./journey.ts";
 import { LOCATIONS, type SovMove, type SovState } from "./state.ts";
 import { TUNING } from "./tuning.ts";
@@ -59,7 +59,7 @@ export function cannotOpen(s: SovState, house: number, move: { id: string; perso
   if (e.event) return "The party must decide what to do first.";
   const ids = marching(s);
   if (!ids.some((id) => person(s, id).host === house)) return "Only a House with a Scion marching opens the satchel.";
-  if (!e.satchel?.some((x) => x.id === move.id)) return "The satchel holds none.";
+  if (!satchelHere(e).some((x) => x.id === move.id)) return "The satchel holds none.";
   const def = CONSUMABLE_BY_ID.get(move.id)!;
   if (def.use === "camp" && !atCamp(s)) return "That is used at a Camp.";
   if (def.use === "battle" && onTheRoad(move.id)) {
@@ -80,7 +80,7 @@ export function cannotOpen(s: SovState, house: number, move: { id: string; perso
 /** Uses one `id` from the satchel. */
 export function open(s: SovState, move: { id: string; person?: number }): void {
   const e = s.expedition!;
-  e.satchel!.splice(e.satchel!.findIndex((x) => x.id === move.id), 1);
+  spendSatchel(e, move.id);
   const def = CONSUMABLE_BY_ID.get(move.id)!;
   const pctOf = (max: number, n: number) => Math.round((max * n) / 100);
   if (move.id === "pilgrims_bread") {
