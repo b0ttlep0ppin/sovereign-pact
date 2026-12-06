@@ -79,6 +79,8 @@ export function describeEvent(b: Battle, e: BattleEvent): string {
       return `${n(e.unit)} heals ${n(e.target)} for ${e.amount}`;
     case "mend":
       return `${e.quiet ? `${n(e.target)} regains ${e.amount} Durability (${e.loc})` : `${n(e.unit)} mends ${n(e.target)}'s ${e.loc} (+${e.amount} Durability)`}${e.unbroken ? ", no longer Broken" : ""}`;
+    case "restore":
+      return `${n(e.target)} regains ${e.amount} ${e.what === "mp" ? "MP" : e.what === "tp" ? "TP" : "Sanity"}`;
     case "sanity":
       return `${n(e.target)} loses ${e.amount} Sanity`;
     case "roll":

@@ -5,7 +5,7 @@ import { TUNING } from "../tuning.ts";
 import { act, advance, end, forecastAfter, move } from "./battle.ts";
 import { enemyCombatant, newBattle } from "./build.ts";
 import { chargeTicks, forecast, moveCost } from "./clock.ts";
-import { baseDamage, columnMod, hitChance, rollLocation, strike } from "./damage.ts";
+import { baseDamage, columnMod, hitChance, restore, rollLocation, strike } from "./damage.ts";
 import { standardParty } from "./fixtures.ts";
 import { choose, holds } from "./gambits.ts";
 import { knownCondition } from "./conditions.ts";
@@ -146,6 +146,16 @@ describe("hits and damage (§10.6)", () => {
     const hit = b.events.find((x) => x.t === "hit");
     expect(hit?.t === "hit" && hit.crit).toBe(true);
     expect(500 - t.dur!.body).toBe(hit?.t === "hit" ? hit.damage : -1);
+  });
+
+  it("shows MP, TP and Sanity given back as a restore event, only what actually came back (Josh 2026-12-06)", () => {
+    const t = scion(1, 0, 3);
+    const b = battle(enemy(9, 0, 3), t);
+    t.mp = t.maxMp - 3;
+    restore(b, t, "mp", 10);
+    restore(b, t, "tp", 0);
+    expect(b.events.filter((x) => x.t === "restore")).toEqual([{ t: "restore", target: 1, what: "mp", amount: 3 }]);
+    expect(t.mp).toBe(t.maxMp);
   });
 
   it("makes each injury roll in a battle a step worse than the last, to −3 (Josh 2026-12-06)", () => {

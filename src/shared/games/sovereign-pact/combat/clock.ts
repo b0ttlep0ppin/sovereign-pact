@@ -2,7 +2,7 @@
 // Durations, charges and damage-over-time count ticks, 10 to a step (DECISIONS 2026-11-01, M1).
 import type { Rng } from "../../../rng.ts";
 import { TUNING } from "../tuning.ts";
-import { mend } from "./damage.ts";
+import { mend, restore } from "./damage.ts";
 import { revert } from "./forms.ts";
 import { hazardStep } from "./hazards.ts";
 import { vanish } from "./summons.ts";
@@ -49,14 +49,14 @@ const pctOf = (n: number, p: number) => Math.max(1, Math.round((n * p) / 100));
 
 /** Every 100 ticks: Meditation, Wellspring, Mana Font; Cleansing Air and Plague Chant. */
 function per100(b: Battle, u: Combatant): void {
-  if (u.mods.mpPer100) u.mp = Math.min(u.maxMp, u.mp + u.mods.mpPer100);
+  if (u.mods.mpPer100) restore(b, u, "mp", u.mods.mpPer100);
   // The Marsh Lantern: Sanity to the allies beside it.
   if (u.mods.sanityAura)
     for (const o of b.units)
       if (o.side === u.side && o.id !== u.id && !o.dead && o.maxSanity && Math.abs(o.col - u.col) + Math.abs(o.row - u.row) === 1)
-        o.sanity = Math.min(o.maxSanity, o.sanity + pctOf(o.maxSanity, u.mods.sanityAura));
+        restore(b, o, "sanity", pctOf(o.maxSanity, u.mods.sanityAura));
   // Focus (Sword Saint, §12.3).
-  if (u.mods.tpPer100 && !u.down) u.tp = Math.min(C.tp.max, u.tp + u.mods.tpPer100);
+  if (u.mods.tpPer100 && !u.down) restore(b, u, "tp", u.mods.tpPer100);
   if (u.mods.cleansePer100) {
     const ail = u.statuses.find((s) => meta(s.id).kind === "physical");
     if (ail) removeStatus(b, u, ail.id);
@@ -77,12 +77,12 @@ function pulseOf(b: Battle, rng: Rng, u: Combatant): void {
   }
   const hurt = harms.reduce((a, [, n]) => a + n, 0);
   if (hasStatus(u, "regen")) mend(b, u, u.id, pctOf(u.maxHp, C.regen));
-  if (hasStatus(u, "mp_regen")) u.mp = Math.min(u.maxMp, u.mp + 2);
-  if (hasStatus(u, "tp_regen")) u.tp = Math.min(C.tp.max, u.tp + 5);
+  if (hasStatus(u, "mp_regen")) restore(b, u, "mp", 2);
+  if (hasStatus(u, "tp_regen")) restore(b, u, "tp", 5);
   // Chorus songs (§12.11): Hearthsong, Fountain, Drumbeat.
   if (u.mods.regenPct) mend(b, u, u.id, pctOf(u.maxHp, u.mods.regenPct));
-  if (u.mods.mpPerPulse) u.mp = Math.min(u.maxMp, u.mp + u.mods.mpPerPulse);
-  if (u.mods.tpPerPulse) u.tp = Math.min(C.tp.max, u.tp + u.mods.tpPerPulse);
+  if (u.mods.mpPerPulse) restore(b, u, "mp", u.mods.mpPerPulse);
+  if (u.mods.tpPerPulse) restore(b, u, "tp", u.mods.tpPerPulse);
   if (!hurt) return;
   u.hp = Math.max(0, u.hp - hurt);
   for (const [of, damage] of harms) if (damage) b.events.push({ t: "hit", unit: u.id, target: u.id, damage, of });

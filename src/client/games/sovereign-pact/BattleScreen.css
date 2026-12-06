@@ -84,6 +84,10 @@
 .sp-pop--heal { color: #7fe08a; }
 .sp-pop--sanity { color: #e06ad0; }
 .sp-pop--miss { color: #aaa; font-size: 0.85rem; }
+.sp-pop--mp { color: #6aa8f0; font-size: 0.9rem; }
+.sp-pop--tp { color: #e0a34a; font-size: 0.9rem; }
+.sp-pop--calm { color: #c9a0e8; font-size: 0.9rem; }
+.sp-pop--guard { color: #b8c4cc; font-size: 0.85rem; letter-spacing: 0.04em; }
 /* The number rises, then holds where it can be read before it fades (Josh 2026-12-04: "Popup text in combat should linger a bit longer"). */
 @keyframes sp-pop { from { opacity: 0; translate: 0 6px; } 10% { opacity: 1; translate: 0 -14px; } 75% { opacity: 1; translate: 0 -22px; } to { opacity: 0; translate: 0 -28px; } }
 
@@ -110,6 +114,10 @@
 .sp-bar--tp > span { background: linear-gradient(#a8844c, #7a5f34); }
 .sp-bar--sanity > span { background: linear-gradient(#8e4f86, #663a60); }
 .sp-durability { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+/* Durability with the CT beside it (Josh 2026-12-06). */
+.sp-panel__durct { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.sp-panel__durct .sp-durability { flex: 0 1 auto; }
+.sp-panel__ct { margin-left: auto; font-variant-numeric: tabular-nums; color: #c9bfa8; white-space: nowrap; }
 .sp-durability__doll { flex: none; }
 .sp-durability__doll .is-whole { fill: #8a9a78; }
 .sp-durability__doll .is-worn { fill: #b99a4e; }
