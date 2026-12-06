@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Content, FLAG, itemName, sovereignPact as g, type Vitals, Testing } from "@vibepulse/shared/games/sovereign-pact";
-import BattleScreen, { abilityName, framesOf } from "./BattleScreen";
+import BattleScreen, { abilityName, framesOf, groundAt } from "./BattleScreen";
 import SovereignPact from "./index";
 const { campaign, found, recorded, warbandBattle } = Testing;
 
@@ -47,6 +47,17 @@ describe("the battle screen (§15.5)", () => {
     fireEvent.mouseEnter(container.querySelector(`[data-unit="${foe.id}"]`)!);
     expect([...order.querySelectorAll(".is-hovered")].every((x) => x.getAttribute("title") === name)).toBe(true);
     expect(order.querySelectorAll(".is-hovered").length).toBeGreaterThan(0);
+  });
+
+  it("draws the ground under its cells, named on hover, and what an ability left (Josh 2026-12-06)", () => {
+    const { view, replay } = setup();
+    const r = { ...replay, terrain: [{ side: "party" as const, col: 0, row: 0, id: "mire" }] };
+    const { container } = render(<BattleScreen replay={r} view={view} onClose={() => {}} />);
+    expect(screen.getAllByLabelText("Mire").length).toBe(1);
+    expect(container.querySelector(".sp-cell--mire")!.getAttribute("title")).toMatch(/^Mire: /);
+    const later = { ...r, frames: [{ ev: [{ t: "ground" as const, side: "enemy" as const, col: 1, row: 2, id: "embers" }], vit: [] }, ...r.frames] };
+    expect(groundAt(later, 0).size).toBe(1);
+    expect(groundAt(later, 1).get("enemy:1:2")?.name).toBe("Embers");
   });
 
   it("marks each Scion with their House's arms in miniature", () => {

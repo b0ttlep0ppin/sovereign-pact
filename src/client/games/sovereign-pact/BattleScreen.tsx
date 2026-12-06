@@ -121,6 +121,19 @@ function readOf(u: ReplayUnit): string {
   return [weak, ...(aff.length ? [aff.join(", ") + "."] : [])].join(" ");
 }
 
+/** The ground under each cell at turn `at` (DECISIONS 12b): the replay's start, then each `ground` event so far. */
+export function groundAt(r: Replay, at: number): Map<string, Content.TerrainDef> {
+  const out = new Map<string, Content.TerrainDef>();
+  const put = (side: string, col: number, row: number, id: string | null) => {
+    const def = id ? Content.TERRAIN_BY_ID.get(id) : undefined;
+    if (def) out.set(`${side}:${col}:${row}`, def);
+    else out.delete(`${side}:${col}:${row}`);
+  };
+  for (const g of r.terrain ?? []) put(g.side, g.col, g.row, g.id);
+  for (const f of r.frames.slice(0, at)) for (const e of f.ev) if (e.t === "ground") put(e.side, e.col, e.row, e.id);
+  return out;
+}
+
 /** The numbers a frame pops over its targets. */
 function popsOf(ev: Event[], frame: number, units: Map<number, ReplayUnit>): Pop[] {
   const out: Pop[] = [];
@@ -313,6 +326,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
   const ahead = hovered && hovered.on === commanding ? hovered.order : null;
   const order = live && at >= last ? (ahead ?? live.order ?? []) : replay.frames.slice(at).flatMap((f) => f.ev.filter((e) => e.t === "turn").map((e) => ({ unit: e.unit, charge: false }))).slice(0, 8);
   const warned = useMemo(() => telegraphed(replay, at, vit), [replay, at, vit]);
+  const ground = useMemo(() => groundAt(replay, at), [replay, at]);
   // A number pops as the blow that made it lands; the turn lasts until the last blow has been read.
   const landed = new Map<number, number>();
   for (const s of strikes) if (!landed.has(s.to)) landed.set(s.to, landsAt(s));
@@ -541,17 +555,24 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
         const col = s === "enemy" ? COLS - 1 - x : x;
         const coming = warned.get(`${s}:${col}:${row}`);
         const marked = coming !== undefined;
+        const g = ground.get(`${s}:${col}:${row}`);
         const k = aimable({ side: s, col, row });
-        const cls = `sp-cell${marked ? " is-telegraphed" : ""}${k >= 0 ? " is-target" : ""}${k >= 0 && k === aiming?.cursor ? " is-cursor" : ""}${splashed({ side: s, col, row }) ? " is-splash" : ""}`;
+        const cls = `sp-cell${g ? ` has-ground sp-cell--${g.id}` : ""}${marked ? " is-telegraphed" : ""}${k >= 0 ? " is-target" : ""}${k >= 0 && k === aiming?.cursor ? " is-cursor" : ""}${splashed({ side: s, col, row }) ? " is-splash" : ""}`;
         return (
           <span
             key={i}
             className={cls}
             style={{ gridColumn: x + 1, gridRow: row + 1 }}
-            title={coming ? `Coming: ${moveTip(coming)}` : undefined}
+            title={[coming ? `Coming: ${moveTip(coming)}` : "", g ? `${g.name}: ${g.text}` : ""].filter(Boolean).join("\n") || undefined}
             onClick={k >= 0 ? () => fire({ side: s, col, row }) : undefined}
             onMouseEnter={k >= 0 && aiming && k !== aiming.cursor ? () => moveCursor(k) : undefined}
-          />
+          >
+            {g ? (
+              <i className="sp-cell__ground" aria-label={g.name}>
+                {g.glyph}
+              </i>
+            ) : null}
+          </span>
         );
       })}
       {side(s).map(token)}

@@ -913,6 +913,8 @@ A `change` effect replaces the Scion's base stats, growths, individual traits, l
 - Drawn as two slightly tilted planes facing each other (a shallow perspective so depth reads), sprites standing on their cells, House-colored rings under Scions.
 - Cells can hold one entity plus one ground effect (fire, ice, a Tinkerer turret counts as an entity).
 
+**Terrain** [DECIDED, Josh 2026-12-06; kinds and numbers first pass, DECISIONS 12b]. Each battle lays 1–3 cells of ground on each side, on empty cells, drawn from its pool's kinds (content/terrain.json): **Mire** (+20 CT to step into), **Briar** (+15 Evasion against physical blows), **Standing Stone** (nothing stands there; ranged attacks and single-target spells cannot reach a unit behind it in its row), **Leyline** (spells cast from it and landing on it +25%), and one ground per element (**Embers**, **Shallows**, **Scree**, **Gale**, **Hallowed Ground**, **Blight**: that element dealt from it and taken on it +25%). A boss's telegraphed or charged elemental area ability (not one over the whole field) leaves its element's ground on the cells it struck for 300 ticks. The cells show a tint and glyph, and their tooltip names the ground and what it does.
+
 ### 10.2 Targeting shapes
 
 Every ability (player or enemy) names a shape and a side. Shapes, in grid coordinates:

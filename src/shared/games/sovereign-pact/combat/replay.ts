@@ -7,7 +7,7 @@ import { describeEvent } from "./render.ts";
 import { meta } from "./status.ts";
 import { simulate, type BattleSummary } from "./sim.ts";
 import { LOCATIONS } from "../state.ts";
-import type { Battle, BattleEvent, BattleOutcome, Combatant } from "./types.ts";
+import type { Battle, BattleEvent, BattleOutcome, Combatant, Ground } from "./types.ts";
 
 /** What a combatant is, which does not change in a battle. */
 export interface ReplayUnit {
@@ -61,7 +61,12 @@ export interface Replay {
   /** The vitals at the start, then turn by turn. */
   start: Vitals[];
   frames: ReplayFrame[];
+  /** The ground as the battle began (terrain.ts); `ground` events change it. */
+  terrain?: Ground[];
 }
+
+/** The ground as it lies now, for a replay's start. */
+const groundOf = (b: Battle): { terrain?: Ground[] } => (b.terrain?.length ? { terrain: b.terrain.map((g) => ({ ...g })) } : {});
 
 const flagsOf = (u: Combatant): number =>
   (u.down ? FLAG.down : 0) | (u.dead ? FLAG.dead : 0) | (u.lastStand ? FLAG.lastStand : 0) | (u.charge ? FLAG.charging : 0) | (u.flags.includes("fled") ? FLAG.fled : 0) | (u.defending ? FLAG.defending : 0);
@@ -122,7 +127,7 @@ function shown(r: Replay): Map<number, string> {
 /** A replay begun, for a battle fought turn by turn (fight.ts): frames follow, and `closed` finishes it. */
 export function begun(b: Battle, title: string, why?: string): Replay {
   // The outcome is a placeholder until the end.
-  return { title, ...(why ? { why } : {}), seed: b.rng, ...(b.pool ? { pool: b.pool } : {}), outcome: "retreat", units: b.units.map(unitOf), start: b.units.map(vitalsOf), frames: [] };
+  return { title, ...(why ? { why } : {}), seed: b.rng, ...(b.pool ? { pool: b.pool } : {}), outcome: "retreat", units: b.units.map(unitOf), start: b.units.map(vitalsOf), frames: [], ...groundOf(b) };
 }
 
 /** The turn just played as a frame of `r`: the events after `seen`, and the vitals that changed. Returns the new `seen`. */
@@ -161,6 +166,7 @@ export function recorded(b: Battle, title: string): { summary: BattleSummary; re
     return out;
   };
   const start = changed();
+  const ground = groundOf(b);
   const seed = b.rng;
   const frames: ReplayFrame[] = [];
   let seen = b.events.length;
@@ -169,7 +175,7 @@ export function recorded(b: Battle, title: string): { summary: BattleSummary; re
     seen = b.events.length;
   });
   if (b.events.length > seen) frames.push({ ev: b.events.slice(seen), vit: changed() });
-  return { summary, replay: { title, seed, ...(b.pool ? { pool: b.pool } : {}), outcome: b.outcome!, units: b.units.map(unitOf), start, frames } };
+  return { summary, replay: { title, seed, ...(b.pool ? { pool: b.pool } : {}), outcome: b.outcome!, units: b.units.map(unitOf), start, frames, ...ground } };
 }
 
 /** One event as a line of the battle log, by name (no grid tags). */

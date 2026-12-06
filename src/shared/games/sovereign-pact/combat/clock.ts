@@ -5,6 +5,7 @@ import { TUNING } from "../tuning.ts";
 import { mend, restore } from "./damage.ts";
 import { revert } from "./forms.ts";
 import { hazardStep } from "./hazards.ts";
+import { fadeGround } from "./terrain.ts";
 import { vanish } from "./summons.ts";
 import { hasStatus } from "./grid.ts";
 import { down, injure, kill, steel } from "./injury.ts";
@@ -42,6 +43,7 @@ export function step(b: Battle, rng: Rng): Combatant[] {
     if (!u.dead) tickStatuses(b, u);
   }
   hazardStep(b, rng);
+  fadeGround(b);
   return ready;
 }
 

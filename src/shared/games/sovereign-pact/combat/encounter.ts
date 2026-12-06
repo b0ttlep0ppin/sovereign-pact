@@ -8,6 +8,7 @@ import { enemyCombatant, newBattle } from "./build.ts";
 import { partsOf } from "./enemyparts.ts";
 import { placeHazard, rollHazard } from "./hazards.ts";
 import { variantsFor, withVariant } from "./variants.ts";
+import { layTerrain } from "./terrain.ts";
 import { COLS, ROWS, type Battle, type Combatant } from "./types.ts";
 
 const E = TUNING.encounters;
@@ -228,6 +229,8 @@ export function encounterBattle(seed: number, party: Combatant[], spec: Omit<Enc
   }
   applyModifier(units, found.modifier);
   const battle = { ...newBattle(seed, units), pool: spec.pool };
+  // The ground (DECISIONS 12b), laid before the hazards so a trap never lands under a Standing Stone.
+  layTerrain(battle, seed, spec.pool);
   if (found.hazard) placeHazard(battle, rng, HAZARD_BY_ID.get(found.hazard)!, spec.level);
   // …and sees the hidden traps on its own grid.
   if (party.some((u) => u.mods.sixthSense)) for (const f of battle.field ?? []) if (f.hidden) delete f.hidden;

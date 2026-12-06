@@ -461,6 +461,8 @@ export const TUNING = {
     gambler: { fortunePct: 10 },
     /** §7.3: 20 CT a cell, −1 per 5 Guile, at least 10; up to 2 cells a turn (§10.4). */
     move: { perCell: 20, guilePer: 5, min: 10, maxCells: 2 },
+    /** Battle ground (DECISIONS 12b): cells laid on each side of a fight, and how long ground an ability leaves lasts. */
+    terrain: { perSide: [1, 3] as const, ticks: 300 },
     hitClamp: [5, 95] as const,
     crit: { base: 5, mult: 1.5, headBonus: 10 },
     /** Item property numbers (§13.4): Executioner's below 25% HP, Hungry's cap, Charged's first hit, a biased weapon on a weak point, Multi-hit's second strike. */

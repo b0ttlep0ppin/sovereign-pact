@@ -10,6 +10,7 @@ import { isFree } from "./grid.ts";
 import { kill } from "./injury.ts";
 import { end } from "./battle.ts";
 import { addStatus, meta, removeStatus } from "./status.ts";
+import { layTerrain } from "./terrain.ts";
 import { COLS, ROWS, type Battle, type Combatant } from "./types.ts";
 
 const B = TUNING.enemies.bosses;
@@ -64,6 +65,7 @@ export function bossBattle(seed: number, party: Combatant[], id: string, level: 
   if (big) bigger(boss, solo ? (party.length - B.bigParty.over) * B.bigParty.soloHpPerScion : B.bigParty.hpPct);
   for (const u of party) u.ct = B.ct;
   const b = newBattle(seed, [...party, boss, ...partsOf(boss, def)]);
+  layTerrain(b, seed, def.pool);
   for (const s of def.start ?? []) addStatus(b, boss, s.id, s.ticks);
   // A boss alone against a big party acts twice as often, all battle, and hits harder for each Scion over (Josh 2026-12-06).
   if (big && solo) {

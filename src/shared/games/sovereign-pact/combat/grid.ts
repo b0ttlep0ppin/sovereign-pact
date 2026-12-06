@@ -1,5 +1,6 @@
 // The two 3×8 grids (§10.1), targeting shapes (§10.2) and the reach rules (§10.3).
 import type { Rng } from "../../../rng.ts";
+import { TERRAIN_BY_ID } from "../content.ts";
 import { TUNING } from "../tuning.ts";
 import { COLS, ROWS, type Battle, type Cell, type Combatant, type Side } from "./types.ts";
 
@@ -42,6 +43,8 @@ export function isFree(b: Battle, side: Side, col: number, row: number, size: [n
       if (!inGrid(cell)) return false;
       const there = unitAt(b, cell);
       if (there && there.id !== ignore) return false;
+      // A Standing Stone (terrain.ts): nothing stands there.
+      if (b.terrain?.some((g) => g.side === side && g.col === cell.col && g.row === cell.row && TERRAIN_BY_ID.get(g.id)?.solid)) return false;
     }
   }
   return true;

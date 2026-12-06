@@ -1,0 +1,24 @@
+{
+  "terrain": [
+    { "id": "mire", "name": "Mire", "glyph": "≈", "moveCt": 20, "weight": 3, "pools": ["drowned_marches", "hollow_wood", "beast_lands", "barrows"],
+      "text": "Black mud that holds the boots. Moving into it costs 20 more CT." },
+    { "id": "briar", "name": "Briar", "glyph": "♣", "evasion": 15, "weight": 3, "pools": ["hollow_wood", "beast_lands", "faceless_city", "barrows"],
+      "text": "Thorn and deadfall to crouch behind. Whoever stands here has 15 more Evasion against physical blows." },
+    { "id": "standing_stone", "name": "Standing Stone", "glyph": "▮", "solid": true, "blocksSight": true, "weight": 2, "pools": ["barrows", "shrine_of_six", "faceless_city", "apostate_court", "forge_ruins", "outer_dark"],
+      "text": "Nothing can stand here. No ranged attack or spell at one target reaches whoever stands behind it in its row." },
+    { "id": "leyline", "name": "Leyline", "glyph": "✶", "magicPct": 25, "weight": 2,
+      "text": "A seam of old power under the ground. Spells cast from here and spells that land here are 25% stronger." },
+    { "id": "embers", "name": "Embers", "glyph": "♨", "element": "fire", "elementPct": 25, "weight": 2, "pools": ["pit", "dragon_reaches", "forge_ruins"],
+      "text": "Ground still smouldering. Fire dealt from here and fire taken here are 25% stronger." },
+    { "id": "shallows", "name": "Shallows", "glyph": "~", "element": "water", "elementPct": 25, "weight": 2, "pools": ["drowned_marches", "deep_cold"],
+      "text": "Cold water to the shin. Water dealt from here and water taken here are 25% stronger." },
+    { "id": "scree", "name": "Scree", "glyph": "∴", "element": "earth", "elementPct": 25, "weight": 2, "pools": ["forge_ruins", "dragon_reaches", "beast_lands"],
+      "text": "Loose stone that shifts underfoot. Earth dealt from here and earth taken here are 25% stronger." },
+    { "id": "gale", "name": "Gale", "glyph": "≋", "element": "wind", "elementPct": 25, "weight": 2, "pools": ["dragon_reaches", "deep_cold", "beast_lands"],
+      "text": "A wind that never drops. Wind dealt from here and wind taken here are 25% stronger." },
+    { "id": "hallowed", "name": "Hallowed Ground", "glyph": "†", "element": "holy", "elementPct": 25, "weight": 2, "pools": ["shrine_of_six", "apostate_court"],
+      "text": "Someone prayed here once and was heard. Holy dealt from here and holy taken here are 25% stronger." },
+    { "id": "blight", "name": "Blight", "glyph": "✣", "element": "dark", "elementPct": 25, "weight": 2, "pools": ["barrows", "outer_dark", "hollow_wood", "pit"],
+      "text": "Soil gone grey and soft. Dark dealt from here and dark taken here are 25% stronger." }
+  ]
+}

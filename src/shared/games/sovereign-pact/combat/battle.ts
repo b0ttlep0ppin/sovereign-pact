@@ -13,11 +13,12 @@ import { keepParts, missingParts, offerParts, spendParts } from "./parts.ts";
 import { crescendo, playSong } from "./songs.ts";
 import { atCap, deathThroes, devour, hasRoom, openingSummons, raise, sacrifice, summon } from "./summons.ts";
 import { affinityMult, kindOf, knit, mend, offHandPct, offHandStrike, restore, strike } from "./damage.ts";
-import { hasStatus, isFree, standing } from "./grid.ts";
+import { hasStatus, isFree, shapeCells, standing } from "./grid.ts";
 import { kill } from "./injury.ts";
 import { cannotUseItem, itemAbility, spendItem } from "./items.ts";
 import { addStatus, endSongs, extraOf, meta, removeStatus, statusValue } from "./status.ts";
 import { CONSUMABLES } from "../content.ts";
+import { moveCt, scorch } from "./terrain.ts";
 import { cellOf, isSingle, resolveTargets, rushCol, singleTargets } from "./targets.ts";
 import { COLS, ROWS, type AbilityDef, type Battle, type Cell, type Combatant } from "./types.ts";
 
@@ -182,7 +183,8 @@ export function move(b: Battle, u: Combatant, col: number, row: number): void {
   }
   u.col = col;
   u.row = row;
-  u.ct = Math.max(0, u.ct - moveCost(u, cells));
+  // Mire and the like cost more to step into (terrain.ts).
+  u.ct = Math.max(0, u.ct - moveCost(u, cells) - moveCt(b, u, col, row));
   b.moved = true;
   b.events.push({ t: "move", unit: u.id, col, row });
 }
@@ -447,6 +449,8 @@ export function resolve(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef, at: C
     // off hand's power of the skill's (Josh 2026-12-05: Heavy Blow "applying both the hit penalty and granting the extra hit").
     if (u.offWeapon && followsOff(ab) && offHandPct(u) > 0 && !t.dead && !u.dead) offHandStrike(b, rng, u, t, ab);
   }
+  // A boss's elemental area ability leaves its ground where it landed (terrain.ts).
+  if (u.boss && ab.element && !isSingle(ab)) scorch(b, u, ab, shapeCells(ab.shape, homingOn !== undefined && targets[0] ? cellOf(targets[0]) : at, u));
   for (const t of targets) {
     // Grapple Line: pulled toward the gap if the cell is free.
     if (ab.pull && !t.dead && t.col > 0 && t.partOf === undefined && !b.units.some((o) => o.partOf === t.id) && isFree(b, t.side, Math.max(0, t.col - ab.pull), t.row, t.size, t.id)) {

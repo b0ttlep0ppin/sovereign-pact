@@ -30,6 +30,7 @@ import formsJson from "./content/forms.json" with { type: "json" };
 import projectsJson from "./content/projects.json" with { type: "json" };
 import summonsJson from "./content/summons.json" with { type: "json" };
 import hazardsJson from "./content/hazards.json" with { type: "json" };
+import terrainJson from "./content/terrain.json" with { type: "json" };
 import spritesJson from "./content/sprites/manifest.json" with { type: "json" };
 import sfxJson from "./content/audio/sfx.json" with { type: "json" };
 import heraldryJson from "./content/heraldry.json" with { type: "json" };
@@ -319,6 +320,26 @@ export interface HazardDef {
 
 export const HAZARDS = hazardsJson.hazards as unknown as readonly HazardDef[];
 export const HAZARD_BY_ID: ReadonlyMap<string, HazardDef> = new Map(HAZARDS.map((h) => [h.id, h]));
+
+/** Battle ground under a cell (Josh 2026-12-06, DECISIONS 12b): content/terrain.json. */
+export interface TerrainDef {
+  id: string;
+  name: string;
+  glyph: string;
+  weight: number;
+  pools?: string[];
+  moveCt?: number;
+  evasion?: number;
+  solid?: boolean;
+  blocksSight?: boolean;
+  magicPct?: number;
+  element?: Element;
+  elementPct?: number;
+  text: string;
+}
+
+export const TERRAIN = terrainJson.terrain as unknown as readonly TerrainDef[];
+export const TERRAIN_BY_ID: ReadonlyMap<string, TerrainDef> = new Map(TERRAIN.map((x) => [x.id, x]));
 
 /** The pack picture an enemy, boss, summon or hazard is drawn with (§14.11): content/sprites/manifest.json. */
 export interface SpriteDef {
