@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-05 (Josh, 10x): the off hand follows weapon skills; two weapons drawn
+- Josh: "dual wield should apply to things like heavy blow, applying both the hit penalty and but granting the extra hit." A dual wielder's off hand now follows any weapon skill aimed at one foe, as it follows the Attack: one blow per skill, at the off hand's share of the skill's power (50%, 80% with Dual Wield Mastery or Ambidextrous), with the off weapon's own accuracy and properties and the skill's crit, aim and effects. Reading: the "hit penalty" is the off hand's reduced power; spells, area skills (Cleave, Sweep), base-damage skills and shared-out blows (Hundred Fists) are left alone, and a multi-hit skill gets one off-hand blow, not one per hit.
+- Josh: "Can you add a second weapon when dual wielding to the sprite?" A weapon in the off hand is drawn too: mirrored into the other hand in the portrait, and in the side view a little lower and forward of the main one, behind the body and a shade darker, as the far hand. It moves with the main hand's swings; the LPC set has no separate off-hand animation.
+
 ## 2026-12-05 (Josh, 10w): Wards bring their birth House's yearly yields
 - Josh: "exchanging wards with traits like Deep Delvers should provide the house with the +4 iron per year, but not with the 'start with 10 iron' ... It should only apply once though, no matter how many deep delver scions you have. Same for all the passive resource income traits." At the Reckoning a House gains the `yield.*` of every trait its Wards' birth Houses hold (Deep Delvers, Forge-Born, Stonecutters, Keepers of the Vigil…), tithed like other income. Only the yield crosses over: no starting stores, mods or other effects.
 - Each trait counts once, however many Wards carry it or from however many Houses. Reading: a trait the host House has itself already yields, so a Ward with it adds nothing more ("only once, no matter how many Deep Delver Scions you have"). Lost Wards bring nothing. The stores' hover lists it as "Your Wards' Deep Delvers".
