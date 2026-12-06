@@ -11,7 +11,7 @@ import { namesTaken, rollRecruit } from "./generate.ts";
 import { year20 } from "./crisis.ts";
 import { give } from "./consumables.ts";
 import { BUILDING_BY_ID, HOUSE_TRAIT_BY_ID, ITEM_BASES } from "./content.ts";
-import { madeNamed, mintNamed, rollProps, stock } from "./items.ts";
+import { inCategory, madeNamed, mintNamed, rollProps, stock } from "./items.ts";
 import { itemName } from "./loot.ts";
 import { STATS, type House, type Person, type ScoreCategory, type SovState, type Stat } from "./state.ts";
 import { giveWard } from "./wards.ts";
@@ -84,6 +84,12 @@ export function applyEffects(s: SovState, effects: readonly TownEffect[], subjec
   }
 }
 
+/** The item bases an item effect rolls from: those in its categories, or any. */
+const basesOf = (of?: string[]) => {
+  const some = of ? ITEM_BASES.filter((b) => of.some((c) => inCategory(b, c))) : [];
+  return some.length ? some : ITEM_BASES;
+};
+
 /** What an event gives a House or takes from it outright: an item, consumables, a mark on the line, a building torn down or raised. */
 function bestow(s: SovState, e: TownEffect, i: number): void {
   const h = s.houses[i]!;
@@ -92,7 +98,7 @@ function bestow(s: SovState, e: TownEffect, i: number): void {
     const ilvl = Math.max(1, Math.ceil(year20(s) / 2));
     const item = named
       ? mintNamed(s, named, i, ilvl)
-      : withRng(s, (rng) => rollProps(rng, { id: s.nextId++, base: rng.pick(ITEM_BASES).id, tier: e.item!.tier ?? 3, ilvl, house: i }, { negativeChance: TUNING.loot.negativePct }));
+      : withRng(s, (rng) => rollProps(rng, { id: s.nextId++, base: rng.pick(basesOf(e.item!.of)).id, tier: e.item!.tier ?? 3, ilvl, house: i }, { negativeChance: TUNING.loot.negativePct }));
     stock(s, item);
     log(s, `House ${h.name} comes by ${named ? itemName(item) : `a ${itemName(item)}`}.`);
   }

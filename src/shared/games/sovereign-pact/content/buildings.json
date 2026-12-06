@@ -41,9 +41,10 @@
       "name": "Forge",
       "cost": "standard",
       "levels": ["Year order: craft a Common weapon or piece of armour.", "Year order: craft a Fine piece.", "Year order: forge a Masterwork with Wyrmbone."],
+      "picks": [{"id": "sword", "name": "Sword"}, {"id": "axe", "name": "Axe"}, {"id": "spear", "name": "Spear"}, {"id": "mace", "name": "Mace"}, {"id": "knife", "name": "Knife"}, {"id": "knuckles", "name": "Knuckles"}, {"id": "staff", "name": "Staff"}, {"id": "bow", "name": "Bow"}, {"id": "crossbow", "name": "Crossbow"}, {"id": "thrown", "name": "Throwing weapon"}, {"id": "shield", "name": "Shield"}, {"id": "light", "name": "Light armor"}, {"id": "medium", "name": "Medium armor"}, {"id": "heavy", "name": "Heavy armor"}],
       "orders": [
-        {"id": "craft", "level": 1, "name": "Craft a Common piece", "cost": {"iron": 15, "timber": 5}, "text": "A Common weapon or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 2}}]},
-        {"id": "masterwork", "level": 2, "name": "Craft a Fine piece", "cost": {"iron": 30, "stone": 10}, "text": "A Fine weapon or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 3}}]},
+        {"id": "craft", "level": 1, "name": "Craft a Common piece", "cost": {"iron": 15, "timber": 5}, "text": "A Common weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 2}}]},
+        {"id": "masterwork", "level": 2, "name": "Craft a Fine piece", "cost": {"iron": 30, "stone": 10}, "text": "A Fine weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 3}}]},
         {"id": "wyrmforge", "level": 3, "name": "Forge with Wyrmbone", "cost": {"iron": 30, "wyrmbone": 1}, "text": "A Masterwork, quenched in dragon marrow.", "effects": [{"item": {"tier": 4}}]}
       ]
     },
@@ -56,6 +57,18 @@
         {"id": "bombs", "level": 1, "name": "Pack firebombs", "cost": {"timber": 10, "iron": 5}, "text": "Two Firebombs for the stores.", "effects": [{"consumable": {"id": "firebomb", "n": 2}}]},
         {"id": "traps", "level": 2, "name": "Build traps", "cost": {"timber": 10, "iron": 10}, "text": "Two sets of Caltrops and a Net.", "effects": [{"consumable": {"id": "caltrops", "n": 2}}, {"consumable": {"id": "net", "n": 1}}]},
         {"id": "voidlamps", "level": 3, "name": "Grind Voidglass lenses", "cost": {"iron": 10, "voidglass": 1}, "text": "Two Lanterns and two Signal Flares that burn in any dark.", "effects": [{"consumable": {"id": "lantern", "n": 2}}, {"consumable": {"id": "signal_flare", "n": 2}}]}
+      ]
+    },
+    {
+      "id": "jeweler",
+      "name": "Jeweler",
+      "cost": "standard",
+      "levels": ["Year order: set a Common ring, amulet, charm or instrument, paid in Essence.", "Year order: set a Fine piece.", "Year order: set a Masterwork in Moonsilver."],
+      "picks": [{"id": "ring", "name": "Ring"}, {"id": "amulet", "name": "Amulet"}, {"id": "charm", "name": "Charm"}, {"id": "instrument", "name": "Instrument"}],
+      "orders": [
+        {"id": "set", "level": 1, "name": "Set a Common piece", "cost": {"essence": 4, "gold": 10}, "text": "A Common ring, amulet, charm or instrument, its properties rolled.", "effects": [{"item": {"tier": 2}}]},
+        {"id": "fine_setting", "level": 2, "name": "Set a Fine piece", "cost": {"essence": 8, "gold": 20}, "text": "A Fine ring, amulet, charm or instrument, its properties rolled.", "effects": [{"item": {"tier": 3}}]},
+        {"id": "moonsetting", "level": 3, "name": "Set in Moonsilver", "cost": {"essence": 8, "moonsilver": 1}, "text": "A Masterwork ring, amulet, charm or instrument, set in Moonsilver.", "effects": [{"item": {"tier": 4}}]}
       ]
     },
     {

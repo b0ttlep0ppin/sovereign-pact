@@ -372,9 +372,9 @@ export function applyMove(state: SovState, playerId: PlayerId, move: SovMove): M
     case "order": {
       if (s.phase !== "settlement") return fail("Orders are given in the Settlement Phase.");
       if (h.sealed) return fail("Unseal the Year first.");
-      const why = cannotOrder(s, house, move.building, move.order, move.person);
+      const why = cannotOrder(s, house, move.building, move.order, move.person, move.pick);
       if (why) return fail(why);
-      giveOrder(s, house, move.building, move.order, move.person);
+      giveOrder(s, house, move.building, move.order, move.person, move.pick);
       s.phaseMoves += 1;
       return { ok: true, state: s };
     }

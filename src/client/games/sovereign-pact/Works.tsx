@@ -132,6 +132,9 @@ function Orders({ building, orders, ordered, view, sendMove, canAct }: { buildin
   const defs = Content.BUILDING_BY_ID.get(building)?.orders ?? [];
   const scions = view.people.filter((p) => p.host === view.me && (p.status === "scion" || p.status === "retired"));
   const [who, setWho] = useState<number | undefined>(scions[0]?.id);
+  // An item order can be pointed at a category (Josh 2026-12-06): "" leaves it to chance among them all.
+  const picks = Content.BUILDING_BY_ID.get(building)?.picks;
+  const [pick, setPick] = useState("");
   return (
     <ul className="sp-orders" aria-label={`${Content.BUILDING_BY_ID.get(building)?.name ?? building} orders`}>
       {orders.map((o) => {
@@ -154,6 +157,18 @@ function Orders({ building, orders, ordered, view, sendMove, canAct }: { buildin
                   ))}
                 </select>
               </label>
+            ) : picks && def.effects.some((e) => e.item) ? (
+              <label className="sp-amount-row">
+                <span>Make</span>
+                <select value={pick} onChange={(e) => setPick(e.target.value)}>
+                  <option value="">Any</option>
+                  {picks.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
             ) : null}
             {/* Josh 2026-12-06 ("Is 'Axes by Torchlight' ... functioning?"): an order given, or one that can't be, says so
                 on the card rather than only in a greyed button's tooltip. */}
@@ -166,7 +181,7 @@ function Orders({ building, orders, ordered, view, sendMove, canAct }: { buildin
                   className="sp-button sp-button--quiet"
                   disabled={!canAct || !!o.why || (def.person && who === undefined)}
                   title={o.why ?? undefined}
-                  onClick={() => sendMove(def.person ? { type: "order", building, order: o.id, person: who! } : { type: "order", building, order: o.id })}
+                  onClick={() => sendMove({ type: "order", building, order: o.id, ...(def.person ? { person: who! } : {}), ...(picks && pick ? { pick } : {}) })}
                 >
                   Order
                 </button>

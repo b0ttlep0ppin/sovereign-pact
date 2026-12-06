@@ -119,6 +119,10 @@ describe("Year orders (Josh 2026-11-03: only Year orders)", () => {
     expect(within(forge).queryByText(/Craft a Fine piece/)).toBeNull();
     fireEvent.click(within(forge).getByRole("button", { name: "Order" }));
     expect(sendMove).toHaveBeenCalledWith({ type: "order", building: "forge", order: "craft" });
+    // Josh 2026-12-06: the Forge's piece can be pointed at a weapon type or an armor class.
+    fireEvent.change(within(forge).getByLabelText("Make"), { target: { value: "heavy" } });
+    fireEvent.click(within(forge).getByRole("button", { name: "Order" }));
+    expect(sendMove).toHaveBeenCalledWith({ type: "order", building: "forge", order: "craft", pick: "heavy" });
     const drill = screen.getByRole("list", { name: "Training Ground orders" });
     const mine = s.people.filter((p) => p.host === 0 && p.status === "scion");
     fireEvent.change(within(drill).getByLabelText("For"), { target: { value: String(mine[1]!.id) } });

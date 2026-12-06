@@ -244,6 +244,9 @@ export function suits(x: PropertyDef, b: ItemBase): boolean {
   }
 }
 
+/** Whether an item base falls under a pick (a Forge or Jeweler category): its id, its type or its armor class. */
+export const inCategory = (b: ItemBase, c: string): boolean => b.id === c || b.type === c || b.armor === c;
+
 /**
  * Whether two properties can't share a piece: the same one, two of a group, or two that pull one number opposite
  * ways (Josh 2026-12-06: "items shouldn't have conflicting stuff like this", of Warded: Wind beside Exposed: Wind).

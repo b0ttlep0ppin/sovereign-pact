@@ -488,6 +488,12 @@
               },
               "named": {
                 "$ref": "defs.schema.json#/definitions/id"
+              },
+              "of": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "defs.schema.json#/definitions/id" },
+                "description": "Rolled only from item bases whose id, type or armor class is listed."
               }
             },
             "description": "An item for the House: a named one if not yet made this campaign, else one rolled at the tier (default 3)."
