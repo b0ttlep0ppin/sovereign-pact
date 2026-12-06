@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-05 (implementation, 10y): Forge-Born's crafting discount takes hold
+- Josh asked whether Forge-Born's discount applies to "Craft a Common piece" and shows on the order. It did neither: `craftPct` was never read. It now takes 15% off every Year order that makes gear or consumables (the Forge's and the Workshop's), each material rounded, never below 1. The Construction tab's orders show the price the House pays, with the list price after it ("was ...") when they differ. Every other House trait and Seat economy key was checked and is read somewhere.
+
 ## 2026-12-05 (Josh, 10x): the off hand follows weapon skills; two weapons drawn
 - Josh: "dual wield should apply to things like heavy blow, applying both the hit penalty and but granting the extra hit." A dual wielder's off hand now follows any weapon skill aimed at one foe, as it follows the Attack: one blow per skill, at the off hand's share of the skill's power (50%, 80% with Dual Wield Mastery or Ambidextrous), with the off weapon's own accuracy and properties and the skill's crit, aim and effects. Reading: the "hit penalty" is the off hand's reduced power; spells, area skills (Cleave, Sweep), base-damage skills and shared-out blows (Hundred Fists) are left alone, and a multi-hit skill gets one off-hand blow, not one per hit.
 - Josh: "Can you add a second weapon when dual wielding to the sprite?" A weapon in the off hand is drawn too: mirrored into the other hand in the portrait, and in the side view a little lower and forward of the main one, behind the body and a shade darker, as the far hand. It moves with the main hand's swings; the LPC set has no separate off-hand animation.

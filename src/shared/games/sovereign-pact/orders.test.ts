@@ -86,3 +86,20 @@ describe("Year orders", () => {
     expect(error(s, "p1", { type: "order", building: "forge", order: "wyrmforge" })).toMatch(/1 Wyrmbone, and you have 0/);
   });
 });
+
+describe("Forge-Born's crafting discount (Josh 2026-12-05)", () => {
+  it("takes 15% off the Forge's and Workshop's orders, shows the lower price, and leaves other orders alone", () => {
+    let s = town();
+    s.houses[0]!.traits = ["forge_born"];
+    s.houses[0]!.buildings = { forge: 1, workshop: 1, farm: 1 };
+    const builds = g.view(s, "p1").mine!.builds;
+    const order = (b: string, o: string) => builds.find((x) => x.id === b)!.orders.find((x) => x.id === o)!;
+    // Craft a Common piece: 15 Iron and 5 Timber, less 15%.
+    expect(order("forge", "craft").cost).toEqual({ iron: 13, timber: 4 });
+    expect(order("workshop", "bombs").cost).toEqual({ timber: 9, iron: 4 });
+    expect(order("farm", "farm_nightshift").cost).toEqual({ gold: 10 });
+    s = move(s, "p1", { type: "order", building: "forge", order: "craft" });
+    expect(s.houses[0]!.stores.iron).toBe(87);
+    expect(s.houses[0]!.stores.timber).toBe(96);
+  });
+});
