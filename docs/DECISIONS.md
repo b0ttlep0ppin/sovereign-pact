@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (implementation, 11c): trait clauses that change a battle take hold
+- From the trait audit (Josh: "check all those sorts of things, like that traits actually do stuff"). Scion traits: Clumsy doubles what the off hand falls short of 100% (50% becomes 0, so no off-hand strike; with Ambidextrous 80% becomes 60%); Bleeder's timed Bleed lasts twice as long; Berserker +20% physical damage under 30% HP; Steady gives attackers no bonus while they charge; Cruel's Sanity damage +25%; Grafted's regrown arm takes only shrug results (boons still land); Beautiful is 50% likelier to be picked by column-weighted targeting.
+- House traits: Duelists +5% counter with a one-hand weapon; Steady Hands +3% crit with knives and ranged weapons; Tinkerer's Blood starts a Tinkerer with one Component, the one its recipes want most; Dicers rethrow one bad Cast Lots (4 or lower) a battle; Beastmasters' summons +15% HP and Forms last 20% longer; Hive-Touched summon one more each cast; Brittle Bones −1 step on arms and legs rolls; Light Sleepers act first when ambushed; Drunkards −10 accuracy for the first 200 ticks; Moon-Cursed Scions all know the Werewolf Form; Fae Changelings cannot wear heavy armor.
+- Readings: there is no darkness in battle, so Night-Eyed's "no accuracy penalty in darkness" means Blind costs them no accuracy. Grave-Touched's "no natural HP regeneration" means a Camp's rest mends none of their HP (draughts and spells still do). Iron Lungs' Gas is the Poison gas hazards inflict, which its Poison resist already covers. Clumsy's dropped thrown weapon waits: thrown off-hand weapons do not act in battle yet.
+
 ## 2026-12-05 (Josh, 11b): an ailment's harm is named, and sounds like itself
 - Josh: bleed "says 'suffers 1 teeth' should be '1 bleed' probably, also has 'sword slash' sound fx". Poison, Burn and Bleed each hurt on their own line ("suffers 3 Bleed"), with the ailment's mark in the log, no slash drawn, and their own sound: wet flesh for Bleed, the debuff sting for Poison, fire for Burn.
 

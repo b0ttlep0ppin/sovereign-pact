@@ -12,7 +12,7 @@ import { canShift, feralPick, graft, revert, shift } from "./forms.ts";
 import { keepParts, missingParts, offerParts, spendParts } from "./parts.ts";
 import { crescendo, playSong } from "./songs.ts";
 import { atCap, deathThroes, devour, hasRoom, openingSummons, raise, sacrifice, summon } from "./summons.ts";
-import { affinityMult, kindOf, knit, mend, offHandStrike, strike } from "./damage.ts";
+import { affinityMult, kindOf, knit, mend, offHandPct, offHandStrike, strike } from "./damage.ts";
 import { hasStatus, isFree, standing } from "./grid.ts";
 import { kill } from "./injury.ts";
 import { cannotUseItem, itemAbility, spendItem } from "./items.ts";
@@ -438,7 +438,7 @@ export function resolve(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef, at: C
     }
     // Dual wield: the off hand follows the Attack (§13.2), and a single-target weapon skill too, once, at the
     // off hand's power of the skill's (Josh 2026-12-05: Heavy Blow "applying both the hit penalty and granting the extra hit").
-    if (u.offWeapon && followsOff(ab) && !t.dead && !u.dead) offHandStrike(b, rng, u, t, ab);
+    if (u.offWeapon && followsOff(ab) && offHandPct(u) > 0 && !t.dead && !u.dead) offHandStrike(b, rng, u, t, ab);
   }
   for (const t of targets) {
     // Grapple Line: pulled toward the gap if the cell is free.

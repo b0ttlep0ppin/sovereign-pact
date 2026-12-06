@@ -1,18 +1,20 @@
 // Making combatants: a Scion from a Person with the §7.3 formulas in their Job (§12.3), an enemy from
 // its content at an expedition level with the §14.2 block, and a battle from both sides. Gear arrives
 // as the `weapon` and `armor` arguments until items exist.
-import { CHANGE_BY_ID, ENEMY_BY_ID, fromEnemySide, INJURY_BY_ID, TRAIT_BY_ID, type EnemyAbility, type EnemyDef } from "../content.ts";
+import { ACTIVE_BY_ID, CHANGE_BY_ID, ENEMY_BY_ID, fromEnemySide, INJURY_BY_ID, TRAIT_BY_ID, type EnemyAbility, type EnemyDef } from "../content.ts";
 import { jobStat, maxHp, maxMp, maxSanity } from "../formulas.ts";
 import { houseEffects } from "../houses.ts";
 import { gearTotals, UNARMED, type GearTotals } from "../items.ts";
 import { battleActives, freePassives, passiveMods, tarotMods } from "../progression.ts";
 import { ELEMENTS, LOCATIONS, type Element, type House, type Location, type Person, type SovState } from "../state.ts";
 import { TUNING } from "../tuning.ts";
+import { bestParts, PARTS } from "./parts.ts";
 import { FINALE } from "./songs.ts";
 import { meta } from "./status.ts";
 import type { AbilityDef, Battle, Combatant, GambitRule, Weapon } from "./types.ts";
 
 const F = TUNING.formulas;
+const WEREWOLF = "shift_werewolf";
 const C = TUNING.combat;
 
 export { UNARMED };
@@ -137,6 +139,11 @@ export function scionCombatant(p: Person, opts: ScionOpts): Combatant {
   if (mods.markedStart) statuses.push({ id: "marked", ticks: meta("marked").ticks });
   // Thick Skin and the like: `start.<status>` passives (§12.14).
   for (const k of Object.keys(mods)) if (k.startsWith("start.") && !statuses.some((s) => s.id === k.slice(6))) statuses.push({ id: k.slice(6), ticks: meta(k.slice(6)).ticks });
+  // Finale (§12.11) is an action the passive brings.
+  const known = o.abilities ?? battleActives(p);
+  // Moon-Cursed: every Scion of the House can take the werewolf's Form.
+  const moon = o.house && houseEffects(o.house).tags.includes("werewolf") && !known.some((a) => a.id === WEREWOLF) ? [ACTIVE_BY_ID.get(WEREWOLF)!] : [];
+  const abilities = [...known, ...moon, ...(mods.finale ? [FINALE] : [])];
   return {
     id: o.id,
     side: "party",
@@ -175,10 +182,11 @@ export function scionCombatant(p: Person, opts: ScionOpts): Combatant {
     immune: [],
     sanityTouch: 0,
     guard: (o.armor?.guard ?? 0) + (mods.guard ?? 0),
-    counter: (mods.counter ?? 0) + (weapon.counter ?? 0) + (fists ? (mods.unarmedCounter ?? 0) : 0),
+    counter: (mods.counter ?? 0) + (weapon.counter ?? 0) + (fists ? (mods.unarmedCounter ?? 0) : 0) + (weapon.hands === 1 && !fists && weapon.kind !== "natural" ? (mods.oneHandCounter ?? 0) : 0),
     steps: 0,
-    // Finale (§12.11) is an action the passive brings.
-    abilities: [...(o.abilities ?? battleActives(p)), ...(mods.finale ? [FINALE] : [])],
+    abilities,
+    // Tinkerer's Blood: a Tinkerer comes in with Components in hand, the ones their recipes want most.
+    ...(mods.startParts && mods.scavenge ? { parts: bestParts({ parts: [], abilities }, PARTS, mods.startParts) } : {}),
     gambits: o.gambits ?? p.gambits ?? [],
     cooldowns: {},
     // Slow to Wake (§5.7): a House's people may start behind the clock.

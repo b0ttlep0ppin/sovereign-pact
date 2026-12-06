@@ -85,6 +85,8 @@ export function injure(b: Battle, rng: Rng, u: Combatant, table: InjuryTableId, 
     if (again.total > r.total) r = { ...again, rerolled: r.roll };
   }
   let result = r.tooth ? r.result : capped(b, table, r.result, r.total);
+  // Grafted: the regrown limb takes no harm from the roll (a boon still lands).
+  if (u.mods[`spared.${r.table}`] && !result.boon) result = INJURY_TABLE_BY_ID.get(r.table)!.results.findLast((x) => !x.boon) ?? result;
   // The Last Rite (a Commons project): once in a Scion's life, a killing blow maims instead.
   const rite = table !== "sanity" && (result.death || result.mortal) && !!u.mods.lastRite && !u.flags.includes("last_rite");
   if (rite) {

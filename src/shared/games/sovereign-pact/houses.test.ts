@@ -38,6 +38,8 @@ describe("the House trait set (§5.7)", () => {
       /^ward\.(holy|dark|fire|water|earth|wind)$/,
       /^resist\.\w+$/,
       /^immune\.tipsy$/,
+      // The audit's battle clauses (DECISIONS 11c).
+      /^(oneHandCounter|knifeRangedCrit|startParts|diceReroll|summonHpPct|formTicksPct|summonExtra|armsSteps|legsSteps|wakeful|drunkAccuracy|nightEyed)$/,
     ];
     for (const t of HOUSE_TRAITS) {
       for (const key of Object.keys(t.mods ?? {})) expect(read.some((r) => r.test(key)), `${t.id}: ${key}`).toBe(true);

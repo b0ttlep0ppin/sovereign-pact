@@ -417,6 +417,8 @@ export const TUNING = {
     dualWield: { offPower: 50, mastery: 80 },
     /** Iron Fists with knuckles or claws on (Josh 2026-12-05): this share, %, of what it gives bare hands (level × 2) added to the weapon's power. */
     knucklesIronFistsPct: 50,
+    /** Drunkards (§5.7): their accuracy malus lasts this many ticks into a battle. */
+    drunkTicks: 200,
     /** Conjurer summons (§12.2): two bound at once (+1 with Legion), and their accuracy. */
     summons: { cap: 2, accuracy: 90 },
     jobs: { healCapPct: 50, lowHpBelow: 30, mirrorTp: 20, oneCutMult: 2, stillWaterPct: 20, graftTicks: 200, hybridTicks: 100 },
@@ -500,7 +502,7 @@ export const TUNING = {
     /** Damage-over-time per 50 ticks, % of max HP (§10.8); Bleed also takes Durability. */
     pulse: 50,
     /** Cast Lots and Double Down (§12.2, §12.7): a 2 adds CT to the next action; 3–4 and 9 move TP; 6 and 10 are until-next-turn bonuses; 7 and 8 restore %. A Double Down fizzles when the new roll is this much lower. */
-    dice: { snakeEyesCt: 25, tp: 10, evasion: 10, accuracy: 10, restorePct: 5, fizzleMargin: 4, maxDoubleDown: 3 },
+    dice: { snakeEyesCt: 25, tp: 10, evasion: 10, accuracy: 10, restorePct: 5, fizzleMargin: 4, maxDoubleDown: 3, badCast: 4 },
     /** Per-100-tick regeneration from passives (Meditation, Wellspring). */
     regenEvery: 100,
     /** A Scion's spell power at 1.0× is the power block at level ÷ this (party level 3L fights expedition level L, §14.2). */

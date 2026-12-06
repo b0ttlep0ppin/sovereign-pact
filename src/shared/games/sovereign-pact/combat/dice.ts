@@ -16,7 +16,13 @@ export const fizzleMargin = (u: Combatant): number => D.fizzleMargin + (u.mods.f
 
 /** Cast Lots: 2d6 at the start of a Gambler's turn and the total's effect (§12.7). */
 export function castLots(b: Battle, rng: Rng, u: Combatant): number {
-  const dice = throwDice(rng);
+  let dice = throwDice(rng);
+  // Dicers: once a battle, a bad cast (4 or lower) is thrown again.
+  if (dice[0] + dice[1] <= D.badCast && u.mods.diceReroll && !u.flags.includes("dicers_reroll")) {
+    u.flags.push("dicers_reroll");
+    b.events.push({ t: "lots", unit: u.id, total: dice[0] + dice[1], dice, cast: true });
+    dice = throwDice(rng);
+  }
   let total = dice[0] + dice[1];
   if (total === 2 && u.mods.weighted) total = 3;
   const floor = u.flags.indexOf("lots_floor7");
@@ -29,7 +35,7 @@ export function castLots(b: Battle, rng: Rng, u: Combatant): number {
   u.mods.lotsStreak = total >= 7 ? (u.mods.lotsStreak ?? 0) + 1 : 0;
   const pctOf = (max: number, p: number) => Math.round((max * p) / 100);
   if (total === 2) u.mods.nextActionCt = (u.mods.nextActionCt ?? 0) + D.snakeEyesCt;
-  else if (total <= 4) u.tp = Math.max(0, u.tp - D.tp);
+  else if (total <= D.badCast) u.tp = Math.max(0, u.tp - D.tp);
   else if (total === 6) u.mods["turn.evasion"] = D.evasion;
   else if (total === 7) u.hp = Math.min(u.maxHp, u.hp + pctOf(u.maxHp, D.restorePct));
   else if (total === 8) u.mp = Math.min(u.maxMp, u.mp + pctOf(u.maxMp, D.restorePct));

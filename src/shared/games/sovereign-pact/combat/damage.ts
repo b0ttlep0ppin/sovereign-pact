@@ -32,10 +32,14 @@ export function hitChance(u: Combatant, t: Combatant, ab: AbilityDef, b?: Battle
     if (hasStatus(t, "knockdown")) evasion += C.knockdownEvasion;
     if (hasStatus(t, "frozen")) evasion += C.frozenEvasion;
     const drill = reachOf(u, ab) !== "ranged" ? (u.mods.meleeAccuracy ?? 0) : (u.mods.rangedAccuracy ?? 0);
-    chance = u.weapon.acc + u.accuracy + (u.mods.accuracy ?? 0) + (u.mods["turn.accuracy"] ?? 0) + drill + (ab.accuracy ?? 0) + (b ? presence(b, u) : 0) - Math.max(0, evasion);
-    if (hasStatus(u, "blind")) chance += C.blind;
+    // Drunkards (§5.7): the first ticks of a battle are unsteady.
+    const drunk = b && b.tick < C.drunkTicks ? (u.mods.drunkAccuracy ?? 0) : 0;
+    chance = u.weapon.acc + u.accuracy + (u.mods.accuracy ?? 0) + (u.mods["turn.accuracy"] ?? 0) + drill + drunk + (ab.accuracy ?? 0) + (b ? presence(b, u) : 0) - Math.max(0, evasion);
+    // Night-Eyed: blindness, the dark, costs them no aim.
+    if (hasStatus(u, "blind") && !u.mods.nightEyed) chance += C.blind;
   }
-  if (t.charge) chance += C.chargingHitBonus;
+  // A charger is easier to hit, unless Steady.
+  if (t.charge && !t.mods.steadyCharge) chance += C.chargingHitBonus;
   return clamp(chance, C.hitClamp[0], C.hitClamp[1]);
 }
 
@@ -213,7 +217,9 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   const loaded = statusValue(u, "loaded_dice") ?? 0;
   if (loaded) removeStatus(b, u, "loaded_dice");
   const streak = u.mods.luckyStreak ? (u.mods.lotsStreak ?? 0) * u.mods.luckyStreak : 0;
-  let crit = rng.int(100) < C.crit.base + u.weapon.crit + (ab.crit ?? 0) + (u.mods.crit ?? 0) + loaded + streak + (loc === "head" ? C.crit.headBonus : 0);
+  // Steady Hands: crit up with knives and ranged weapons.
+  const steadyHands = u.weapon.kind === "knife" || u.weapon.reach === "ranged" ? (u.mods.knifeRangedCrit ?? 0) : 0;
+  let crit = rng.int(100) < C.crit.base + u.weapon.crit + (ab.crit ?? 0) + (u.mods.crit ?? 0) + steadyHands + loaded + streak + (loc === "head" ? C.crit.headBonus : 0);
   // Draw Cut: crit up on the first turn. Executioner: always a crit on the Marked.
   if (!crit && ab.critFirstTurn && u.turns <= 1) crit = rng.int(100) < ab.critFirstTurn;
   if (ab.critIfMarked && hasStatus(t, "marked")) crit = true;
@@ -251,6 +257,8 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   if (hasStatus(u, "enrage")) dmg *= pct(C.enrage);
   if (u.lastStand) dmg *= pct(C.lastStand.damage);
   if (physical) dmg *= pct(u.mods.physicalDamagePct ?? 0);
+  // Berserker: physical blows harder when badly hurt.
+  if (physical && u.mods.desperatePct && u.hp < (u.maxHp * TUNING.combat.jobs.lowHpBelow) / 100) dmg *= pct(u.mods.desperatePct);
   dmg *= pct(u.mods.damagePct ?? 0);
   if (physical) dmg *= pct(t.mods.physicalTakenPct ?? 0);
   dmg *= pct(t.mods.damageTakenPct ?? 0);
@@ -316,9 +324,11 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   return { hit: true, damage, loc, crit };
 }
 
-/** The off hand's power % for `u`: 50, 80 with Dual Wield Mastery, plus lasting mods (Ambidextrous, Clumsy). */
-export const offHandPct = (u: Combatant): number =>
-  Math.max(0, (u.mods.dualWieldMastery ? C.dualWield.mastery : C.dualWield.offPower) + (u.mods.offHandPct ?? 0));
+/** The off hand's power % for `u`: 50, 80 with Dual Wield Mastery (Ambidextrous), plus lasting mods; Clumsy doubles what it falls short of 100. */
+export const offHandPct = (u: Combatant): number => {
+  const base = u.mods.dualWieldMastery ? C.dualWield.mastery : C.dualWield.offPower;
+  return Math.max(0, 100 - (100 - base) * (u.mods.clumsy ? 2 : 1) + (u.mods.offHandPct ?? 0));
+};
 
 /** The off-hand blow after a basic Attack (§13.2): the second weapon's own power, accuracy and crit. */
 export function offHandStrike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: AbilityDef): HitResult {
@@ -444,7 +454,7 @@ function applyHit(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: AbilityDe
   const thralls = ab.sanityPerAdd ? ab.sanityPerAdd * b.units.filter((x) => !x.dead && x.side === u.side && x.tags.includes("add")).length : 0;
   // Calming Presence (§12.9): a Soothsayer beside the target softens the blow to the mind.
   const calm = b.units.some((o) => o.id !== t.id && o.side === t.side && o.mods.calmingPresence && !o.dead && !o.down && Math.abs(o.col - t.col) + Math.abs(o.row - t.row) === 1);
-  const sanity = Math.round(((ab.sanity ?? 0) + thralls + (ab.power > 0 ? u.sanityTouch : 0)) * pct(t.mods.sanityTakenPct ?? 0) * (calm ? pct(-C.soothsayer.calmPct) : 1));
+  const sanity = Math.round(((ab.sanity ?? 0) + thralls + (ab.power > 0 ? u.sanityTouch : 0)) * pct(t.mods.sanityTakenPct ?? 0) * pct(u.mods.sanityDealtPct ?? 0) * (calm ? pct(-C.soothsayer.calmPct) : 1));
   const sanityBefore = t.sanity;
   if (sanity > 0 && t.maxSanity > 0) {
     t.sanity = Math.max(0, t.sanity - sanity);

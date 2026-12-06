@@ -182,6 +182,8 @@ export function applyModifier(units: Combatant[], mod: Modifier | undefined): vo
   for (const u of units) {
     u.ct = u.side === ambusher ? E.ct.ambusher : E.ct.ambushed;
     if (mod === "ambush" && u.side === "enemy" && u.role === "lurker") u.ct = E.ct.lurkerAmbush;
+    // Light Sleepers: ambushed, they are up first.
+    if (mod === "ambush" && u.side === "party" && u.mods.wakeful) u.ct = E.ct.lurkerAmbush + 1;
   }
 }
 

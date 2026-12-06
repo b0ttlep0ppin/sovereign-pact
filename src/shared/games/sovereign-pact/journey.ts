@@ -20,6 +20,7 @@ import { bossLoot, cache, encounterLoot, openCache, shareOut } from "./loot.ts";
 import { battlePay, gainJp, gainXp, grown, xpAt } from "./progression.ts";
 import { LOCATIONS, lastingInjury, type Expedition, type LiveFight, type NodeKind, type Person, type SovState, type Then } from "./state.ts";
 import { devastate } from "./timeline.ts";
+import { houseEffects } from "./houses.ts";
 import { TUNING } from "./tuning.ts";
 import { creditWard } from "./wards.ts";
 import { lairOf, slay, tally, withLair } from "./hunt.ts";
@@ -190,7 +191,9 @@ function camp(s: SovState): void {
     if (c) {
       for (const loc of LOCATIONS) c.dur[loc] = Math.min(u.maxDur![loc], u.dur![loc] + Math.round((u.maxDur![loc] * J.camp.durabilityPct) / 100));
       c.broken = [];
-      if (c.hurt) c.hurt = Math.max(0, c.hurt - Math.round((u.maxHp * J.camp.hpPct) / 100)) || undefined;
+      // Grave-Touched blood does not knit by resting; draughts and spells still mend it.
+      const restless = houseEffects(s.houses[p.house]!).tags.includes("no_regen");
+      if (c.hurt && !restless) c.hurt = Math.max(0, c.hurt - Math.round((u.maxHp * J.camp.hpPct) / 100)) || undefined;
     }
     p.sanity = Math.min(u.maxSanity, p.sanity + Math.round((u.maxSanity * J.camp.sanityPct) / 100));
   }

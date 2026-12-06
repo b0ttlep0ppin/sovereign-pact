@@ -159,6 +159,8 @@ export function addStatus(b: Battle, u: Combatant, id: string, ticks?: number, e
   }
   const m = meta(id);
   const inst: StatusInst = { id, ticks: ticks ?? m.ticks, ...extra };
+  // Bleeder: their timed Bleed runs longer.
+  if (id === "bleed" && inst.ticks > 0 && u.mods.bleedTicksPct) inst.ticks = Math.round(inst.ticks * (1 + u.mods.bleedTicksPct / 100));
   const i = u.statuses.findIndex((s) => s.id === id);
   if (i >= 0) {
     const old = u.statuses[i]!;

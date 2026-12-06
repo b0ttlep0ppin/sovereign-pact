@@ -30,7 +30,7 @@ export function shift(b: Battle, u: Combatant, id: string): void {
   if (u.form) revert(b, u);
   const row = roomFor(b, u, def);
   if (row === undefined) throw new Error("no room for the Form");
-  u.form = { id, ends: b.tick + def.ticks + (u.mods.formTicks ?? 0), abilities: u.abilities, size: u.size, maxHp: u.maxHp, guard: u.guard };
+  u.form = { id, ends: b.tick + Math.round(def.ticks * (1 + (u.mods.formTicksPct ?? 0) / 100)) + (u.mods.formTicks ?? 0), abilities: u.abilities, size: u.size, maxHp: u.maxHp, guard: u.guard };
   u.abilities = [...def.abilities, ...tools(u.abilities)];
   u.row = row;
   if (def.size) u.size = [...def.size];
