@@ -121,7 +121,7 @@ export function income(s: SovState, h: House, material: string, n: number): void
   h.stores[material] = (h.stores[material] ?? 0) + n - tithe;
 }
 
-/** §8.10 step 1, the buildings' part: producers, the Shrine's Essence, the Mine's rare finds and the Vault's interest. */
+/** §8.10 step 1, the buildings' part: producers, the Shrine's Essence, the Mine's rare finds, the Vault's Gold and its interest. */
 export function produce(s: SovState): void {
   for (const [i, h] of s.houses.entries()) {
     // The Vault's interest is on the Gold held before this Reckoning's income, the Gold Mine's included.
@@ -136,5 +136,6 @@ export function produce(s: SovState): void {
       h.stores[rare] = (h.stores[rare] ?? 0) + 1;
     }
     if (levelOf(h, "vault") >= 2 && held > 0) h.gold += Math.floor((held * T.vaultInterestPct) / 100);
+    if (levelOf(h, "vault") >= 1) income(s, h, "gold", T.vaultGold[levelOf(h, "vault") - 1]!);
   }
 }

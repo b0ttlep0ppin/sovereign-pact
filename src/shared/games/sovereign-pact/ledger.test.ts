@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ledger, netOf } from "./ledger.ts";
 import type { SovState } from "./state.ts";
 import { calm, campaign } from "./testing.ts";
+import { TUNING } from "./tuning.ts";
 import { clone, reckoning } from "./year.ts";
 
 const KEYS = ["gold", "grain", "timber", "stone", "iron", "essence"];
@@ -37,6 +38,8 @@ describe("the Reckoning's forecast", () => {
     const lines = ledger(s, 0);
     expect(lines.grain!.map((l) => l.why)).toEqual(expect.arrayContaining([expect.stringMatching(/^Farm, level 2/), "The Commons' tithe", "Hosting the Granary"]));
     expect(ledger(s, 1).gold!.some((l) => l.why === "Vault interest")).toBe(true);
+    // The Vault's own Gold (Josh 2026-12-06), tithed like any income.
+    expect(ledger(s, 1).gold!.find((l) => l.why === "Vault, level 2")?.n).toBe(TUNING.town.vaultGold[1]);
     // The Gold Mine (Josh 2026-12-06): its Gold, tithed like any income.
     expect(ledger(s, 1).gold!.find((l) => l.why.startsWith("Gold Mine, level 2"))?.n).toBeGreaterThanOrEqual(14);
     expect(ledger(s, 2).gold!.some((l) => l.why === "Paying down Debt")).toBe(true);
