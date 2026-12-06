@@ -413,6 +413,12 @@ export const TUNING = {
     /** A one-hand weapon with the off hand empty (no shield, no second weapon): weapon power +%, first pass (Josh 2026-11-10: "maybe 25% more damage"). */
     freeHandPct: 25,
     /** Ravager and Sword Saint (§12.12–12.13): Hold Together's HP cap %, Iron Will's HP % threshold, Mirror Stance's TP per counter, One Cut's crit multiplier, Still Water's power %. */
+    /**
+     * A blow's damage varies by up to this %, either way (Josh 2026-12-06: "maybe -+ 10% for a standard weapon, could do
+     * somewhat more variance with certain weapon types, nothing too crazy"): `base` for spells, natural attacks and most
+     * weapons; heavy, swinging weapons and the crossbow's bolt by kind.
+     */
+    variance: { base: 10, axe: 15, mace: 15, crossbow: 15 } as Record<string, number>,
     /** Dual wield (§13.2): the off-hand hit's power %, and with Dual Wield Mastery. */
     dualWield: { offPower: 50, mastery: 80 },
     /** Iron Fists with knuckles or claws on (Josh 2026-12-05): this share, %, of what it gives bare hands (level × 2) added to the weapon's power. */

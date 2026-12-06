@@ -6,7 +6,7 @@
 import { offeringMods } from "./altar.ts";
 import { scionCombatant } from "./combat/build.ts";
 import { ATTACK } from "./combat/battle.ts";
-import { baseDamage, offHandPct } from "./combat/damage.ts";
+import { baseDamage, offHandPct, spreadOf } from "./combat/damage.ts";
 import { commonsMods } from "./commons.ts";
 import { gearTotals } from "./items.ts";
 import type { Location, Person, SovState } from "./state.ts";
@@ -30,6 +30,8 @@ export interface ScionSheet {
   /** An Attack's damage before the foe's armor and affinity, plain and as a crit; the off hand's too. */
   attack: number;
   attackCrit: number;
+  /** How far, %, either way one blow may stray from `attack` (Josh 2026-12-06). */
+  attackSpread: number;
   offHand?: number;
   /** Chance % to block a physical blow, and the armor that takes from each one. */
   guard: number;
@@ -71,6 +73,7 @@ export function sheetOf(s: SovState, p: Person): ScionSheet {
     critMult: Math.round(critMult * 100) / 100,
     attack,
     attackCrit: Math.round(baseDamage(u, ATTACK) * hitMult * critMult),
+    attackSpread: spreadOf(u, ATTACK),
     ...(offHand !== undefined ? { offHand } : {}),
     guard: u.guard + (m.shieldbearer && u.offhand === "shield" ? Math.floor(u.resilience / C.knight.shieldbearerDiv) : 0),
     defense: u.defense,

@@ -168,6 +168,12 @@ export interface StrikeOpts {
 }
 
 /** One hit of `ab` from `u` on `t`, through the whole pipeline. */
+/** How far, %, either way a blow's damage may stray: by weapon kind for a weapon hit, else the base (tuning `combat.variance`). */
+export function spreadOf(u: Combatant, ab: AbilityDef): number {
+  const V = TUNING.combat.variance;
+  return (isWeaponHit(ab) ? V[u.weapon.kind] : undefined) ?? V.base!;
+}
+
 export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: AbilityDef, opts: StrikeOpts = {}): HitResult {
   if (t.dead) return { hit: false, damage: 0 };
   // Interpose (§12.4): a Knight standing over this ally takes the foe's blow instead.
@@ -286,6 +292,9 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
       removeStatus(b, t, "frozen");
     }
   }
+  // Each blow lands a little harder or softer (Josh 2026-12-06), before armor takes its share.
+  const spread = spreadOf(u, ab);
+  if (spread && dmg > 0) dmg *= 1 + (rng.int(2 * spread + 1) - spread) / 100;
   if (physical) dmg -= t.defense * (1 - (u.weapon.armorPierce ?? 0) / 100);
   const immune = !!element && affinityMult(t, element) <= 0;
   let damage = ab.power === 0 || immune ? 0 : Math.max(1, Math.round(dmg));

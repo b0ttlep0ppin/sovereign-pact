@@ -244,13 +244,22 @@ export function suits(x: PropertyDef, b: ItemBase): boolean {
   }
 }
 
-/** Rolls `item`'s properties for its tier: weighted, no two of a group, values in their range. */
+/**
+ * Whether two properties can't share a piece: the same one, two of a group, or two that pull one number opposite
+ * ways (Josh 2026-12-06: "items shouldn't have conflicting stuff like this", of Warded: Wind beside Exposed: Wind).
+ */
+export function clashes(a: PropertyDef, b: PropertyDef): boolean {
+  if (a.id === b.id || (a.group && a.group === b.group)) return true;
+  return Object.entries(a.mods ?? {}).some(([k, v]) => (v ?? 0) * (b.mods?.[k] ?? 0) < 0);
+}
+
+/** Rolls `item`'s properties for its tier: weighted, no two that clash, values in their range. */
 export function rollProps(rng: Rng, item: Item, opts: RollOpts = {}): Item {
   const kinds = propertyKinds(item);
   const fits = (x: PropertyDef) => x.on.some((k) => kinds.includes(k)) && (x.minTier ?? 0) <= item.tier && suits(x, baseOf(item));
   const props: [string, number][] = [];
   const draw = (pool: readonly PropertyDef[]) => {
-    const open = pool.filter((x) => fits(x) && !props.some(([id]) => id === x.id || (x.group && PROPERTY_BY_ID.get(id)?.group === x.group)));
+    const open = pool.filter((x) => fits(x) && !props.some(([id]) => clashes(x, PROPERTY_BY_ID.get(id)!)));
     let roll = rng.int(open.reduce((n, x) => n + (x.weight ?? 10), 0));
     const pick = open.find((x) => (roll -= x.weight ?? 10) < 0);
     if (pick) props.push([pick.id, pick.roll ? pick.roll[0] + rng.int(pick.roll[1] - pick.roll[0] + 1) : 1]);
@@ -266,8 +275,8 @@ export function rollProps(rng: Rng, item: Item, opts: RollOpts = {}): Item {
 
 /**
  * One property more on `item` (an event's mark on gear, Josh 2026-11-03): a good one, a bad one, a
- * curse (which also marks it cursed), or a property by id. Only what fits the piece and is not already
- * there (nor another of its group); returns the property's id, or null if nothing fits.
+ * curse (which also marks it cursed), or a property by id. Only what fits the piece and clashes with
+ * nothing already there; returns the property's id, or null if nothing fits.
  */
 export function addProperty(rng: Rng, item: Item, kind: string): string | null {
   const kinds = propertyKinds(item);
@@ -275,7 +284,7 @@ export function addProperty(rng: Rng, item: Item, kind: string): string | null {
   const pool = PROPERTIES.filter((x) =>
     (kind === "good" ? !x.negative && !x.curse : kind === "bad" ? x.negative : kind === "curse" ? x.curse : x.id === kind) &&
     x.on.some((k) => kinds.includes(k)) &&
-    !props.some(([id]) => id === x.id || (x.group && PROPERTY_BY_ID.get(id)?.group === x.group)),
+    !props.some(([id]) => clashes(x, PROPERTY_BY_ID.get(id)!)),
   );
   if (!pool.length) return null;
   let roll = rng.int(pool.reduce((n, x) => n + (x.weight ?? 10), 0));
@@ -320,6 +329,7 @@ export function itemSheet(item: Item): { stats: ItemStat[]; notes: string[]; pro
     const w = weaponOf(item);
     stats.push({ key: "power", label: "Power", value: w.power }, { key: "acc", label: "Accuracy", value: w.acc, unit: "%" }, { key: "crit", label: "Crit", value: w.crit, unit: "%" });
     notes.push(`${w.hands === 2 ? "Two-handed" : "One-handed"}, ${w.reach === "ranged" ? "ranged: hits any foe from any rank" : w.reach === "reach" ? "reach: a rank further than a sword, and the foe behind the front one" : "melee"}`);
+    notes.push(`Each blow lands within ±${TUNING.combat.variance[w.kind] ?? TUNING.combat.variance.base}% of its damage`);
     if (w.counter) notes.push(`Counter +${w.counter}%`);
     if (w.armorPierce) notes.push(`Ignores ${w.armorPierce}% of armor`);
     if (w.tpGain) notes.push(`+${w.tpGain} TP on each hit`);

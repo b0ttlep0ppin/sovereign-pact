@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11h): a piece never rolls a property beside its opposite
+- Josh, of a Masterwork Helm with Warded: Wind and Exposed: Wind: "items shouldn't have conflicting stuff like this". Two properties clash when they are the same, share a group, or pull one number opposite ways (one raises a mod the other lowers); rolling and an event's added property both skip a clash. Today that keeps each Warded element apart from its Exposed twin and Warded: Holy from the Holy curse. Pieces already in a save keep what they have.
+
+## 2026-12-06 (Josh, 11g): every blow's damage varies a little
+- Josh: "Change damage rolls to have some small variance, maybe -+ 10% for a standard weapon, could do somewhat more variance with certain weapon types, nothing too crazy". Each blow's damage is multiplied by a whole-percent roll within **±10%**, or **±15%** for axes, maces and crossbows (`tuning.combat.variance`), after every other multiplier and before armor. Spells and natural attacks take the base ±10%. The item sheet names each weapon's spread, and More stats' Attack says the number shown is the average.
+
 ## 2026-12-06 (implementation, 11f): every Year order audited
 - Josh: "Is 'Axes by Torchlight' and 'Work Through the Dawn' orders functioning? Audit all of these to see they actually work". All 20 orders were given in a test and each does what its card says: the four night shifts (Farm, Lumber Camp, Quarry, Mine) pay 10 Gold for +10 of their resource at once, the Forge spends Wyrmbone for a Masterwork, the Vigil lowers Doom and lifts the four lowest Sanities, Surgery mends the oldest Moderate injury, and so on. A new test fails if any order ever changes nothing beyond its price.
 - What made them look broken: once given, an order only greyed its button, with the reason in a tooltip. The card now says "Given this Year", and an order that can't be given says why beside its button. Readings: Surgery's, the Vigil's and the Crypt's Sanity were always a share of the Scion's Sanity, as every event's is; their text now says "Sanity +10%" rather than "+10".

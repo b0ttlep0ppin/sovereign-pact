@@ -58,7 +58,7 @@ describe("the Minstrel", () => {
     expect(cannotUse(u, FINALE)).toBe("needs three songs");
     for (const layer of ["melody", "harmony", "chorus"]) resolve(b, createRng(1), u, ABILITY_SET_BY_JOB.get("minstrel")!.actives.find((a) => a.song?.layer === layer)!, cellOf(u));
     expect(cannotUse(u, FINALE)).toBeNull();
-    resolve(b, createRng(1), u, FINALE, cellOf(f));
+    resolve(b, createRng(2), u, FINALE, cellOf(f));
     expect(f.hp).toBeLessThan(9999);
     expect(g.hp).toBeLessThan(9999);
     expect(u.songs).toBeUndefined();
@@ -74,7 +74,7 @@ describe("the Tinkerer", () => {
     expect(f.hp).toBe(9999);
     expect(b.mines).toHaveLength(1);
     f.ct = 500;
-    advance(b, createRng(1));
+    advance(b, createRng(2));
     expect(f.hp).toBeLessThan(9999);
     expect(g.hp).toBeLessThan(9999);
     expect(far.hp).toBe(9999);

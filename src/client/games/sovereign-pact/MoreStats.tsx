@@ -22,7 +22,7 @@ export default function MoreStats({ sheet }: { sheet: Sheet }) {
     ["Spell accuracy", `${sheet.spellAccuracy}%`, "A spell's chance to land, from Sagacity."],
     ["Evasion", `${sheet.evasion}%`, "Taken from a physical blow's chance to hit them."],
     ["Crit", `${sheet.crit}%`, `A crit lands ×${sheet.critMult}; a blow to the head adds 10%.`],
-    ["Attack", `${sheet.attack}`, "An Attack's damage before the foe's armor and affinity."],
+    ["Attack", `${sheet.attack}`, `An Attack's average damage before the foe's armor and affinity; each blow strays up to ${sheet.attackSpread}% either way.`],
     ["Attack, crit", `${sheet.attackCrit}`, "The same blow as a crit."],
     ...(sheet.offHand !== undefined ? [["Off hand", `${sheet.offHand}`, "The second blade's blow after an Attack."] as [string, string, string]] : []),
     ["Block", `${sheet.guard}%`, "Chance to halve a physical blow."],
