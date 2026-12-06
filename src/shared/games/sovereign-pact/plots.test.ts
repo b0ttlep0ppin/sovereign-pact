@@ -1,5 +1,6 @@
 // Building plots (Josh 2026-12-06, DECISIONS 11p): a House builds only on its district's plots, and a Scion
 // can spend the Year clearing trees, fields, graves or rocks into another.
+import { TUNING } from "./tuning.ts";
 import { describe, expect, it } from "vitest";
 import { cannotAssign } from "./assign.ts";
 import { yearOfAssignments } from "./assign.ts";
@@ -42,8 +43,12 @@ describe("building plots", () => {
     if (recruit) expect(cannotAssign(s, 0, { person: recruit.id, to: "clear", at: String(tree) })).toMatch(/recruit/);
     s = move(s, { type: "assign", person: a!.id, to: "clear", at: String(tree) });
     expect(cannotAssign(s, 0, { person: b!.id, to: "clear", at: String(tree) })).toMatch(/no free slot/);
+    const timber = s.houses[0]!.stores.timber ?? 0;
     yearOfAssignments(s);
     expect(s.houses[0]!.cleared).toEqual([tree]);
+    // The felled trees go to the stores (Josh 2026-12-06).
+    expect(s.houses[0]!.stores.timber).toBe(timber + TUNING.assignments.clearYield.t!.timber!);
+    expect(s.log.at(-1)).toMatch(/clears the trees for House .*, and brings in 8 Timber\./);
     expect(s.assign[a!.id]).toBeUndefined();
     expect(plotsOf(s, 0)).toBe(9);
     expect(cannotBuild(s, 0, "vault")).toBeNull();

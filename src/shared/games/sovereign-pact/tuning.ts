@@ -212,6 +212,8 @@ export const TUNING = {
     mentorJp: 300,
     aloneJp: 150,
     studyJp: 150,
+    /** A cleared cell's yield, by what stood there (Josh 2026-12-06: "if you clear trees could get timber etc"). */
+    clearYield: { t: { timber: 8 }, f: { grain: 8 }, "^": { stone: 8 }, "+": { essence: 3 } } as Record<string, Record<string, number>>,
     /** Training Ground L2: students +50% JP. */
     tg2JpPct: 50,
     /** Output a worker adds to a producer (§8.3). */
