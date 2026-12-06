@@ -445,7 +445,9 @@ export interface ItemBase {
   armorPierce?: number;
   tpGain?: number;
   attackCost?: number;
-  /** Chance % to strike back at a melee blow that lands (spears, Josh 2026-12-02). */
+  /** % change to the CT of every ability its wielder uses (knives, Josh 2026-12-05). */
+  actionCtPct?: number;
+  /** Chance % to strike back at a melee blow that lands (swords, Josh 2026-12-05). */
   counter?: number;
   spellPct?: number;
   mpPct?: number;

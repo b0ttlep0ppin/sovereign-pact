@@ -269,9 +269,14 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = fa
   checkEnd(b);
 }
 
-/** An ability's CT before `paidCt`: its own, a song's, an Attack's by weapon (Frenzy: attacks cost less), else an action's. */
-const abilityCt = (u: Combatant, ab: AbilityDef): number =>
-  ab.cost ?? (ab.song ? (u.mods.songCt ?? C.cost.song) : ab.id === "attack" ? (u.weapon.attackCost ?? C.cost.action) + (u.mods.attackCt ?? 0) : C.cost.action);
+/**
+ * An ability's CT before `paidCt`: its own, a song's, an Attack's by weapon (Frenzy: attacks cost less), else an
+ * action's; a knife in hand takes 10% off any of them (Josh 2026-12-05).
+ */
+const abilityCt = (u: Combatant, ab: AbilityDef): number => {
+  const ct = ab.cost ?? (ab.song ? (u.mods.songCt ?? C.cost.song) : ab.id === "attack" ? (u.weapon.attackCost ?? C.cost.action) + (u.mods.attackCt ?? 0) : C.cost.action);
+  return u.weapon.actionCtPct ? Math.max(1, Math.round(ct * (1 + u.weapon.actionCtPct / 100))) : ct;
+};
 
 /** A charge's ticks; Quick Rites brings summons sooner (§12.15). */
 const chargeOf = (u: Combatant, ab: AbilityDef): number => Math.round(chargeTicks(u, ab.charge!) * (ab.summon ? 1 + (u.mods.summonChargePct ?? 0) / 100 : 1));

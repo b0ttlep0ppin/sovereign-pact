@@ -29,6 +29,7 @@
         "counter": { "type": "number", "minimum": 0, "maximum": 100 },
         "tpGain": { "type": "number" },
         "attackCost": { "type": "integer", "minimum": 10, "maximum": 200 },
+        "actionCtPct": { "type": "number", "minimum": -50, "maximum": 50, "description": "% change to the CT of every ability its wielder uses (knives -10)" },
         "spellPct": { "type": "number" },
         "mpPct": { "type": "number" },
         "guard": { "type": "number", "minimum": 0, "maximum": 100 },
