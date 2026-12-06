@@ -4,6 +4,7 @@
 // this seat last looked, each under the sigil of the House that chose it. Expeditions keep their own cards.
 import { Content, type SovView } from "@vibepulse/shared/games/sovereign-pact";
 import { useState } from "react";
+import ToldLine from "./ToldLine";
 import { Emblem } from "./Emblem";
 
 type Omen = SovView["omens"][number];
@@ -81,9 +82,7 @@ export default function Resolved({ view, fresh, onClose }: { view: SovView; fres
               {o.lines.length ? (
                 <ul className="sp-told__lines">
                   {o.lines.map((l, j) => (
-                    <li key={j} className={l.open ? undefined : "is-private"}>
-                      {l.text}
-                    </li>
+                    <ToldLine key={j} line={l} />
                   ))}
                 </ul>
               ) : (

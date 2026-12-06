@@ -201,17 +201,21 @@ describe("the effects (§9.4)", () => {
     expect(s.expedition!.result).toBe("retreated");
   });
 
-  it("rolls forced injuries, which wound but never kill (Josh 2026-12-06)", () => {
-    let wounded = 0;
-    for (let seed = 1; seed <= 40; seed++) {
+  it("rolls forced injuries, and the dead go to the Chronicle", () => {
+    let deaths = 0;
+    for (let seed = 1; seed <= 40 && !deaths; seed++) {
       const s = underway(1, card(), seed);
       const before = s.people.length;
       resolve(s, option("vote", { injury: "head" }, { injury: "body" }, { injury: "head" }));
-      expect(s.people.length).toBe(before);
-      expect(s.houses[0]!.chronicle.length).toBe(0);
-      wounded += s.people.filter((p) => p.injuries.length).length;
+      deaths = before - s.people.length;
+      expect(s.houses[0]!.chronicle.length).toBe(deaths);
+      // Each wound's d20 goes on the outcome card with its table (Josh 2026-12-06).
+      const rolls = s.expedition!.told!.parts.flatMap((x) => x.lines).flatMap((l) => (l.roll ? [l.roll] : []));
+      expect(rolls.length).toBeGreaterThan(0);
+      expect(rolls.every((r) => r.roll >= 1 && r.roll <= 20 && ["head", "body"].includes(r.table))).toBe(true);
+      expect(s.rolls).toBeUndefined();
     }
-    expect(wounded).toBeGreaterThan(0);
+    expect(deaths).toBeGreaterThan(0);
   });
 });
 

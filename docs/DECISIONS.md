@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12k): event wounds can kill again, and show their roll
+- Josh: "wounds from town events can kill just show the roll on the table as well". 12f's rule that an event's wound never kills is undone: the d20 lands where it lands. Each wound an event (on the road or in town) rolls now goes on its outcome card as a line, "Pavia's wound: 2 of 20 on the Head table. Skull crushed.", with the injury table drawn under it, worst to best, and the die's rung lit (client `ToldLine.tsx`, the battle's ladder look). The rolls pass from `befall` to `tell()` through `s.rolls`, which `snap()` opens and `tell()` clears, so it never outlives a move.
+
 ## 2026-12-06 (Josh, 12j): Draw Cut and Sheathe cost no TP
 - Josh: "for sword saint draw cut should just generate TP not cost TP since its first turn of combat, and it should also get the bonus if you use sheathe the previous turn, and sheathe should not cost TP just generate it". Draw Cut costs nothing and gains TP on a hit like the Attack; Sheathe costs nothing and still grants its 15 TP. Sheathe leaves a `sheathed` flag that the next turn's start turns into `turn.sheathed`, so Draw Cut's +50% crit holds on the first turn of the battle or the turn straight after a Sheathe, and lapses after that turn. Iaijutsu's free technique now falls on the first sword technique that costs TP.
 

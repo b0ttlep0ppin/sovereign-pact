@@ -718,3 +718,6 @@
 .sp-dealnotice strong { font: 400 1.15rem/1.1 var(--display); color: var(--gold, #d7b45a); }
 .sp-dealnotice p { margin: 0; }
 .sp-dealnotice small { color: var(--muted); }
+/* A wound's roll on its injury table, under its line (Josh 2026-12-06). */
+.sp-told__ladder { max-width: 320px; margin: 4px 0 2px; }
+.sp-told__lines li .sp-told__ladder li::marker { content: none; }

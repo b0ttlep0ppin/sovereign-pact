@@ -3,6 +3,7 @@
 // it alone. Each is a panel the House answers from; others see only that a House is deciding.
 import { Content, TUNING, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
 import { useState } from "react";
+import ToldLine from "./ToldLine";
 import { Emblem } from "./Emblem";
 import { toldTitle } from "./Resolved";
 import Amount from "./Amount";
@@ -203,9 +204,7 @@ function OmensTold({ view }: { view: SovView }) {
             {o.lines.length ? (
               <ul className="sp-told__lines">
                 {o.lines.map((l, j) => (
-                  <li key={j} className={l.open ? undefined : "is-private"}>
-                    {l.text}
-                  </li>
+                  <ToldLine key={j} line={l} />
                 ))}
               </ul>
             ) : (

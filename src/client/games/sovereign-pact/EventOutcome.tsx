@@ -3,6 +3,7 @@
 // made that this House may see. It opens once for each event; the last one closed is remembered.
 import { Content, type SovView } from "@vibepulse/shared/games/sovereign-pact";
 import { useState } from "react";
+import ToldLine from "./ToldLine";
 import { Named, subjectEnd } from "./Named";
 
 const SEEN_KEY = "sovereign-pact:told";
@@ -52,9 +53,7 @@ export default function EventOutcome({ view, onClose, toArms = false }: { view: 
             {p.lines.length ? (
               <ul className="sp-told__lines">
                 {p.lines.map((l, j) => (
-                  <li key={j} className={l.open ? undefined : "is-private"}>
-                    {l.text}
-                  </li>
+                  <ToldLine key={j} line={l} />
                 ))}
               </ul>
             ) : (
