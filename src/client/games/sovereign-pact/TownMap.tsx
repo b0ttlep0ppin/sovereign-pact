@@ -228,7 +228,8 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
               <small className="sp-map__sortie-text">
                 {chosen.text} {chosen.battles === 1 ? "One battle" : `${chosen.battles} battles`} in {Content.POOL_BY_ID.get(chosen.pool)?.name ?? chosen.pool}, a level easier than the Year's: {chosen.xp} XP and more for each won, {chosen.jp} JP if they come through
                 {chosen.rolls ? ", finds for your House" : ""}
-                {chosen.gold ? `, ${chosen.gold} Gold` : ""}. Injuries no worse than Moderate.
+                {chosen.gold ? `, ${chosen.gold} Gold` : ""}
+                {Object.entries(chosen.resources ?? {}).map(([k, n]) => `, ${n} ${k[0]!.toUpperCase()}${k.slice(1)}`).join("")}. Injuries no worse than Moderate.
               </small>
             </div>
           ) : (

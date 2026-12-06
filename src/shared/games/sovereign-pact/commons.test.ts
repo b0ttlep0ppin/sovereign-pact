@@ -49,7 +49,7 @@ describe("shared projects (§8.5)", () => {
     expect(view(s, "p2").commons.funds.granary!.by).toEqual([cost.gold! + 5, 0]);
     expect(s.houses[0]!.score.renown).toBe(Math.floor((cost.gold! + 5) / C.renownPer));
     expect(error(s, "p2", { type: "pledge", project: "granary", give: { gold: 10 } })).toMatch(/nothing the project still needs/);
-    s = move(s, "p2", { type: "pledge", project: "granary", give: { timber: 1000 } });
+    s = move(s, "p2", { type: "pledge", project: "granary", give: { timber: 1000, stone: 1000 } });
     expect(stillNeeded(s, "granary")).toEqual({});
     s = sealAll(s);
     expect(s.commons.built.granary).toBe(1);

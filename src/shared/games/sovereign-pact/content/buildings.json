@@ -6,7 +6,7 @@
       "cost": "standard",
       "levels": ["1 Mentor seat (2 students).", "2 Mentor seats; students +50% JP.", "3 Mentor seats; trained recruits promote at level 5."],
       "orders": [
-        {"id": "drill", "level": 1, "name": "Drill a Scion hard", "cost": {"iron": 8}, "person": true, "text": "One Scion trains with real blades all Year: +120 XP and +60 JP.", "effects": [{"scion": {"who": "champion", "xp": 120, "jp": 60}}]}
+        {"id": "drill", "level": 1, "name": "Drill a Scion hard", "cost": {"iron": 7}, "person": true, "text": "One Scion trains with real blades all Year: +120 XP and +60 JP.", "effects": [{"scion": {"who": "champion", "xp": 120, "jp": 60}}]}
       ]
     },
     {
@@ -15,7 +15,7 @@
       "cost": "standard",
       "levels": ["Insight 1.", "Insight 2.", "Insight 3; once a Year, peek one expedition event."],
       "orders": [
-        {"id": "copy", "level": 1, "name": "Copy the bestiary", "cost": {"timber": 10}, "text": "The scribes copy out what the expeditions saw: +2 Lore.", "effects": [{"score": {"lore": 2}}]}
+        {"id": "copy", "level": 1, "name": "Copy the bestiary", "cost": {"timber": 8}, "text": "The scribes copy out what the expeditions saw: +2 Lore.", "effects": [{"score": {"lore": 2}}]}
       ]
     },
     {
@@ -43,9 +43,9 @@
       "levels": ["Year order: craft a Common weapon or piece of armour.", "Year order: craft a Fine piece.", "Year order: forge a Masterwork with Wyrmbone."],
       "picks": [{"id": "sword", "name": "Sword"}, {"id": "axe", "name": "Axe"}, {"id": "spear", "name": "Spear"}, {"id": "mace", "name": "Mace"}, {"id": "knife", "name": "Knife"}, {"id": "knuckles", "name": "Knuckles"}, {"id": "staff", "name": "Staff"}, {"id": "bow", "name": "Bow"}, {"id": "crossbow", "name": "Crossbow"}, {"id": "thrown", "name": "Throwing weapon"}, {"id": "shield", "name": "Shield"}, {"id": "light", "name": "Light armor"}, {"id": "medium", "name": "Medium armor"}, {"id": "heavy", "name": "Heavy armor"}],
       "orders": [
-        {"id": "craft", "level": 1, "name": "Craft a Common piece", "cost": {"iron": 18}, "text": "A Common weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 2}}]},
-        {"id": "masterwork", "level": 2, "name": "Craft a Fine piece", "cost": {"iron": 35, "gold": 15}, "text": "A Fine weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 3}}]},
-        {"id": "wyrmforge", "level": 3, "name": "Forge with Wyrmbone", "cost": {"iron": 30, "wyrmbone": 1}, "text": "A Masterwork, quenched in dragon marrow.", "effects": [{"item": {"tier": 4}}]}
+        {"id": "craft", "level": 1, "name": "Craft a Common piece", "cost": {"iron": 16}, "text": "A Common weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 2}}]},
+        {"id": "masterwork", "level": 2, "name": "Craft a Fine piece", "cost": {"iron": 32, "gold": 15}, "text": "A Fine weapon, shield or piece of armour, its properties rolled.", "effects": [{"item": {"tier": 3}}]},
+        {"id": "wyrmforge", "level": 3, "name": "Forge with Wyrmbone", "cost": {"iron": 27, "wyrmbone": 1}, "text": "A Masterwork, quenched in dragon marrow.", "effects": [{"item": {"tier": 4}}]}
       ]
     },
     {
@@ -54,9 +54,9 @@
       "cost": "standard",
       "levels": ["Tinkerers start with +1 Component; Year order: pack Firebombs.", "Year order: build Caltrops and a Net.", "Year order: grind Voidglass into Lanterns and Signal Flares."],
       "orders": [
-        {"id": "bombs", "level": 1, "name": "Pack firebombs", "cost": {"timber": 10, "iron": 5}, "text": "Two Firebombs for the stores.", "effects": [{"consumable": {"id": "firebomb", "n": 2}}]},
-        {"id": "traps", "level": 2, "name": "Build traps", "cost": {"timber": 10, "iron": 10}, "text": "Two sets of Caltrops and a Net.", "effects": [{"consumable": {"id": "caltrops", "n": 2}}, {"consumable": {"id": "net", "n": 1}}]},
-        {"id": "voidlamps", "level": 3, "name": "Grind Voidglass lenses", "cost": {"iron": 10, "voidglass": 1}, "text": "Two Lanterns and two Signal Flares that burn in any dark.", "effects": [{"consumable": {"id": "lantern", "n": 2}}, {"consumable": {"id": "signal_flare", "n": 2}}]}
+        {"id": "bombs", "level": 1, "name": "Pack firebombs", "cost": {"timber": 8, "iron": 4}, "text": "Two Firebombs for the stores.", "effects": [{"consumable": {"id": "firebomb", "n": 2}}]},
+        {"id": "traps", "level": 2, "name": "Build traps", "cost": {"timber": 8, "iron": 8}, "text": "Two sets of Caltrops and a Net.", "effects": [{"consumable": {"id": "caltrops", "n": 2}}, {"consumable": {"id": "net", "n": 1}}]},
+        {"id": "voidlamps", "level": 3, "name": "Grind Voidglass lenses", "cost": {"iron": 9, "voidglass": 1}, "text": "Two Lanterns and two Signal Flares that burn in any dark.", "effects": [{"consumable": {"id": "lantern", "n": 2}}, {"consumable": {"id": "signal_flare", "n": 2}}]}
       ]
     },
     {
@@ -154,7 +154,7 @@
       "produces": "gold",
       "levels": ["+8 Gold per Year.", "+14 Gold per Year.", "+20 Gold per Year."],
       "orders": [
-        {"id": "gold_mine_deep_vein", "level": 1, "name": "Chase the deep vein", "cost": {"timber": 15, "grain": 10}, "text": "Shoring timber and fed diggers follow the seam down: +12 Gold.", "effects": [{"resources": {"gold": 12}}]}
+        {"id": "gold_mine_deep_vein", "level": 1, "name": "Chase the deep vein", "cost": {"timber": 8, "stone": 10, "grain": 10}, "text": "Timber and stone shore up the shaft, and fed diggers follow the seam down: +12 Gold.", "effects": [{"resources": {"gold": 12}}]}
       ]
     },
     {
@@ -172,7 +172,7 @@
       "cost": "standard",
       "levels": ["Preview next Year's settlement event category.", "Ambush events on expeditions: your Scions act first.", "Preview the exact event."],
       "orders": [
-        {"id": "fires", "level": 1, "name": "Light the signal fires", "cost": {"timber": 15}, "text": "Your tower burns all night over the city: Accord +2.", "effects": [{"accord": 2}]}
+        {"id": "fires", "level": 1, "name": "Light the signal fires", "cost": {"timber": 8, "stone": 8}, "text": "New stone braziers on your tower burn all night over the city: Accord +2.", "effects": [{"accord": 2}]}
       ]
     }
   ],

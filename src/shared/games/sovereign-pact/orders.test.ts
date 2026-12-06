@@ -52,7 +52,7 @@ describe("Year orders", () => {
     expect(error(s, "p1", { type: "order", building: "forge", order: "masterwork" })).toMatch(/at level 2/);
     const items = s.items.filter((i) => i.house === 0).length;
     s = move(s, "p1", { type: "order", building: "forge", order: "craft" });
-    expect(s.houses[0]!.stores.iron).toBe(82);
+    expect(s.houses[0]!.stores.iron).toBe(84);
     expect(s.houses[0]!.stores.timber).toBe(100);
     expect(s.items.filter((i) => i.house === 0)).toHaveLength(items + 1);
     expect(s.items.filter((i) => i.house === 0).at(-1)!.tier).toBe(2);
@@ -150,11 +150,11 @@ describe("Forge-Born's crafting discount (Josh 2026-12-05)", () => {
     const builds = g.view(s, "p1").mine!.builds;
     const order = (b: string, o: string) => builds.find((x) => x.id === b)!.orders.find((x) => x.id === o)!;
     // Craft a Common piece: 15 Iron and 5 Timber, less 15%.
-    expect(order("forge", "craft").cost).toEqual({ iron: 15 });
-    expect(order("workshop", "bombs").cost).toEqual({ timber: 9, iron: 4 });
+    expect(order("forge", "craft").cost).toEqual({ iron: 14 });
+    expect(order("workshop", "bombs").cost).toEqual({ timber: 7, iron: 3 });
     expect(order("farm", "farm_nightshift").cost).toEqual({ gold: 10 });
     s = move(s, "p1", { type: "order", building: "forge", order: "craft" });
-    expect(s.houses[0]!.stores.iron).toBe(85);
+    expect(s.houses[0]!.stores.iron).toBe(86);
     expect(s.houses[0]!.stores.timber).toBe(100);
   });
 });

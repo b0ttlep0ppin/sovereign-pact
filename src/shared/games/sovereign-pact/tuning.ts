@@ -154,9 +154,10 @@ export const TUNING = {
      * the Vault, Shrine and Crypt expensive. Implementation defaults beside it.
      */
     costs: {
-      cheap: [{ timber: 10, gold: 10 }, { timber: 20, stone: 10, gold: 25 }, { stone: 25, iron: 10, gold: 50 }],
-      standard: [{ timber: 20, gold: 20 }, { timber: 30, stone: 20, gold: 40 }, { stone: 40, iron: 20, gold: 80 }],
-      expensive: [{ timber: 30, stone: 10, gold: 40 }, { timber: 40, stone: 30, gold: 80 }, { stone: 60, iron: 30, essence: 10, gold: 150 }],
+      // Josh 2026-12-06 (DECISIONS 12f): "increase stone utilization, decrease timber a bit, cheapen iron usage slightly".
+      cheap: [{ timber: 8, stone: 4, gold: 10 }, { timber: 15, stone: 15, gold: 25 }, { stone: 30, iron: 8, gold: 50 }],
+      standard: [{ timber: 16, stone: 8, gold: 20 }, { timber: 24, stone: 25, gold: 40 }, { stone: 50, iron: 16, gold: 80 }],
+      expensive: [{ timber: 24, stone: 15, gold: 40 }, { timber: 32, stone: 40, gold: 80 }, { stone: 75, iron: 25, essence: 10, gold: 150 }],
     } as Record<"cheap" | "standard" | "expensive", readonly Partial<Record<"gold" | Material, number>>[]>,
     /** Builds or upgrades a House may start in a Year (§8.3), and one more for each Scion overseeing works. */
     buildsPerYear: 1,

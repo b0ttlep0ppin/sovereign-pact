@@ -9,6 +9,7 @@
       "xp": 30,
       "jp": 25,
       "rolls": 0,
+      "resources": {"grain": 10, "stone": 8},
       "score": {
         "valor": 1
       }
@@ -21,7 +22,8 @@
       "battles": 2,
       "xp": 35,
       "jp": 25,
-      "rolls": 1
+      "rolls": 1,
+      "resources": {"grain": 12, "timber": 6}
     },
     {
       "id": "escort_a_caravan",
@@ -42,7 +44,8 @@
       "battles": 2,
       "xp": 30,
       "jp": 25,
-      "rolls": 2
+      "rolls": 2,
+      "resources": {"iron": 12, "stone": 6}
     }
   ]
 }

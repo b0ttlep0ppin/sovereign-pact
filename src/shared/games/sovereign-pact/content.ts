@@ -911,6 +911,8 @@ export interface SortieDef {
   jp: number;
   rolls: number;
   gold?: number;
+  /** Materials to the House if the Sortie is won (Josh 2026-12-06: "maybe the other ones should give some resources as well"). */
+  resources?: Partial<Record<string, number>>;
   score?: Partial<Record<ScoreCategory, number>>;
 }
 export const SORTIES = sortiesJson.sorties as readonly SortieDef[];
