@@ -55,4 +55,14 @@ describe("a boss against a big party", () => {
     expect(BOSS_BY_ID.get("sahagin_chief")).toBeDefined();
     for (let seed = 1; seed <= 3; seed++) expect(simulate(bossBattle(seed, realParty(seed, 6, EIGHT), "sahagin_chief", 2)).outcome).toBeDefined();
   });
+
+  it("gives an Arcana alone against eight Scions a quarter more HP and a tenth more damage per Scion over four, and Quickens it", () => {
+    const boss = (b: Battle) => b.units.find((u) => u.enemy === "arcana_chariot")!;
+    const small = bossBattle(1, realParty(1, 6, BASELINE), "arcana_chariot", 3);
+    const big = bossBattle(1, realParty(1, 6, EIGHT), "arcana_chariot", 3);
+    expect(boss(big).maxHp).toBe(Math.round(boss(small).maxHp * (1 + (4 * P.soloHpPerScion) / 100)));
+    expect(boss(big).statuses).toContainEqual(expect.objectContaining({ id: "quickened", ticks: 0 }));
+    expect(boss(big).mods.damagePct ?? 0).toBe((boss(small).mods.damagePct ?? 0) + 4 * P.soloDamagePerScion);
+    expect(boss(small).statuses.some((x) => x.id === "quickened")).toBe(false);
+  });
 });

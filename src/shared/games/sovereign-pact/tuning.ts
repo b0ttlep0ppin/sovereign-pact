@@ -281,6 +281,7 @@ export const TUNING = {
    * The great Arcana in `hunts` also carry a Hunt card of their own: a card of their boss's pool from
    * `huntLevel` becomes that Arcana's Hunt `huntPct`% of the time, with the Arcana as its boss.
    */
+  /** An Arcana fights at the card's level or the top of the Year's band, whichever is higher (Josh 2026-12-06, DECISIONS 11y). */
   arcana: { basePct: 6, bearerPct: 30, huntLevel: 8, huntPct: 35, hunts: ["tower", "death", "world"] as string[] },
 
   /**
@@ -643,9 +644,11 @@ export const TUNING = {
       /**
        * Josh 2026-12-06 (DECISIONS 11l): a boss facing more than `over` Scions brings `addsMult` times each group of its
        * adds, has `hpPct`% more HP, calls one more wave when it is down to one add, and every `areaEvery`
-       * turns it and its adds reach for an area ability first (statuses before plain damage).
+       * turns it and its adds reach for an area ability first (statuses before plain damage). A boss with no
+       * adds (the Arcana) instead takes `soloHpPerScion`% more HP and `soloDamagePerScion`% more damage for each
+       * Scion over `over`, and is Quickened for the battle (Josh 2026-12-06, DECISIONS 11y: "8 person party just annihilated it").
        */
-      bigParty: { over: 4, addsMult: 1.5, hpPct: 25, areaEvery: 2 },
+      bigParty: { over: 4, addsMult: 1.5, hpPct: 25, areaEvery: 2, soloHpPerScion: 25, soloDamagePerScion: 10 },
     },
   },
 

@@ -59,19 +59,26 @@ export function bossBattle(seed: number, party: Combatant[], id: string, level: 
   const boss = enemyCombatant(def, { id: 101, level, col, row, ct: B.ct });
   boss.phase = 0;
   if (def.parts?.length) boss.mods.noMove = 1;
-  if (party.length > B.bigParty.over) bigger(boss);
+  const big = party.length > B.bigParty.over;
+  const solo = !def.adds?.length;
+  if (big) bigger(boss, solo ? (party.length - B.bigParty.over) * B.bigParty.soloHpPerScion : B.bigParty.hpPct);
   for (const u of party) u.ct = B.ct;
   const b = newBattle(seed, [...party, boss, ...partsOf(boss, def)]);
   for (const s of def.start ?? []) addStatus(b, boss, s.id, s.ticks);
+  // A boss alone against a big party acts twice as often, all battle, and hits harder for each Scion over (Josh 2026-12-06).
+  if (big && solo) {
+    addStatus(b, boss, "quickened", 0);
+    boss.mods.damagePct = (boss.mods.damagePct ?? 0) + (party.length - B.bigParty.over) * B.bigParty.soloDamagePerScion;
+  }
   for (const adds of def.adds ?? []) for (const u of spawnAdds(b, boss, adds, true)) u.ct = B.ct;
   b.events.push({ t: "say", unit: boss.id, line: "open" });
   return b;
 }
 
 /** A boss against a big party (more than `bigParty.over` Scions): more HP, and it remembers to bring more of everything. */
-function bigger(boss: Combatant): void {
+function bigger(boss: Combatant, hpPct: number = B.bigParty.hpPct): void {
   boss.mods.bigParty = 1;
-  boss.maxHp = Math.round(boss.maxHp * (1 + B.bigParty.hpPct / 100));
+  boss.maxHp = Math.round(boss.maxHp * (1 + hpPct / 100));
   boss.hp = boss.maxHp;
 }
 
