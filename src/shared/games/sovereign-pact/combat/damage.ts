@@ -229,8 +229,8 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   // Steady Hands: crit up with knives and ranged weapons.
   const steadyHands = u.weapon.kind === "knife" || u.weapon.reach === "ranged" ? (u.mods.knifeRangedCrit ?? 0) : 0;
   let crit = rng.int(100) < C.crit.base + u.weapon.crit + (ab.crit ?? 0) + (u.mods.crit ?? 0) + steadyHands + loaded + streak + (loc === "head" ? C.crit.headBonus : 0);
-  // Draw Cut: crit up on the first turn. Executioner: always a crit on the Marked.
-  if (!crit && ab.critFirstTurn && u.turns <= 1) crit = rng.int(100) < ab.critFirstTurn;
+  // Draw Cut: crit up on the first turn, or the turn after a Sheathe. Executioner: always a crit on the Marked.
+  if (!crit && ab.critFirstTurn && (u.turns <= 1 || u.mods["turn.sheathed"])) crit = rng.int(100) < ab.critFirstTurn;
   if (ab.critIfMarked && hasStatus(t, "marked")) crit = true;
   if (ab.critOnTwelve && u.flags.includes("lots_twelve")) crit = true;
   if (primed >= 0) {
