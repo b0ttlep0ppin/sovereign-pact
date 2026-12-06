@@ -15,6 +15,13 @@ describe("Seat districts (DECISIONS 8ai)", () => {
     }
   });
 
+  it("turns cleared ground into plots after the Seat's own, in the order cleared (DECISIONS 11p)", () => {
+    const L = layoutFor("chateau", 0, [0, 18]);
+    expect(L.plots.length).toBe(10);
+    expect(L.plots.slice(8)).toEqual([[1, 1], [4, 4]]);
+    expect(L.deco.some((d) => d.cell === 0 || d.cell === 18)).toBe(false);
+  });
+
   it("adds rows of plots when a House outgrows its Seat", () => {
     const L = layoutFor("keep", 12);
     expect(L.plots.length).toBeGreaterThanOrEqual(12);

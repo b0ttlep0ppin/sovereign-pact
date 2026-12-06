@@ -9,6 +9,7 @@ import { gainJp, gainXpUpTo } from "./progression.ts";
 import type { Assignment, AssignmentKind, JobId, Person, SovState } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 import { barred, changeOf } from "./change.ts";
+import { clearable } from "./plots.ts";
 
 const A = TUNING.assignments;
 
@@ -47,6 +48,9 @@ export function slots(s: SovState, house: number, to: AssignmentKind, where?: st
       return A.overseeSlots;
     case "work":
       return where && BUILDING_BY_ID.get(where)?.produces && lvl(s, house, where) ? 1 : 0;
+    case "clear":
+      // One person to a cell of scenery the House may still clear (plots.ts).
+      return where !== undefined && /^\d+$/.test(where) && clearable(s, house, Number(where)) ? 1 : 0;
   }
 }
 
@@ -66,9 +70,12 @@ export function lapse(s: SovState, house: number): void {
 /** The assignment a person holds, if it is still theirs to hold. */
 const holding = (s: SovState, p: Person): Assignment | undefined => (p.status === "lost" ? undefined : s.assign[p.id]);
 
+/** Assignments held at one place each (a producer, a cell to clear), counted place by place. */
+const placed = (to: AssignmentKind) => to === "work" || to === "clear";
+
 /** People of `house` holding `to` (at `where`), in roster order. */
 export function holders(s: SovState, house: number, to: AssignmentKind, where?: string): Person[] {
-  return s.people.filter((p) => p.host === house && holding(s, p)?.to === to && (to !== "work" || s.assign[p.id]!.at === where));
+  return s.people.filter((p) => p.host === house && holding(s, p)?.to === to && (!placed(to) || s.assign[p.id]!.at === where));
 }
 
 const students = (s: SovState, mentor: number) => s.people.filter((p) => holding(s, p)?.to === "train" && s.assign[p.id]!.mentor === mentor);
@@ -87,7 +94,8 @@ export function cannotAssign(s: SovState, house: number, m: AssignMove): string 
   if (m.to === "idle") return null;
   if (p.status === "recruit" && !["rest", "train", "work"].includes(m.to)) return "A recruit can only rest, train or work.";
   if (barred(p, m.to)) return `A ${changeOf(p)!.name} cannot take that assignment.`;
-  const same = (x: Assignment | undefined) => x?.to === m.to && (m.to !== "work" || x.at === m.at);
+  if (m.to === "clear" && !clearable(s, house, Number(m.at))) return "Choose trees, fields, graves or rocks in your own district.";
+  const same = (x: Assignment | undefined) => x?.to === m.to && (!placed(m.to) || x.at === m.at);
   if (!same(current) && holders(s, house, m.to, m.at).length >= slots(s, house, m.to, m.at)) return "There is no free slot for that.";
   if (m.to === "sortie") {
     if (p.status !== "scion" && p.status !== "retired") return "Only Scions and the Retired go on Sorties.";
@@ -109,7 +117,7 @@ export function assign(s: SovState, m: AssignMove): void {
     delete s.assign[m.person];
   } else {
     const a: Assignment = { to: m.to };
-    if (m.to === "work" || m.to === "sortie") a.at = m.at;
+    if (m.to === "work" || m.to === "sortie" || m.to === "clear") a.at = m.at;
     if (m.to === "train" && m.mentor !== undefined) Object.assign(a, { mentor: m.mentor, job: m.job });
     s.assign[m.person] = a;
     // One Sortie a House a Year (§6.11): choosing another sends everyone on it there instead.
@@ -191,6 +199,11 @@ export function yearOfAssignments(s: SovState): void {
     p.sanity = to === "chapel" ? max : Math.min(max, p.sanity + Math.ceil((max * pct) / 100));
     if (to === "train") p = train(s, p, a!, top[p.host]!);
     if (to === "study") p = jpFor(s, p, A.studyJp);
+    // A Year spent clearing ground leaves a plot where the trees or rocks stood, and the task done.
+    if (to === "clear") {
+      (s.houses[p.host]!.cleared ??= []).push(Number(a!.at));
+      delete s.assign[p.id];
+    }
     if (built(s, "university") && p.status === "scion") p = jpFor(s, p, TUNING.commons.universityJp);
     s.people[i] = p;
   }

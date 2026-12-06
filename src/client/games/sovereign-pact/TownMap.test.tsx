@@ -57,6 +57,24 @@ describe("the Town Map (§15.6)", () => {
     expect(sendMove).toHaveBeenCalledWith({ type: "assign", person: mine.id, to: "guard" });
   });
 
+  it("sets a Scion to clear the House's own trees into a plot, and counts its plots (Josh 2026-12-06)", () => {
+    const { s } = town();
+    s.houses[0]!.seat = "chateau";
+    s.houses[1]!.seat = "chateau";
+    const view = g.view(s, s.players[0]!);
+    const sendMove = vi.fn();
+    render(<TownMap view={view} sendMove={sendMove} canAssign />);
+    const seat = screen.getByLabelText(`House ${view.houses[0]!.name}'s Seat`);
+    expect(seat.textContent).toMatch(/of 8 plots/);
+    // Only the viewer's own district offers its scenery.
+    expect(screen.getAllByLabelText("Trees to clear").every((x) => seat.contains(x))).toBe(true);
+    const mine = view.people.find((p) => p.host === view.me && p.status === "scion" && view.people.filter((q) => q.name === p.name).length === 1)!;
+    fireEvent.click(screen.getAllByTitle(new RegExp(`^${mine.name}`))[0]!);
+    fireEvent.click(screen.getAllByLabelText("Trees to clear")[0]!);
+    expect(sendMove).toHaveBeenCalledWith({ type: "assign", person: mine.id, to: "clear", at: "0" });
+    expect(placeOf({ to: "clear", at: "0" })).toEqual({ kind: "clear", cell: 0 });
+  });
+
   it("reads each building as the assignment it holds, and places chits back by it", () => {
     const { view } = town();
     const p = view.people.find((x) => x.host === view.me)!;

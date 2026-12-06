@@ -623,6 +623,8 @@ Unassigned Scions idle (Sanity +10% only). A Scion on the expedition still gets 
 
 ### 8.4 House buildings (3 levels each, built in the House's district) [DECIDED list as a starting point]
 
+[DECIDED, Josh 2026-12-06] **Plots.** Each building stands on a plot of the House's district: its Seat's layout gives 8, and a new building needs a free one (upgrades stand where they are). A Scion or Retired given the **Clear ground** assignment on a square of trees, fields, graves or rocks spends the Year on it; at the Reckoning that square is a plot. Walls, water and the hall cannot be cleared. One person to a square.
+
 | Building | L1 | L2 | L3 |
 |---|---|---|---|
 | **Training Ground** | 1 Mentor seat (2 students) | 2 Mentor seats; students +50% JP | 3 seats; trained recruits promote at level 5 |

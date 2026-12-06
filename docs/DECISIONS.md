@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11p): plots limit building; Scions clear ground for more
+- Josh: "Scions should be able to clear the occupied squares in house layouts (such as trees) in order to get more slots to build on, but it just takes their time for the year". Asked whether plots should limit building at all (until now the map just added rows); Josh chose "Plots limit it; clear scenery for more".
+- The Seat layouts moved into content (`seats.json` `layout`) so the rules can count them (`plots.ts`). A House holds its layout's 8 plots plus the cells it has cleared (`House.cleared`, public on the map). A new building needs a free plot ("Every plot is taken. Set a Scion to clear ground in your district for another."); upgrades and buildings already standing are untouched, so an older campaign with more than 8 keeps them.
+- The `clear` assignment (Scions and the Retired, not recruits) names a cell of trees, fields, graves or rocks; one person to a cell. At the Reckoning the cell becomes a plot (after the Seat's own, in the order cleared) and the person's assignment ends. On the Town Map the House's own clearable scenery is a drop target, and its header reads "7 of 8 plots". A bot out of plots with more to build sets one Scion (not one kept for the expedition) to clearing. SPEC §8.4.
+
 ## 2026-12-06 (Josh, 11o): Mana Font costs 1 passive point; nothing moves under a battle
 - Josh: "make mana font 1 passive point and wellspring 2 points". Mana Font (Magus, MP +2 per 100 ticks) now costs 1 point; Wellspring (Soothsayer, MP +5) already cost 2.
 - Josh: "little bit of frame loss in sortie battles". A Sortie's battle plays over the Town Map, whose torn crown kept some seventy SVG animations running behind the fight (profiled: the browser's own work fell from about 1.9 s to 0.9 s per 12 s of battle once they stopped). While a battle is open, every animation outside it is paused (`.sp.is-battling`); they resume when it closes.

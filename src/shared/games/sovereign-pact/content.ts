@@ -66,6 +66,8 @@ export interface SeatStyle {
   /** One advantage and one drawback, in plain words (DECISIONS 8ah). */
   pro: string;
   con: string;
+  /** Its district on the Town Map (plots.ts): a string per row. */
+  layout?: string[];
   /** What the House starts with when the Pact is sworn. */
   start?: { buildings?: Record<string, number>; recruits?: number };
   /** Battle mods and economy knobs, read like a House trait's. */
