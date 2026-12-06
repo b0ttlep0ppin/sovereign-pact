@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12a): Scylla brings the undertow from the start
+- Josh: "bosses may be depending on generating TP too much so they aren't getting to cast their big abilities? Scylla over here for example is kinda chilling". No boss spends or waits on TP; their gambits run on turn counts and phases. Scylla was the one regular boss whose first phase held none of her big moves: the Undertow came only below half HP and only while submerged, so a party that burst her past half barely saw it. Now every third turn of her first phase the Undertow (charged, telegraphed) rises through one column, Front, then Middle, then Back. Her second phase is unchanged. An audit of all 53 bosses found no other whose opening phase lacks an area, charged or heavy ability (the Cursed King's first form is a duel by design; the End Ruler opens with its Decree).
+
 ## 2026-12-06 (Josh, 11z): CT on the party cards; numbers for what seeps back
 - Josh: "theres a little room to the right of durability for a 'CT: ' label in the party screen". Each frame's vitals carry the unit's CT, and each Scion's card shows "CT: n" beside the Durability figure.
 - Josh: "MP Regen should pop up over your head, or HP ticks, including when you defend or a song processes". MP, TP and Sanity given back without a spell (Meditation and the other per-100 passives, MP/TP Regen, Chorus songs, Attuned and Resolute, Quiet Mind on Defend, Mana-thirst, a restoring spell) are a `restore` event: a "+3 MP" (blue), "+5 TP" (amber) or "+2 San" (lilac) over the head and a log line. HP ticks already popped as heals. A Defend pops "Defend" over the defender.

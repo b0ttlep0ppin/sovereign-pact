@@ -19,6 +19,9 @@
     {"id": "undertow_b", "shape": "column:B", "side": "player", "power": 1.2, "kind": "magic", "element": "water", "charge": 40, "telegraph": true}
   ],
   "gambits": [
+    {"if": "turn%9==3", "do": "undertow_f"},
+    {"if": "turn%9==6", "do": "undertow_m"},
+    {"if": "turn%9==0", "do": "undertow_b"},
     {"if": "adds>=1 && turn%3==1", "do": "kelp_ward"},
     {"if": "turn%3==2", "do": "tidal_pull", "target": "back_random"},
     {"do": "tentacle_lash", "target": "column_weighted"}
@@ -36,6 +39,6 @@
   "bestiary": {
     "lore": "Six dogs' heads and a woman's voice, at the narrows where the Marches meet the black lake.",
     "weakness": "Wind. Kill her Kelpies and her kelp ward fails; nothing reaches her while she is under.",
-    "pattern": "Lashes two columns deep and drags a Back Scion to the Front every third turn; while a Kelpie lives she wards herself. At half she dives, untouchable for two turns, and the undertow comes up through one column after another."
+    "pattern": "Lashes two columns deep and drags a Back Scion to the Front; every third turn the undertow comes up through one column, Front, then Middle, then Back; while a Kelpie lives she wards herself. At half she dives, untouchable for two turns, and the undertow comes faster."
   }
 }
