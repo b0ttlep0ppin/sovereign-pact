@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12m): a step after starting a charge
+- Josh: "if using an ability with a charge time you don't get a chance to 'move' after wards", then chose "Allow one step after starting" over keeping SPEC §10.5's "cannot Move" while charging. A commanded Scion who begins a charged ability without having moved keeps the turn and may step, as after any action (10l); the ability stays aimed at the cell chosen (homing ones still follow their target). Once the turn ends they cannot move again until it lands. Gambits still move only before acting.
+
+## 2026-12-06 (Josh, 12l): Twin Cast, Counter Arrow, Counter Magic
+- Josh: "investigate adding a 'chance to twin cast' passive, and a 'counter spell' passive and 'counter arrow' passive, put twin cast on abjurer counter arrow on sword saint and counter spell on ravager". Each is a 2-point, 250 JP passive at 25% (first pass).
+  - Twin Cast (Abjurer): a spell paid for with MP (not a summon, Form or song) may go off again for free. A single-target echo turns to another target it can reach, one still without the spell's first status if there is one, else the same target; an area echo lands on the same cells. Charged spells echo when they land.
+  - Counter Arrow (Sword Saint): a ranged physical hit that does damage has a 25% chance to be answered with an Attack on the shooter, wherever they stand.
+  - Counter Magic (Ravager): the same for a damaging magic hit. Named so, not "Counter Spell", because the Abjurer already has Counterspell (a Dispel on an ally targeted by a spell); Josh may rename it.
+  - A new battle event `passive` puts the passive's name over the unit's head and in the log.
+
 ## 2026-12-06 (Josh, 12k): event wounds can kill again, and show their roll
 - Josh: "wounds from town events can kill just show the roll on the table as well". 12f's rule that an event's wound never kills is undone: the d20 lands where it lands. Each wound an event (on the road or in town) rolls now goes on its outcome card as a line, "Pavia's wound: 2 of 20 on the Head table. Skull crushed.", with the injury table drawn under it, worst to best, and the die's rung lit (client `ToldLine.tsx`, the battle's ladder look). The rolls pass from `befall` to `tell()` through `s.rolls`, which `snap()` opens and `tell()` clears, so it never outlives a move.
 

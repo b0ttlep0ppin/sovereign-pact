@@ -16,6 +16,7 @@
     {"id": "sword_focus", "name": "Sword Focus", "points": 2, "jp": 200, "text": "TP gain +25% with a sword.", "mods": {"swordTpPct": 25}},
     {"id": "breath_of_steel", "name": "Breath of Steel", "points": 2, "jp": 200, "text": "Sword techniques' MP buffs last +100 ticks.", "mods": {"buffTicks": 100}},
     {"id": "one_cut", "name": "One Cut", "points": 3, "jp": 300, "text": "Crits deal double damage with a two-handed sword.", "mods": {"oneCut": 1}},
+    {"id": "counter_arrow", "name": "Counter Arrow", "points": 2, "jp": 250, "text": "When a ranged attack hits you, a 25% chance to strike back at the shooter.", "mods": {"counterArrow": 25}},
     {"id": "serene", "name": "Serene", "points": 1, "jp": 100, "text": "Sanity loss −25%.", "mods": {"sanityTakenPct": -25}}
   ]
 }

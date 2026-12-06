@@ -21,6 +21,7 @@
     {"id": "lasting_wards", "name": "Lasting Wards", "points": 2, "jp": 200, "text": "Buffs you cast last +100 ticks.", "mods": {"buffTicks": 100}},
     {"id": "counterspell", "name": "Counterspell", "points": 3, "jp": 300, "text": "When an adjacent ally is targeted by a spell, a 25% chance to Dispel it.", "mods": {"counterspell": 25}},
     {"id": "thick_skin", "name": "Thick Skin", "points": 1, "jp": 100, "text": "Shell on self at battle start.", "mods": {"start.shell": 1}},
+    {"id": "twin_cast", "name": "Twin Cast", "points": 2, "jp": 250, "text": "A spell you pay MP for has a 25% chance to go off again for free; a single-target one lands on another target, one without its effect first.", "mods": {"twinCast": 25}},
     {"id": "ward_sense", "name": "Ward-Sense", "points": 1, "jp": 100, "text": "Enemy buffs are shown with their remaining ticks.", "mods": {"wardSense": 1}}
   ]
 }

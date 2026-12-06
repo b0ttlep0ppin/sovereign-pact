@@ -332,6 +332,14 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   if (t.dead && ab.refundTp) u.tp = Math.min(C.tp.max, u.tp + ab.refundTp);
   if (ab.tpOnHit) u.tp = Math.min(C.tp.max, u.tp + ab.tpOnHit);
   if (physical && damage > 0 && isMelee(u, ab)) afterMeleeHit(b, rng, u, t, damage, opts);
+  // Counter Arrow and Counter Magic (Josh 2026-12-06): a shot or a spell answered with an Attack on whoever sent it.
+  if (damage > 0 && !opts.counter && !t.dead && !t.down && !u.dead && !u.down) {
+    const [name, chance] = physical && !isMelee(u, ab) ? ["Counter Arrow", t.mods.counterArrow ?? 0] : kindOf(ab) === "magic" ? ["Counter Magic", t.mods.counterMagic ?? 0] : ["", 0];
+    if (chance && rng.int(100) < chance) {
+      b.events.push({ t: "passive", unit: t.id, name });
+      strike(b, rng, t, u, COUNTER, { counter: true });
+    }
+  }
   // Turrets follow an ally's physical hit on a Marked target (§12.16).
   if (physical && !opts.counter && !opts.followUp && !t.dead && hasStatus(t, "marked"))
     for (const o of b.units) if (o.summon === "turret" && o.side === u.side && !o.dead && !t.dead) strike(b, rng, o, t, TURRET_SHOT, { followUp: true, counter: true });
