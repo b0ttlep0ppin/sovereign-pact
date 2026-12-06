@@ -12,6 +12,8 @@ import { withRng } from "./year.ts";
 
 export type Cost = Partial<Record<"gold" | Material, number>>;
 
+import { plotsOf, plotsTaken } from "./plots.ts";
+
 const T = TUNING.town;
 
 export const levelOf = (h: House, building: string): number => h.buildings[building] ?? 0;
@@ -75,6 +77,8 @@ export function cannotBuild(s: SovState, house: number, building: string): strin
       : "Your masons are busy until the Year ends.";
   const cost = buildCost(building, levelOf(h, building) + 1);
   if (!cost) return "That building is already at its highest level.";
+  // A new building needs a plot (Josh 2026-12-06); an upgrade stands where it is.
+  if (!levelOf(h, building) && plotsTaken(h) >= plotsOf(s, house)) return "Every plot is taken. Set a Scion to clear ground in your district for another.";
   if (!has(h, cost)) return "You cannot pay for it.";
   return null;
 }

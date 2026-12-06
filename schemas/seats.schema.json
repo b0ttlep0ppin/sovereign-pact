@@ -21,6 +21,7 @@
           "flavor": { "type": "string", "minLength": 1 },
           "pro": { "type": "string", "minLength": 1, "description": "The advantage, in plain words" },
           "con": { "type": "string", "minLength": 1, "description": "The drawback, in plain words" },
+          "layout": { "type": "array", "minItems": 2, "items": { "type": "string", "pattern": "^[#0-9wtf+^~]+$" }, "description": "Its district on the Town Map, a string per row: # the hall, a digit a building plot (in fill order), w wall, ~ water, t trees, f fields, + graves, ^ rocks. Trees, fields, graves and rocks can be cleared into plots." },
           "start": {
             "type": "object",
             "additionalProperties": false,

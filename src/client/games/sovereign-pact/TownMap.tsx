@@ -6,7 +6,7 @@
 import { BUILDING_ICONS, JOB_ICONS, SEAT_ART } from "./icons";
 import { BONE, PixelArt } from "./PixelArt";
 import ScionSprite, { lookOf } from "./ScionSprite";
-import { DECO_NAMES, layoutFor } from "./seatLayouts";
+import { DECO_NAMES, layoutFor, type SeatLayout } from "./seatLayouts";
 
 /** The head in a 64 px portrait frame: x, y, width, height. */
 const HEAD: [number, number, number, number] = [18, 13, 28, 28];
@@ -21,7 +21,7 @@ type Person = SovView["people"][number];
 type Assignment = NonNullable<SovView["mine"]>["assign"][number];
 
 /** A place a chit can be dropped. */
-export type Place = { kind: "idle" } | { kind: "rest" } | { kind: "guard" } | { kind: "sortie" } | { kind: "oversee" } | { kind: "building"; id: string };
+export type Place = { kind: "idle" } | { kind: "rest" } | { kind: "guard" } | { kind: "sortie" } | { kind: "oversee" } | { kind: "building"; id: string } | { kind: "clear"; cell: number };
 
 /** What a Year at each place does (§8.3), shown on hover. */
 const PLACE_TEXT: Record<string, string> = {
@@ -37,7 +37,11 @@ const PLACE_TEXT: Record<string, string> = {
   work: "Work: adds 4 to this building's output this Year.",
 };
 const placeText = (place: Place): string =>
-  place.kind === "building" ? (PLACE_TEXT[place.id] ?? (BUILDING_TASK[place.id] === "work" ? PLACE_TEXT.work! : "")) : PLACE_TEXT[place.kind]!;
+  place.kind === "building" ? (PLACE_TEXT[place.id] ?? (BUILDING_TASK[place.id] === "work" ? PLACE_TEXT.work! : "")) : place.kind === "clear" ? "" : PLACE_TEXT[place.kind]!;
+/** Scenery a Scion can clear into a plot (plots.ts; Josh 2026-12-06), and what it says on hover. */
+const CLEARABLE: Record<string, string> = { trees: "Trees", fields: "Fields", graves: "Graves", rocks: "Rocks" };
+const clearText = (kind: string) =>
+  `${CLEARABLE[kind]}: a Scion or Retired set here spends the Year clearing them, and at the Reckoning the ground is a plot for a new building. One to a square.`;
 
 /** What each House building does with a person dropped on it; buildings with no assignment are not targets. */
 const BUILDING_TASK: Record<string, "chapel" | "infirmary" | "study" | "train" | "work"> = {
@@ -77,6 +81,7 @@ export function moveFor(view: SovView, p: Person, place: Place, sortie?: string)
   if (place.kind === "rest") return { type: "assign", person: p.id, to: "rest" };
   if (place.kind === "guard") return { type: "assign", person: p.id, to: "guard" };
   if (place.kind === "oversee") return { type: "assign", person: p.id, to: "oversee" };
+  if (place.kind === "clear") return { type: "assign", person: p.id, to: "clear", at: String(place.cell) };
   if (place.kind === "sortie") {
     // The Sortie chosen at the Gate, else the House's this Year, else the first on offer.
     return { type: "assign", person: p.id, to: "sortie", at: sortie ?? sortieOf(view) };
@@ -99,13 +104,15 @@ export function placeOf(a: Assignment | undefined): Place {
   if (a.to === "guard") return { kind: "guard" };
   if (a.to === "sortie") return { kind: "sortie" };
   if (a.to === "oversee") return { kind: "oversee" };
+  if (a.to === "clear") return { kind: "clear", cell: Number(a.at) };
   if (a.to === "work") return { kind: "building", id: a.at ?? "" };
   if (a.to === "study") return { kind: "building", id: "scriptorium" };
   if (a.to === "train" || a.to === "teach") return { kind: "building", id: "training_ground" };
   return { kind: "building", id: a.to };
 }
 
-const samePlace = (a: Place, b: Place) => a.kind === b.kind && (a.kind !== "building" || (b.kind === "building" && a.id === b.id));
+const samePlace = (a: Place, b: Place) =>
+  a.kind === b.kind && (a.kind !== "building" || (b.kind === "building" && a.id === b.id)) && (a.kind !== "clear" || (b.kind === "clear" && a.cell === b.cell));
 
 /** The sky over the town: dusk in the first Year, the red of the last, cracked by Doom (§15.6). */
 function sky(year: number, years: number): string {
@@ -263,9 +270,24 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
                 <span className="sp-map__banner" style={{ background: color }} aria-hidden="true" />
                 <Emblem emblem={h.emblem} colors={h.colors} size={28} />
                 <strong>House {h.name}</strong>
+                {own ? <small className="sp-map__plots" title="Each building stands on a plot. Clear trees, fields, graves or rocks for more.">{plotsUsed(h)} of {plotsFor(h)} plots</small> : null}
               </header>
               <District
                 seat={h.seat}
+                cleared={h.cleared}
+                deco={
+                  own
+                    ? (d, style) => {
+                        if (!(DECO_NAMES[d.kind] in CLEARABLE)) return null;
+                        const place: Place = { kind: "clear", cell: d.cell };
+                        return (
+                          <div key={d.cell} {...target(`clear${d.cell}`, place, true)} className={`sp-deco sp-deco--${DECO_NAMES[d.kind]} sp-deco--clearable`} style={style} title={clearText(DECO_NAMES[d.kind])} aria-label={`${CLEARABLE[DECO_NAMES[d.kind]]} to clear`}>
+                            <div className="sp-chits">{chits(place)}</div>
+                          </div>
+                        );
+                      }
+                    : undefined
+                }
                 built={[
                   ...Content.BUILDINGS.filter((b) => (h.buildings[b.id] ?? 0) > 0),
                   // This Year's new buildings stand Pending on a plot of their own (Josh 2026-12-02).
@@ -327,15 +349,18 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
 
 type Building = (typeof Content.BUILDINGS)[number];
 
+type HouseView = SovView["houses"][number];
+/** Plots a House holds (DECISIONS 11p): its layout's and the ground it has cleared, and the buildings standing or begun on them. */
+const plotsFor = (h: HouseView) => layoutFor(h.seat, 0, h.cleared).plots.length;
+const plotsUsed = (h: HouseView) => new Set([...Object.keys(h.buildings).filter((b) => (h.buildings[b] ?? 0) > 0), ...h.works]).size;
+
 /** A Seat's district (DECISIONS 8ai): its hall, its buildings on their plots, empty plots, and scenery. */
-function District({ seat, built, hall, plot }: { seat: string; built: Building[]; hall: (style: CSSProperties) => ReactNode; plot: (b: Building, style: CSSProperties) => ReactNode }) {
-  const L = layoutFor(seat, built.length);
+function District({ seat, built, cleared, hall, plot, deco }: { seat: string; built: Building[]; cleared?: readonly number[]; hall: (style: CSSProperties) => ReactNode; plot: (b: Building, style: CSSProperties) => ReactNode; deco?: (d: SeatLayout["deco"][number], style: CSSProperties) => ReactNode }) {
+  const L = layoutFor(seat, built.length, cleared);
   const at = ([c, r]: [number, number]): CSSProperties => ({ gridColumn: c, gridRow: r });
   return (
     <div className={`sp-map__district sp-map__district--${seat}`} style={{ gridTemplateColumns: `repeat(${L.cols}, minmax(0, 1fr))` }}>
-      {L.deco.map((d) => (
-        <span key={d.at.join()} className={`sp-deco sp-deco--${DECO_NAMES[d.kind]}`} style={at(d.at)} aria-hidden="true" />
-      ))}
+      {L.deco.map((d) => deco?.(d, at(d.at)) ?? <span key={d.at.join()} className={`sp-deco sp-deco--${DECO_NAMES[d.kind]}`} style={at(d.at)} aria-hidden="true" />)}
       {hall({ gridColumn: `${L.hall[0]} / span ${L.hall[2]}`, gridRow: `${L.hall[1]} / span ${L.hall[3]}` })}
       {L.plots.map((cell, i) => (built[i] ? plot(built[i]!, at(cell)) : <span key={cell.join()} className="sp-plot" style={at(cell)} title="An empty plot" aria-hidden="true" />))}
     </div>

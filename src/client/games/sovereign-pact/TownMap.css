@@ -44,6 +44,10 @@
 .sp-deco--fields { background: var(--sp-grit) 0 0 / 160px 160px, linear-gradient(90deg, #4a4222, #3a341a 50%, #45401f); }
 .sp-deco--graves { background: radial-gradient(ellipse at 30% 70%, #55504a 0 4px, transparent 5px), radial-gradient(ellipse at 70% 45%, #55504a 0 4px, transparent 5px), #1c1a19; }
 .sp-deco--rocks { background: radial-gradient(circle at 35% 60%, #4b4744 0 7px, transparent 8px), radial-gradient(circle at 72% 35%, #3c3936 0 9px, transparent 10px), #211e1c; }
+/* Scenery a Scion can clear into a plot (DECISIONS 11p): a drop target holding whoever is at it. */
+.sp-deco--clearable { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.sp-deco--clearable .sp-chits { justify-content: center; }
+.sp-map__plots { margin-left: auto; font-size: 0.78rem; opacity: 0.75; white-space: nowrap; }
 .sp-map__walls { grid-area: walls; background: var(--sp-slate) 0 0 / 220px 220px, linear-gradient(#39342f, #2e2a26); border-top: 4px solid #4c463f; }
 .sp-map__hint { margin: 8px 2px 0; font-size: 0.85rem; color: var(--muted); }
 .sp-bld { position: relative; display: grid; gap: 3px; justify-items: start; padding: 5px; border-radius: 3px; background: #2a2420; border: 1px solid #40372f; font-size: 0.72rem; min-width: 0; }

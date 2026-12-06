@@ -14,6 +14,7 @@ import { cannotAccept } from "./deals.ts";
 import { type BASE_JOBS, type Assignment, type Deal, type Person, type SovMove, type SovState, type Stat } from "./state.ts";
 import { jobStat } from "./formulas.ts";
 import { bestJob, cannotPromote } from "./promotion.ts";
+import { clearable, clearCells, plotsOf, plotsTaken } from "./plots.ts";
 import { buildCost, cannotBuild, levelOf, upkeepDue } from "./town.ts";
 import { forHouses, TUNING } from "./tuning.ts";
 
@@ -113,6 +114,13 @@ export function assignPlan(s: SovState, house: number): Map<number, Assignment |
       .slice(0, Math.ceil(TUNING.sortie.botKeepSeats / s.houses.length))
       .map((p) => p.id),
   );
+  // Out of plots with more to build, one free hand clears ground for the next (plots.ts); one already at it stays.
+  if (plotsTaken(h) >= plotsOf(s, house) && PLAN.some(([id]) => !levelOf(h, id))) {
+    const already = mine.find((p) => !plan.has(p.id) && s.assign[p.id]?.to === "clear" && clearable(s, house, Number(s.assign[p.id]!.at)));
+    const hand = already ?? mine.find((p) => !plan.has(p.id) && !keep.has(p.id) && (p.status === "scion" || p.status === "retired") && !barred(p, "clear"));
+    const cell = already ? Number(s.assign[already.id]!.at) : clearCells(s, house)[0];
+    if (hand && cell !== undefined) plan.set(hand.id, { to: "clear", at: String(cell) });
+  }
   for (const p of mine) {
     if (plan.has(p.id)) continue;
     const work = p.status === "recruit" ? producers.find((b) => take("work", b)) : undefined;

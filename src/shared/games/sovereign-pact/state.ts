@@ -206,6 +206,8 @@ export interface House {
   buildings: Partial<Record<string, number>>;
   /** Buildings started this Year, each one level up at the Reckoning (§8.3); public on the Town Map. */
   works: string[];
+  /** Scenery cells of its district cleared into plots, in the order cleared (plots.ts; Josh 2026-12-06). */
+  cleared?: number[];
   chronicle: ChronicleEntry[];
   /** Pressed Seal the Year (§8.2). */
   sealed: boolean;
@@ -234,11 +236,11 @@ export interface TimelineEntry {
 }
 
 /** What a person does with the Year (§8.3). Expedition, Sortie and Special come with Milestone 6 and events. */
-export const ASSIGNMENTS = ["rest", "chapel", "infirmary", "train", "teach", "study", "work", "guard", "sortie", "oversee"] as const;
+export const ASSIGNMENTS = ["rest", "chapel", "infirmary", "train", "teach", "study", "work", "guard", "sortie", "oversee", "clear"] as const;
 export type AssignmentKind = (typeof ASSIGNMENTS)[number];
 export interface Assignment {
   to: AssignmentKind;
-  /** Work: the producer building worked; Sortie: the Sortie's content id. */
+  /** Work: the producer building worked; Sortie: the Sortie's content id; Clear: the district cell, as a number. */
   at?: string;
   /** Train: the Mentor's person id, and the mastered Job taught. */
   mentor?: number;

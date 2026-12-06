@@ -74,6 +74,8 @@ export interface PublicHouse {
   buildings: House["buildings"];
   /** Buildings going up this Year: scaffolding on the Town Map is public. */
   works: string[];
+  /** Ground cleared into plots, in the order cleared (plots.ts): public, as the district is. */
+  cleared: number[];
   chronicle: ChronicleEntry[];
   standing: StandingTier;
   /** No Scions, recruits or Retired left (§6.13): its district goes dark. */
@@ -275,6 +277,7 @@ function publicHouse(s: SovState, h: House, index: number): PublicHouse {
     traits: h.traits,
     buildings: h.buildings,
     works: h.works,
+    cleared: h.cleared ?? [],
     chronicle: h.chronicle,
     standing: standing(s, index),
     fallen: fallen(s, index),
