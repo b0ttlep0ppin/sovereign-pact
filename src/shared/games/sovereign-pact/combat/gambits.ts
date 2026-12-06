@@ -188,6 +188,16 @@ export function decide(b: Battle, rng: Rng, u: Combatant): Plan {
     const plan = aimOrApproach(b, rng, u, attack, "nearest");
     return plan ?? { action: { do: "wait" } };
   }
+  if (hasStatus(u, "charm")) {
+    // Charmed (Josh 2026-12-06): no command and no guard; they turn their blows on their own side,
+    // whatever harm they can do, at whoever is nearest.
+    const harm = [attack, ...u.abilities].filter((a) => a.side === "foe" && (a.power > 0 || a.kind === "magic") && !cannotUse(u, a));
+    for (const ab of rng.shuffle(harm)) {
+      const plan = aimOrApproach(b, rng, u, ab, "nearest");
+      if (plan) return plan;
+    }
+    return { action: { do: "wait" } };
+  }
   if (hasStatus(u, "confusion") || hasStatus(u, "madness") || u.mods.madness) {
     const usable = [attack, ...u.abilities].filter((a) => !cannotUse(u, a));
     const plan = usable.length ? aimOrApproach(b, rng, u, rng.pick(usable), "random") : undefined;

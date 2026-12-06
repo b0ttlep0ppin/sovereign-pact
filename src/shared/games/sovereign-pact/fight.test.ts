@@ -12,6 +12,7 @@ import { levelUp } from "./progression.ts";
 import type { ExpeditionCard } from "./state.ts";
 import { calm, campaign, sealYear } from "./testing.ts";
 import { view } from "./view.ts";
+import { addStatus } from "./combat/status.ts";
 
 const g = sovereignPact;
 const move = (s: SovState, player: string, m: SovMove): SovState => {
@@ -234,6 +235,27 @@ describe("a battle by hand", () => {
     expect(g.applyMove(s, who, { type: "command", end: true }).ok).toBe(false);
     const defended = move(s, who, { type: "command", action: { do: "defend" } });
     expect(defended.expedition!.fight?.unit).not.toBe(t.unit);
+  });
+
+  it("never asks a House to command a charmed Scion: they turn on their own side (Josh 2026-12-06)", () => {
+    let s = underway();
+    s.expedition!.chain = ["encounter", "boss"];
+    s = move(s, "p2", { type: "press_on" });
+    const f = s.expedition!.fight!;
+    const party = f.b.units.filter((x) => x.side === "party" && x.person !== undefined);
+    const charmed = party.filter((x) => x.id !== f.unit);
+    expect(charmed.length).toBeGreaterThan(0);
+    for (const u of charmed) expect(addStatus(f.b, u, "charm", 5_000)).toBe(true);
+    const ids = new Set(charmed.map((x) => x.id));
+    for (let i = 0; i < 6 && s.expedition?.fight; i++) {
+      expect(ids.has(s.expedition.fight.unit!)).toBe(false);
+      s = move(s, s.players[awaited(s)!]!, { type: "command", action: { do: "defend" } });
+    }
+    const shown = s.expedition!.fight?.replay ?? s.battles![0]!;
+    const sides = new Map(party.map((x) => [x.id, x.side]));
+    const blows = shown.frames.flatMap((x) => x.ev).filter((e) => (e.t === "hit" || e.t === "miss") && ids.has(e.unit));
+    expect(blows.length).toBeGreaterThan(0);
+    expect(blows.every((e) => sides.get((e as { target: number }).target) === "party")).toBe(true);
   });
 
   it("hands the rest of the battle to a House's gambits: it waits only on the others", () => {

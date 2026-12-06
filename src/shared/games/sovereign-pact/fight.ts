@@ -39,9 +39,9 @@ const MAX_DOUBLE = TUNING.combat.dice.maxDoubleDown;
 /** The House that commands a Scion in battle: the one they fight for (a Ward's host). */
 export const commander = (s: SovState, u: Combatant): number => s.people.find((p) => p.id === u.person)!.host;
 
-/** Fear, Berserk, Confusion, Madness and a feral Form take the choice away (§10.8): the Scion acts by themself. */
+/** Fear, Berserk, Charm, Confusion, Madness and a feral Form take the choice away (§10.8): the Scion acts by themself. */
 const compelled = (u: Combatant): boolean =>
-  !!u.feral || !!u.mods.madness || ["fear", "turned", "berserk", "confusion", "madness"].some((id) => hasStatus(u, id));
+  !!u.feral || !!u.mods.madness || ["fear", "turned", "berserk", "charm", "confusion", "madness"].some((id) => hasStatus(u, id));
 
 /** Whether `u`'s turn waits on a House: a Scion (not a summon) the House has not handed to gambits. */
 function waitsOn(s: SovState, f: LiveFight, u: Combatant): boolean {
