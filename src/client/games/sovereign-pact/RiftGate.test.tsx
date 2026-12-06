@@ -19,6 +19,16 @@ const settled = () => {
 };
 
 describe("the Rift Gate's cards (§9.1)", () => {
+  it("shows the boss at the end of each card once the Rift Observatory stands (Josh 2026-12-06)", () => {
+    const s = settled();
+    s.gate!.bosses = ["apostate_bishop", null];
+    s.commons.built.rift_observatory = 1;
+    render(<RiftGate view={g.view(s, s.players[0]!)} sendMove={() => {}} canVote />);
+    expect(screen.getByText("At the road's end: The Apostate Bishop")).toBeTruthy();
+    expect(screen.getByText(/Weak to/).parentElement!.textContent).toContain("Holy");
+    expect(screen.getByText(/No master waits/)).toBeTruthy();
+  });
+
   it("says when the Gate stays shut and no expedition goes", () => {
     const s = found(campaign(2, 4));
     s.flags.push("expedition_delayed");

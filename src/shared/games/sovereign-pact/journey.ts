@@ -2,7 +2,7 @@
 // beyond the next. The Leader's House presses on or turns back. Battles are fought by gambits here
 // (playing them by hand comes later); Durability, Sanity and MP carry from node to node, injuries
 // last, the dead go to the Chronicle. What the party finds rides home in the haul (loot.ts).
-import { BOSS_BY_ID, BOSSES, INJURY_BY_ID, type TripEffect } from "./content.ts";
+import { BOSS_BY_ID, INJURY_BY_ID, type TripEffect } from "./content.ts";
 import { bossBattle } from "./combat/bosses.ts";
 import { scionCombatant } from "./combat/build.ts";
 import { offeringMods } from "./altar.ts";
@@ -32,6 +32,7 @@ import { ARC, arcDoom, arcResult, arcStep, withReflection, bastionFallBack, bast
 import { divided, gate, partyGone, rally, satchelHere, spendSatchel } from "./split.ts";
 import { endCampaign, log, mandatoryYears, withRng } from "./year.ts";
 import { campTalk } from "./banter.ts";
+import { bossOfCard } from "./scout.ts";
 
 const J = TUNING.journey;
 const P = TUNING.progression;
@@ -55,17 +56,8 @@ export function rollChain(s: SovState): NodeKind[] {
   });
 }
 
-/** The boss a card ends in: the arc's, else one of its pool's (not the arc's) nearest its level, if any. */
-export function bossFor(s: SovState): string | undefined {
-  const card = s.expedition!.card;
-  if (card.boss) return card.boss;
-  const near = (b: (typeof BOSSES)[number]) => (card.level < b.levels[0] ? b.levels[0] - card.level : Math.max(0, card.level - b.levels[1]));
-  // A slain boss stays dead (Josh, 2026-11-02): one that fled may be met again.
-  const fits = BOSSES.filter((b) => b.pool === card.pool && !b.tags.includes("arc") && !b.tags.includes("arcana") && !b.tags.includes("idol") && !b.id.match(/_(risen|ascendant|final)$/) && !s.bestiary.kills[b.id] && near(b) <= J.bossReach);
-  if (!fits.length) return undefined;
-  const best = Math.min(...fits.map(near));
-  return withRng(s, (rng) => rng.pick(fits.filter((b) => near(b) === best)).id);
-}
+/** The boss the expedition's card ends in (scout.ts). */
+export const bossFor = (s: SovState): string | undefined => bossOfCard(s, s.expedition!.card);
 
 export const person = (s: SovState, id: number): Person => s.people.find((p) => p.id === id)!;
 /** Scions still with the party: not dead, not Lost, not out of the fight for good. */

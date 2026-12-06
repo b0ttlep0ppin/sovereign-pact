@@ -44,6 +44,7 @@ import { BUILDINGS, PROJECTS, TRIP_EVENT_BY_ID } from "./content.ts";
 import { built, projectCost, stillNeeded } from "./commons.ts";
 import { cannotLay, OFFERINGS } from "./altar.ts";
 import { cannotOrder, orderCost } from "./orders.ts";
+import { scoutReport, type ScoutReport } from "./scout.ts";
 import { buildCost, cannotBuild, levelOf } from "./town.ts";
 import { cannotLevy, cannotPropose, owed } from "./votes.ts";
 import { cannotAskCommons, commonsCrisisGift, crisisRoom } from "./crisis.ts";
@@ -229,8 +230,11 @@ export interface SovView {
   market: (Lot & { cost?: number })[];
   /** Deals the viewer may see: its own, those offered to it, and public ones. */
   deals: Deal[];
-  /** The Rift Gate's cards this Year and the Houses' votes. */
-  gate: SovState["gate"] | null;
+  /**
+   * The Rift Gate's cards this Year and the Houses' votes; `scouted`, each card's boss and its ways once the Rift
+   * Observatory stands (scout.ts).
+   */
+  gate: (Omit<NonNullable<SovState["gate"]>, "bosses"> & { scouted?: (ScoutReport | null)[] }) | null;
   /** The Year's party: seats, who each House fielded, the Leader vote (all open); of the chain, only the nodes passed and its length. */
   expedition: ExpeditionView | null;
   /** Town events waiting on choices; a secret one shows others' choices only as made (-1) or not. */
@@ -371,7 +375,7 @@ export function view(s: SovState, playerId: PlayerId): SovView {
     events: eventsFor(s, me),
     omens: (s.omensTold ?? []).filter((o) => o.house === undefined || o.house === me).map((o) => ({ ...o, lines: o.lines.filter((l) => l.open || l.of === me) })),
     // The Gate's cards and votes are open: the Houses argue over them in public (§9.1).
-    gate: s.gate ?? null,
+    gate: s.gate ? gateView(s, s.gate) : null,
     // §9.3: the chain's shape is unknown until walked.
     expedition: s.expedition ? expeditionView(s, s.expedition, me) : null,
     muster: s.muster
@@ -507,4 +511,10 @@ function expeditionView(s: SovState, e: Expedition, me: number | null): Expediti
   if (e.haul) v.haul = { ...e.haul, items: e.haul.items.map(blind) };
   if (e.pool) v.pool = e.pool.map((x) => (x.item ? { ...x, item: blind(x.item) } : x));
   return v;
+}
+
+/** The Gate as the Houses see it: each card's boss and its ways once the Rift Observatory stands (scout.ts). */
+function gateView(s: SovState, gate: NonNullable<SovState["gate"]>): NonNullable<SovView["gate"]> {
+  const { bosses, ...open } = gate;
+  return built(s, "rift_observatory") > 0 && bosses ? { ...open, scouted: bosses.map((b) => (b ? scoutReport(b) : null)) } : open;
 }

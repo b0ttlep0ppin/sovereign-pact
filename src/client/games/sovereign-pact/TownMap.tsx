@@ -52,6 +52,7 @@ const BUILDING_TASK: Record<string, "chapel" | "infirmary" | "study" | "train" |
 };
 
 const STAT_SHORT = ["Mig", "Res", "Gui", "Acu", "Sag", "Spd"];
+const COMMONS_STOCK = ["grain", "timber", "stone", "iron", "essence"] as const;
 
 /** A chit's hover: who they are, their stats, how they stand and what ails them (Josh 2026-12-02). */
 export function chitTip(view: SovView, p: Person): string {
@@ -228,7 +229,8 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
         <section className="sp-map__commons" aria-label="The Commons">
           <strong>The Commons</strong>
           <span className="sp-map__purse">
-            {view.commons.gold} Gold · {view.commons.stores.grain ?? 0} Grain
+            {/* Everything the tithe has brought in, not Gold and Grain alone (Josh 2026-12-06: "some resources are tithed but don't appear in the commons pool?"). */}
+            {[`${view.commons.gold} Gold`, ...COMMONS_STOCK.flatMap((k) => (view.commons.stores[k] ? [`${view.commons.stores[k]} ${k[0]!.toUpperCase()}${k.slice(1)}`] : []))].join(" · ")}
           </span>
           {view.crisis ? (
             <span className="sp-map__marker" title="This Year's Crisis: what it needs from the Houses">

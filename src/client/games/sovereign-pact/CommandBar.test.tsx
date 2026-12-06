@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { sovereignPact as g, type TurnView, Testing } from "@vibepulse/shared/games/sovereign-pact";
+import { sovereignPact as g, type ComboView, type TurnView, Testing } from "@vibepulse/shared/games/sovereign-pact";
 import BattleScreen from "./BattleScreen";
+import { finisherNeeds } from "./CommandBar";
 const { campaign, found, recorded, warbandBattle } = Testing;
 
 
@@ -224,18 +225,46 @@ describe("commanding a turn (§15.5)", () => {
     const flurry = () => screen.getByRole("button", { name: /^Flurry/ }) as HTMLButtonElement;
     const jab = () => screen.getByRole("button", { name: /^Jab/ });
     expect(flurry().disabled).toBe(true);
+    // What each finisher still needs, and what the chain earns (Josh 2026-12-06).
+    expect(screen.getByText("Needs jab, then jab, then jab")).toBeTruthy();
+    expect(screen.getByText(/Striking now lands these moves with no finisher/)).toBeTruthy();
     fireEvent.click(jab());
     // A repeat costs 5 TP more each time.
     expect(jab().textContent).toMatch(/10 TP/);
+    expect(screen.getByText("Needs jab, then jab")).toBeTruthy();
     fireEvent.click(jab());
     fireEvent.click(jab());
     expect(flurry().disabled).toBe(false);
+    expect(screen.getByText("Ready: add it to finish")).toBeTruthy();
+    expect(screen.getByText(/This chain earns Flurry/)).toBeTruthy();
     fireEvent.click(flurry());
     expect((screen.getByRole("button", { name: /^Low Kick/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole("list", { name: "The chain" }).textContent).toBe("JabJabJabFlurry");
     fireEvent.click(screen.getByRole("button", { name: /^Strike/ }));
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Enter" });
     expect(send).toHaveBeenCalledWith({ action: { do: "combo", moves: ["jab", "jab", "jab", "flurry"], target: foe } });
+  });
+});
+
+describe("a finisher's progress (Josh 2026-12-06)", () => {
+  const combo: ComboView = {
+    tp: 99,
+    mp: 0,
+    repeatTp: 5,
+    targets: [],
+    moves: [
+      { id: "jab", name: "Jab", tp: 5, mp: 0, tag: "jab", strike: true, why: null },
+      { id: "low_kick", name: "Low Kick", tp: 10, mp: 0, tag: "kick", strike: true, why: null },
+      { id: "high_kick", name: "High Kick", tp: 10, mp: 0, tag: "kick", strike: true, why: null },
+    ],
+  };
+  it("counts the run at the chain's end that starts the pattern, and different moves", () => {
+    expect(finisherNeeds(combo, [], "kick,kick,jab")).toEqual({ ready: false, left: "kick, then kick, then jab" });
+    expect(finisherNeeds(combo, ["jab", "low_kick"], "kick,kick,jab")).toEqual({ ready: false, left: "kick, then jab" });
+    expect(finisherNeeds(combo, ["low_kick", "high_kick"], "kick,kick,jab")).toEqual({ ready: false, left: "jab" });
+    expect(finisherNeeds(combo, ["low_kick", "high_kick", "jab"], "kick,kick,jab").ready).toBe(true);
+    expect(finisherNeeds(combo, ["jab", "jab"], "distinct:3")).toEqual({ ready: false, left: "2 more different moves" });
+    expect(finisherNeeds(combo, ["jab", "low_kick", "high_kick"], "distinct:3").ready).toBe(true);
   });
 });
 

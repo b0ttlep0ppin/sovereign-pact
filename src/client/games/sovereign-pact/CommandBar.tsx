@@ -303,16 +303,38 @@ export function cannotChain(combo: ComboView, chain: readonly string[], id: stri
 }
 
 /** A Pugilist's turn as a chain (§12.2): add moves one after another, each paying TP, then strike. */
+/**
+ * How far a chain has come toward a finisher's pattern (Josh 2026-12-06: "it should show you what you need to do for
+ * finishers somehow"): ready, or the tags still to play in order, or how many more different moves.
+ */
+export function finisherNeeds(combo: ComboView, chain: readonly string[], pattern: string): { ready: boolean; left: string } {
+  const played = chain.map((id) => combo.moves.find((m) => m.id === id)!);
+  const distinct = /^distinct:(\d+)$/.exec(pattern);
+  if (distinct) {
+    const more = Number(distinct[1]) - new Set(chain).size;
+    return more <= 0 ? { ready: true, left: "" } : { ready: false, left: `${more} more different move${more === 1 ? "" : "s"}` };
+  }
+  const tags = pattern.split(",");
+  const tail = played.map((m) => m.tag);
+  // The longest run at the chain's end that starts the pattern: the rest is what is still to play.
+  let k = Math.min(tags.length, tail.length);
+  while (k > 0 && !tags.slice(0, k).every((t, i) => t === tail[tail.length - k + i])) k--;
+  return k === tags.length ? { ready: true, left: "" } : { ready: false, left: tags.slice(k).join(", then ") };
+}
+
 function Combo({ combo, name, chain, set, strike }: { combo: ComboView; name: string; chain: string[]; set: (c: string[] | null) => void; strike: (moves: string[]) => void }) {
   const spent = chainCost(combo, chain);
   const nameOf = (id: string) => combo.moves.find((m) => m.id === id)?.name ?? id;
   const plain = combo.moves.filter((m) => !m.finisher);
   const finishers = combo.moves.filter((m) => m.finisher);
+  const ended = !!combo.moves.find((x) => x.id === chain.at(-1))?.finisher;
+  const ready = ended ? [] : finishers.filter((m) => finisherNeeds(combo, chain, m.finisher!).ready);
   const button = (m: ComboView["moves"][number]) => {
     const why = cannotChain(combo, chain, m.id);
     const tp = chainCost(combo, [...chain, m.id]).tp - spent.tp;
+    const needs = m.finisher && !ended ? finisherNeeds(combo, chain, m.finisher) : null;
     return (
-      <li key={m.id}>
+      <li key={m.id} className={needs?.ready ? "is-ready" : undefined}>
         <button type="button" className={`sp-button${m.finisher ? "" : " sp-button--quiet"}`} disabled={!!why} title={why ?? undefined} onClick={() => set([...chain, m.id])}>
           {m.name}
           <small>
@@ -320,6 +342,7 @@ function Combo({ combo, name, chain, set, strike }: { combo: ComboView; name: st
             {tp} TP{m.mp ? `, ${m.mp} MP` : ""} · {m.finisher ? m.finisher.replace(/,/g, " ").replace(/^distinct:(\d+)$/, "$1 different") : m.tag}
           </small>
         </button>
+        {needs ? <small className="sp-combo__needs">{needs.ready ? "Ready: add it to finish" : `Needs ${needs.left}`}</small> : null}
       </li>
     );
   };
@@ -331,6 +354,15 @@ function Combo({ combo, name, chain, set, strike }: { combo: ComboView; name: st
       <ol className="sp-combo__chain" aria-label="The chain">
         {chain.length ? chain.map((id, i) => <li key={i}>{nameOf(id)}</li>) : <li className="is-empty">No moves yet</li>}
       </ol>
+      {finishers.length ? (
+        <p className="sp-combo__hint">
+          {ended
+            ? `${nameOf(chain.at(-1)!)} ends the chain: strike.`
+            : ready.length
+              ? `This chain earns ${ready.map((m) => m.name).join(" or ")}: add it to finish, or strike now without one.`
+              : "Striking now lands these moves with no finisher."}
+        </p>
+      ) : null}
       <ul className="sp-command__choices" aria-label="Moves">
         {plain.map(button)}
       </ul>
