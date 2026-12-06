@@ -1,8 +1,8 @@
-// Minstrel songs (§12.2, §12.11): three layers, one song each. A song reaches every hearer on its side
+// Minstrel songs (§12.2, §12.11): three layers, one song each (and Encore's fourth). A song reaches every hearer on its side
 // who is not Deaf, as a status that carries the song's mods, and ends with the Minstrel (status.ts endSongs).
 import type { Rng } from "../../../rng.ts";
 import { hasStatus, standing } from "./grid.ts";
-import { addStatus, endSongs, tryStatus } from "./status.ts";
+import { addStatus, endSongs, removeStatus, tryStatus } from "./status.ts";
 import { TUNING } from "../tuning.ts";
 import type { AbilityDef, Battle, Combatant, SongLayer } from "./types.ts";
 
@@ -29,14 +29,24 @@ export function crescendo(b: Battle, u: Combatant): void {
 /** The Finale a Minstrel with the passive may play once all three layers sound (§12.11). */
 export const FINALE: AbilityDef = { id: "finale", name: "Finale", shape: "all", side: "foe", power: 2, kind: "magic", finale: true, cost: 100 };
 
-/** Plays `ab` in its layer, replacing what played there. */
+/**
+ * Plays `ab` in its layer, replacing what played there. With Encore (§12.11) a different song of a layer
+ * already playing joins it in the fourth slot while that slot is free; played again, it is sung afresh.
+ */
 export function playSong(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef): void {
   const { layer, mods } = ab.song!;
-  const replacing = !!u.songs?.[layer];
-  if (replacing) endSongs(b, u, layer);
-  (u.songs ??= {})[layer] = ab.id;
-  (u.songSince ??= {})[layer] = b.tick;
-  u.swelled = (u.swelled ?? []).filter((l) => l !== layer);
+  const held = u.songs?.[layer];
+  const encore = u.encore === ab.id || (!!u.mods.encore && !!held && held !== ab.id && !u.encore);
+  const replacing = !encore && !!held;
+  if (encore) {
+    for (const t of b.units) if (t.statuses.some((s) => s.id === ab.id && s.src === u.id)) removeStatus(b, t, ab.id);
+    u.encore = ab.id;
+  } else {
+    if (replacing) endSongs(b, u, layer);
+    (u.songs ??= {})[layer] = ab.id;
+    (u.songSince ??= {})[layer] = b.tick;
+    u.swelled = (u.swelled ?? []).filter((l) => l !== layer);
+  }
   const side = ab.side === "foe" ? (u.side === "party" ? "enemy" : "party") : u.side;
   // Carrying Voice (§12.11): an ally's song reaches the Deaf too, at half.
   const carries = !!u.mods.carryingVoice && side === u.side;

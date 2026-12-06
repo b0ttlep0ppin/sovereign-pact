@@ -193,6 +193,10 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
   // Sealing with Scions left unassigned asks first (Josh 2026-11-02): they would only idle.
   const [sealAsk, setSealAsk] = useState(false);
   const idle = view.people.filter((p) => p.host === view.me && p.status === "scion" && !view.mine?.assign[p.id]);
+  // And with too few Scions left to fill the expedition's seats (Josh 2026-12-06: "a reminder to check there are enough scions to deploy").
+  const share = view.mine?.seatShare;
+  const short = share && share.able < share.seats ? share : null;
+  const asks = idle.length > 0 || !!short;
   const pickKey = `${view.year}:${seats}`;
   const chosen = pick?.key === pickKey ? pick.ids.filter((id) => able.some((p) => p.id === id)) : able.slice(0, seats).map((p) => p.id);
   const setChosen = (ids: number[]) => setPick({ key: pickKey, ids });
@@ -375,11 +379,19 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
         </span>
         {view.phase === "settlement" && mine ? (
           isMyTurn ? (
-            sealAsk && idle.length ? (
+            sealAsk && asks ? (
               <span className="sp-seal-ask" role="alertdialog" aria-label="Seal the Year?">
-                <span>
-                  {idle.map((p) => p.name).join(", ")} {idle.length === 1 ? "has" : "have"} no assignment and will idle (Sanity +10% only).
-                </span>
+                {idle.length ? (
+                  <span>
+                    {idle.map((p) => p.name).join(", ")} {idle.length === 1 ? "has" : "have"} no assignment and will idle (Sanity +10% only).
+                  </span>
+                ) : null}
+                {short ? (
+                  <span>
+                    Your House can expect {short.seats} seat{short.seats === 1 ? "" : "s"} on the expedition, but only {short.able} Scion{short.able === 1 ? "" : "s"} can take one
+                    {short.sortie ? ` (${short.sortie} ${short.sortie === 1 ? "is" : "are"} going on the Sortie)` : ""}. Seats you cannot fill pass to the other Houses, or stand empty.
+                  </span>
+                ) : null}
                 <button type="button" className="sp-button" data-sfx="ui_seal" onClick={() => (setSealAsk(false), sendMove({ type: "seal" }))}>
                   Seal anyway
                 </button>
@@ -396,7 +408,7 @@ export default function SovereignPact({ view, isMyTurn, sendMove, lastError }: P
                 <small>{view.mine.owed}</small>
               </span>
             ) : (
-              <button type="button" className="sp-button" data-sfx={idle.length ? "ui_select" : "ui_seal"} onClick={() => (idle.length ? setSealAsk(true) : sendMove({ type: "seal" }))}>
+              <button type="button" className="sp-button" data-sfx={asks ? "ui_select" : "ui_seal"} onClick={() => (asks ? setSealAsk(true) : sendMove({ type: "seal" }))}>
                 Seal the Year
               </button>
             )

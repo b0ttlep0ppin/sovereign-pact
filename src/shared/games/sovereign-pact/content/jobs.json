@@ -194,7 +194,10 @@
       "mastery": {
         "id": "encore",
         "name": "Encore",
-        "text": "A fourth song layer."
+        "text": "A fourth song: one more of a layer already playing joins it instead of replacing it.",
+        "mods": {
+          "encore": 1
+        }
       }
     },
     {

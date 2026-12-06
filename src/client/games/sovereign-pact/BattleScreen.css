@@ -446,6 +446,8 @@
 .sp-order__slot .sp-order__charge { top: -2px; right: 0; width: 13px; height: 13px; display: grid; place-items: center; border-radius: 50%; background: #2a2140; border: 1px solid #b89cff; font: 700 0.6rem/1 var(--display, serif); box-shadow: 0 0 6px 1px rgba(184, 156, 255, 0.7); }
 .sp-order__slot.is-charge { border-color: #6c5a99; }
 .sp-order__slot.is-ahead { border-color: var(--gold, #d7b45a); border-style: dashed; box-shadow: 0 0 10px rgba(215, 180, 90, 0.45); }
+/* The unit under the pointer, on the field or a panel, lit in the turn order (Josh 2026-12-06). */
+.sp-order__slot.is-hovered { border-color: #e8dcc0; background: rgba(60, 46, 30, 0.92); box-shadow: 0 0 10px 2px rgba(232, 220, 192, 0.5); transform: translateY(-2px); }
 .sp-order.is-forecast .sp-order__label { color: var(--gold, #d7b45a); }
 .sp-logline.is-tp .sp-logline__text { color: var(--muted, #a89a8a); font-size: 0.9em; }
 .sp-battle__controls-label { color: var(--muted, #a89a80); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }

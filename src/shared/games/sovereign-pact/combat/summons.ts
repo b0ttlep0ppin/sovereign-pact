@@ -110,7 +110,9 @@ export function summon(b: Battle, u: Combatant, id: string, at?: Cell, count?: n
   }
   if (!out.length) return out;
   u.mods.bound = (u.mods.bound ?? 0) + 1;
-  b.events.push({ t: "summon", unit: u.id, summon: id, ids: out.map((s) => s.id) });
+  // Josh 2026-12-06 ("not sure beastmaster and hive-touched are affecting summons"): the log says what they added.
+  const boost = { ...(u.mods.summonHpPct ? { hpPct: u.mods.summonHpPct } : {}), ...(u.mods.summonExtra && out.length > (count ?? def.count) ? { extra: out.length - (count ?? def.count) } : {}) };
+  b.events.push({ t: "summon", unit: u.id, summon: id, ids: out.map((s) => s.id), ...(Object.keys(boost).length ? { boost } : {}) });
   // The Drowned Choir's dirge: on every enemy while the summon stands (kill() takes it off).
   if (def.aura) for (const e of b.units) if (e.side !== u.side && !e.dead) addStatus(b, e, `${id}_aura`, 0, { src: out[0]!.id, mods: { ...def.aura } });
   return out;

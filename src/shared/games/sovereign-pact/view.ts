@@ -49,7 +49,7 @@ import { buildCost, cannotBuild, levelOf } from "./town.ts";
 import { cannotLevy, cannotPropose, owed } from "./votes.ts";
 import { cannotAskCommons, commonsCrisisGift, crisisRoom } from "./crisis.ts";
 import { cannotOpen } from "./satchel.ts";
-import { sideRoom } from "./expedition.ts";
+import { able, seatsOf, share, sideRoom } from "./expedition.ts";
 import { satchelHere } from "./split.ts";
 import { ceremonies } from "./promotion.ts";
 import { cureOf, mends } from "./cures.ts";
@@ -122,6 +122,11 @@ export interface PrivateHouse {
   /** This House's own Crisis pledge, and whether it gave in to the temptation. */
   /** What the House must answer before it may seal: a vote or a town event (Josh 2026-11-03). */
   owed: string | null;
+  /**
+   * The expedition's seats this House can expect on the card it voted for (else the one leading), against the
+   * Scions it could field (Josh 2026-12-06: "a reminder to check there are enough scions to deploy"). Null with no card.
+   */
+  seatShare: { seats: number; able: number; sortie: number } | null;
   /** `room`: how much more of each needed resource this House may pledge (its pledge and the Commons' gift count; no other House's). */
   crisis: { pledge: Partial<Record<string, number>>; tempted: boolean; ask: string | null; gift: Partial<Record<string, number>>; room: Partial<Record<string, number>> } | null;
   /** This House's Year assignments, by person id (§8.3). */
@@ -433,6 +438,7 @@ export function view(s: SovState, playerId: PlayerId): SovView {
             draught: s.people.filter((p) => !cannotDrinkDraught(s, me, p.id)).map((p) => p.id),
             insight,
             owed: owed(s, me),
+            seatShare: seatShare(s, me),
             crisis: s.crisis ? { pledge: s.crisis.pledges[me]!, tempted: s.crisis.tempted[me]!, ask: cannotAskCommons(s), gift: commonsCrisisGift(s), room: Object.fromEntries(Object.keys(s.crisis.need).map((k) => [k, crisisRoom(s, me, k)])) } : null,
             notes: s.notes[me] ?? [],
             // Dark Bargains offered to this House alone (§14.7a).
@@ -520,4 +526,15 @@ function expeditionView(s: SovState, e: Expedition, me: number | null): Expediti
 function gateView(s: SovState, gate: NonNullable<SovState["gate"]>): NonNullable<SovView["gate"]> {
   const { bosses, ...open } = gate;
   return built(s, "rift_observatory") > 0 && bosses ? { ...open, scouted: bosses.map((b) => (b ? scoutReport(b) : null)) } : open;
+}
+
+/** The seats House `me` may expect at the coming muster, and the Scions it has to fill them (see `seatShare` above). */
+function seatShare(s: SovState, me: number): PrivateHouse["seatShare"] {
+  const gate = s.gate;
+  if (s.phase !== "settlement" || !gate?.cards.length) return null;
+  const tally = gate.cards.map((_, i) => gate.votes.filter((v) => v === i).length);
+  const card = gate.cards[gate.votes[me] ?? tally.indexOf(Math.max(...tally))] ?? gate.cards[0]!;
+  const seats = share(s, seatsOf(card), s.houses.map((_, i) => i), () => Infinity)[me] ?? 0;
+  const sortie = s.people.filter((p) => p.host === me && p.status === "scion" && s.assign[p.id]?.to === "sortie").length;
+  return { seats, able: able(s, me).length, sortie };
 }
