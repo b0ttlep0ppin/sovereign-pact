@@ -124,7 +124,7 @@ export interface ScionLook {
   job: string;
   colors: [string, string];
   /** What they wear, when it is known: it replaces their Job's outfit piece by piece ("" is bare). */
-  kit?: Partial<Record<"weapon" | "shield" | "hat" | "armor", string>>;
+  kit?: Partial<Record<"weapon" | "shield" | "hat" | "armor" | "off", string>>;
   /** Bareheaded: no hat, hood or helm (restyled so). */
   bare?: boolean;
   /** The weapon's quality (1 Crude … 5 Relic) and whether it is a named one: its metal and glow. */
@@ -184,8 +184,10 @@ export function kitOf(gear: Person["gear"], items: readonly SeenItem[]): ScionLo
   for (const slot of ["main", "off", "head", "body"] as const) {
     const item = gear?.[slot] === undefined ? undefined : items.find((i) => i.id === gear[slot]);
     const piece = item ? KIT[item.base] : undefined;
-    // The main hand's weapon wins over a second one in the off hand.
-    if (piece && !(piece[0] === "weapon" && kit.weapon)) kit[piece[0]] = piece[1];
+    // The main hand's weapon wins; a second one in the off hand is drawn in the other hand (Josh 2026-12-05).
+    if (piece && piece[0] === "weapon" && kit.weapon) {
+      if (slot === "off" && piece[1]) kit.off = piece[1];
+    } else if (piece) kit[piece[0]] = piece[1];
   }
   return kit;
 }
@@ -242,6 +244,7 @@ const outfitOf = (look: ScionLook): Partial<Record<Slot, string>> => {
   }
   const jobArmor = out.armor;
   for (const [slot, piece] of Object.entries(look.kit ?? {}) as [Slot, string][]) {
+    if ((slot as string) === "off") continue;
     // A light hood on a Pugilist is tied as a kerchief (Josh 2026-11-02): the hood is the Vagabond's.
     if (slot === "hat" && piece === "hood" && look.job === "pugilist") out.hat = "kerchief";
     // A Helm keeps the helmet the Job already wears, and a Hood the Job's own cloth hat (a Magus's
@@ -319,6 +322,8 @@ interface Piece {
   byShade?: true;
   /** A glow drawn around the piece (a named or Relic weapon). */
   glow?: string;
+  /** The off hand's weapon: drawn in the other hand, behind the body (see drawOff). */
+  off?: true;
 }
 
 /**
@@ -376,7 +381,36 @@ export function piecesOf(look: ScionLook): Piece[] {
       else out.push({ layer, ...glow });
     }
   }
+  // A second weapon (dual wield, Josh 2026-12-05): the same layers again, all just behind the body, in order.
+  if (look.kit?.off && outfit.weapon)
+    for (const layer of LAYERS.layers.filter((l) => l.slot === "weapon" && l.option === look.kit!.off && l.sex === look.sex)) {
+      const tones = look.arms && WEAPON_METAL[look.arms.tier] ? palettes.metal?.colors[WEAPON_METAL[look.arms.tier]!] : undefined;
+      out.push({ layer: { ...layer, z: OFF_Z + layer.z / 1000 }, off: true, ...(tones ? { tones, byShade: true as const } : {}) });
+    }
   return out.sort((a, b) => a.layer.z - b.layer.z);
+}
+
+/** Where the off hand's weapon sits: above the weapons' own back layers (8, 9), under the body (10). */
+const OFF_Z = 9.2;
+/** The off hand's weapon in the side rows: a little forward and lower than the main one, and in shadow. */
+const OFF_SHIFT = { x: -2, y: 5, shade: "brightness(0.75)" };
+
+/**
+ * Draws an off-hand weapon layer: in the portrait row, which faces us, the main hand's weapon mirrored into
+ * the other hand; in the side rows, the main hand's moves a little forward and lower, darker, as the far hand.
+ */
+function drawOff(ctx: CanvasRenderingContext2D, im: CanvasImageSource & { width: number; height: number }): void {
+  ctx.save();
+  ctx.filter = OFF_SHIFT.shade;
+  for (let col = 0; col < COLS; col++) {
+    ctx.save();
+    ctx.translate((col + 1) * CELL, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(im, col * CELL, 0, CELL, CELL, 0, 0, CELL, CELL);
+    ctx.restore();
+  }
+  ctx.drawImage(im, 0, CELL, im.width, im.height - CELL, OFF_SHIFT.x, CELL + OFF_SHIFT.y, im.width, im.height - CELL);
+  ctx.restore();
 }
 
 const BASE = `${import.meta.env.BASE_URL ?? "./"}sprites/sovereign-pact/scions/`;
@@ -564,7 +598,8 @@ export function sheetOf(look: ScionLook): Promise<string> {
           layer.getContext("2d")!.putImageData(new ImageData(cut.data, cut.width, cut.height), 0, 0);
           ctx.drawImage(layer, 0, 0);
           layer.width = 0;
-        } else if (pieces[i]!.glow) {
+        } else if (pieces[i]!.off) drawOff(ctx, im);
+        else if (pieces[i]!.glow) {
           // A named or Relic weapon glows: a soft halo first, the weapon sharp on top.
           ctx.save();
           ctx.shadowColor = pieces[i]!.glow!;

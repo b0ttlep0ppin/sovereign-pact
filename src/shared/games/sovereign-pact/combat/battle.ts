@@ -12,7 +12,7 @@ import { canShift, feralPick, graft, revert, shift } from "./forms.ts";
 import { keepParts, missingParts, offerParts, spendParts } from "./parts.ts";
 import { crescendo, playSong } from "./songs.ts";
 import { atCap, deathThroes, devour, hasRoom, openingSummons, raise, sacrifice, summon } from "./summons.ts";
-import { affinityMult, knit, mend, offHandStrike, strike } from "./damage.ts";
+import { affinityMult, kindOf, knit, mend, offHandStrike, strike } from "./damage.ts";
 import { hasStatus, isFree, standing } from "./grid.ts";
 import { kill } from "./injury.ts";
 import { cannotUseItem, itemAbility, spendItem } from "./items.ts";
@@ -42,6 +42,10 @@ export type Action = (
 export const MAX_TICKS = 30_000;
 
 export const unit = (b: Battle, id: number): Combatant => b.units.find((u) => u.id === id)!;
+
+/** What a dual wielder's off hand follows: the Attack, and weapon skills on one foe (none of base damage, none of an area). */
+export const followsOff = (ab: AbilityDef): boolean =>
+  ab.id === "attack" || (ab.side === "foe" && ab.shape === "single" && kindOf(ab) === "physical" && ab.base === undefined && ab.power > 0 && !ab.split);
 
 export function abilityOf(u: Combatant, id: string): AbilityDef | undefined {
   return id === "attack" ? ATTACK : u.abilities.find((a) => a.id === id);
@@ -431,9 +435,10 @@ export function resolve(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef, at: C
         strike(b, rng, u, t, { ...ab, power: ab.power * C.props.multiHitPower });
       // Knife Flurry (§12.6): a Guile/4 % chance of another stab.
       if (ab.id === "attack" && hit.hit && u.mods.knifeFlurry && u.weapon.kind === "knife" && !t.dead && !u.dead && rng.int(100) < Math.floor(u.guile / C.vagabond.flurryDiv)) strike(b, rng, u, t, ab);
-      // Dual wield: the off hand follows the Attack (§13.2).
-      if (ab.id === "attack" && u.offWeapon && !t.dead && !u.dead) offHandStrike(b, rng, u, t, ab);
     }
+    // Dual wield: the off hand follows the Attack (§13.2), and a single-target weapon skill too, once, at the
+    // off hand's power of the skill's (Josh 2026-12-05: Heavy Blow "applying both the hit penalty and granting the extra hit").
+    if (u.offWeapon && followsOff(ab) && !t.dead && !u.dead) offHandStrike(b, rng, u, t, ab);
   }
   for (const t of targets) {
     // Grapple Line: pulled toward the gap if the cell is free.

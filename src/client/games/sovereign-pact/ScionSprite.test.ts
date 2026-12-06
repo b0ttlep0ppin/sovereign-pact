@@ -156,6 +156,12 @@ describe("Scion sprites", () => {
     expect(piecesOf(soldier).find((p) => p.layer.slot === "shirt")?.layer.option).toBe("tshirt");
     // No shield unless one is carried (Josh 2026-12-02), though a Soldier's outfit has one.
     expect(piecesOf(soldier).find((p) => p.layer.slot === "shield")).toBeUndefined();
+    // Two weapons (Josh 2026-12-05): the second is drawn in the other hand, behind the body, in the same order.
+    expect(kitOf({ main: 6, off: 7 }, [{ id: 6, base: "sword" }, { id: 7, base: "axe" }])).toMatchObject({ weapon: "sword", off: "axe", shield: "" });
+    const dual = lookOf({ ...person(9, { job: "soldier" }), gear: { main: 6, off: 7 } } as never, undefined, [{ id: 6, base: "sword" }, { id: 7, base: "axe" }]);
+    const off = piecesOf(dual).filter((p) => p.off);
+    expect(off.length).toBeGreaterThan(0);
+    expect(off.every((p) => p.layer.option === "axe" && p.layer.z > 9 && p.layer.z < 10)).toBe(true);
   });
 
   it("gives a finer weapon a finer metal, and a named one a glow (Josh 2026-11-10)", () => {
