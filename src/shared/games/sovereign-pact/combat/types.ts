@@ -391,7 +391,7 @@ export type BattleEvent =
   /** Dice thrown: `dice` as they landed (a total can differ: Weighted, House Rules); `cast` for Cast Lots; `double` for the nth Double Down. */
   | { t: "lots" | "fizzle"; unit: number; total: number; dice?: [number, number]; cast?: true; double?: number }
   | { t: "reflect" | "counterspell"; unit: number; target: number }
-  | { t: "summon"; unit: number; summon: string; ids: number[] }
+  | { t: "summon"; unit: number; summon: string; ids: number[]; /** What the caller's House adds (Beastmasters' HP %, Hive-Touched's extra body), for the log. */ boost?: { hpPct?: number; extra?: number } }
   | { t: "vanish"; unit: number }
   | { t: "raise"; unit: number; target: number }
   | { t: "devour"; unit: number; target: number }

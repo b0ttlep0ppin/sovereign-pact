@@ -633,7 +633,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
             return (
               <li
                 key={i}
-                className={`sp-order__slot sp-order__slot--${u.side}${i === 0 ? " is-now" : ""}${o.charge ? " is-charge" : ""}${ahead && i > 0 && o.unit === commanding?.unit ? " is-ahead" : ""}`}
+                className={`sp-order__slot sp-order__slot--${u.side}${i === 0 ? " is-now" : ""}${o.charge ? " is-charge" : ""}${ahead && i > 0 && o.unit === commanding?.unit ? " is-ahead" : ""}${o.unit === hover ? " is-hovered" : ""}`}
                 title={o.charge ? `${u.name}'s ${winding.get(u.id) ? moveTip(winding.get(u.id)!.ability) : "charged move"} lands here` : u.name}
               >
                 {look ? <ScionSprite look={look} size={28} /> : sprite ? <img src={sprite.url} alt="" draggable={false} /> : <span>{initials(u.name)}</span>}

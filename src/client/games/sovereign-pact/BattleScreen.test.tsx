@@ -34,6 +34,19 @@ describe("the battle screen (§15.5)", () => {
     expect(party.textContent).toContain(`${first.maxHp}/${first.maxHp}`);
   });
 
+  it("lights a unit in the turn order while the pointer is on it (Josh 2026-12-06)", () => {
+    const { view, replay } = setup();
+    const { container } = render(<BattleScreen replay={replay} view={view} onClose={() => {}} />);
+    const order = screen.getByRole("list", { name: "Turn order" });
+    const slot = order.querySelector(".sp-order__slot--enemy")!;
+    const name = slot.getAttribute("title")!;
+    const foe = replay.units.find((u) => u.side === "enemy" && u.name === name)!;
+    expect(order.querySelector(".is-hovered")).toBe(null);
+    fireEvent.mouseEnter(container.querySelector(`[data-unit="${foe.id}"]`)!);
+    expect([...order.querySelectorAll(".is-hovered")].every((x) => x.getAttribute("title") === name)).toBe(true);
+    expect(order.querySelectorAll(".is-hovered").length).toBeGreaterThan(0);
+  });
+
   it("marks each Scion with their House's arms in miniature", () => {
     const { view, replay } = setup();
     const owned = { ...replay, units: replay.units.map((u) => (u.side === "party" ? { ...u, house: 0 } : u)) };

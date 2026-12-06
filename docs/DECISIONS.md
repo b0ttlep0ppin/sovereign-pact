@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11r): a seat reminder before sealing; summons say what the House added; hover lights the turn order
+- Josh: "before sealing, maybe a reminder to check there are enough scions to deploy on the mission". The view gives each House `seatShare`: its fair share of the seats on the card it voted for (else the card leading the vote), the Scions it could field and how many are on the Sortie. Sealing with fewer able Scions than that share asks first, as idle Scions already do ("Your House can expect 4 seats on the expedition, but only 2 Scions can take one (3 are going on the Sortie)."). Reading: the share is an estimate; the muster still shares seats by who can fill them.
+- Josh: "I'm not sure beastmaster and hive-touched are affecting summons?" They were (tested: a Bone Hound 41 HP to 47, and a second hound), from the summoner's birth House. The summon event now carries `boost`, and the log reads "calls Bone Hound and Bone Hound (from their House: 1 more, +15% HP)".
+- Josh: "on hovering over an enemy to target them, highlight the corresponding enemy in the turn order". The unit under the pointer, on the field or in a side panel, is lit in the turn-order strip (`.is-hovered`).
+
 ## 2026-12-06 (implementation, 11q): Encore holds a fourth song
 - Found while answering Josh's question about song layers: Encore, the Minstrel's mastery ("a fourth song layer"), had no rule behind it. Reading, told to Josh: with Encore, a different song of a layer already playing joins it in a fourth slot while that slot is free, rather than replacing it (no Heartstring, since nothing is replaced). Played again, it is sung afresh, never stacked. With the slot taken, a new song of a layer replaces that layer's own song as usual. It ends with the others (Silence, Deaf, Down). Finale still asks for all three layers. SPEC §12.
 

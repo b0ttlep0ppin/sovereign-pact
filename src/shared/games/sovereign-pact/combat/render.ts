@@ -102,7 +102,7 @@ export function describeEvent(b: Battle, e: BattleEvent): string {
     case "counterspell":
       return `${n(e.unit)} counters ${n(e.target)}'s spell`;
     case "summon":
-      return `${n(e.unit)} calls ${e.ids.map(n).join(" and ")}`;
+      return `${n(e.unit)} calls ${e.ids.map(n).join(" and ")}${e.boost ? ` (from their House: ${[e.boost.extra ? `${e.boost.extra} more` : "", e.boost.hpPct ? `+${e.boost.hpPct}% HP` : ""].filter(Boolean).join(", ")})` : ""}`;
     case "phase":
       return `${n(e.unit)} enters phase ${e.phase + 1}: ${bossLine(b, e.unit, "name", e.phase)}`;
     case "say":
