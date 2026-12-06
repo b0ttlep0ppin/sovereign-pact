@@ -696,10 +696,13 @@ export const TUNING = {
   },
 
   /**
-   * §3.3 Devastation, PROPOSED: a failed mandatory expedition ruins 1–3 building levels across the
-   * settlement, takes a share of every store, cancels the next arrivals, costs Accord and adds Doom; a
-   * failed forced expedition ruins one and costs less (§3.2). Each level of Walls ruins one fewer and
-   * takes 5 off the Doom.
+   * §3.3 Devastation, PROPOSED: a failed mandatory expedition ruins 2–4 building levels across the
+   * settlement and razes `razed` building outright, takes a share of every store, cancels the next
+   * arrivals, costs Accord and adds Doom. The sack kills 1–2 recruits in every House (`recruits`), and in
+   * each House a Scion or Retired Scion left at home dies at `deathPct`% (Josh 2026-12-06: "possibly
+   * buildings destroyed, possible scion / recruit deaths, more doom"). A failed forced expedition ruins
+   * one level and costs less (§3.2). Each level of Walls ruins one fewer, takes 5 off the Doom and
+   * `wallsDeathPct` off the death chance.
    */
   /**
    * §14.7 the mandatory arc's stakes (first pass). Year 5 won: the Bastion of the Gate may be built, and
@@ -709,12 +712,13 @@ export const TUNING = {
    * is `nestFailDoom` and Unknown fodder joins every pool's fights; won, Doom falls by `nestWinDoom`.
    * The final Year's chain ends with `reflectionEvent` (The Gate's Reflection) just before the boss.
    */
-  arc: { bastionShieldPct: 20, raidPool: "apostate_court", nestFailDoom: 40, nestWinDoom: 20, reflectionEvent: "gates_reflection" },
+  arc: { bastionShieldPct: 20, raidPool: "apostate_court", nestFailDoom: 50, nestWinDoom: 20, reflectionEvent: "gates_reflection" },
 
   devastation: {
-    mandatory: { ruin: [1, 3] as const, storesPct: 25, accord: 20, doom: 25, noArrivals: true },
-    forced: { ruin: [1, 1] as const, storesPct: 0, accord: 10, doom: 10, noArrivals: false },
+    mandatory: { ruin: [2, 4] as const, razed: 1, storesPct: 35, accord: 25, doom: 35, noArrivals: true, recruits: [1, 2] as const, deathPct: 40 },
+    forced: { ruin: [1, 1] as const, razed: 0, storesPct: 0, accord: 10, doom: 10, noArrivals: false, recruits: [0, 0] as const, deathPct: 0 },
     wallsDoom: 5,
+    wallsDeathPct: 10,
   },
 
   /** §3.4 Standing tiers: a House's Ascendancy over the kingdom's mean. PROPOSED, see DECISIONS Q85. */
