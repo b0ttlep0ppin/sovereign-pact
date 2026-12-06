@@ -72,7 +72,7 @@ export function describeEvent(b: Battle, e: BattleEvent): string {
     case "pocket":
       return e.target === undefined ? `${n(e.unit)} makes ${CONSUMABLE_BY_ID.get(e.item)?.name ?? e.item}` : `${n(e.unit)} steals ${CONSUMABLE_BY_ID.get(e.item)?.name ?? e.item} from ${n(e.target)}`;
     case "hit":
-      if (e.unit === e.target && !e.loc) return `${n(e.target)} suffers ${e.damage}`;
+      if (e.unit === e.target && !e.loc) return `${n(e.target)} suffers ${e.damage}${e.of ? ` ${statusName(e.of)}` : ""}`;
       return `${n(e.unit)} hits ${n(e.target)} for ${e.damage}${e.loc ? ` (${e.loc})` : ""}${e.crit ? " CRIT" : ""}${e.weak ? " weak point" : ""}`;
     case "heal":
       if (e.quiet) return `${n(e.target)} regains ${e.amount} HP`;

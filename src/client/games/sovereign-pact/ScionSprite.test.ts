@@ -25,6 +25,16 @@ describe("Scion sprites", () => {
     expect(shows(0, 5)).toBe(true); // falling below it
   });
 
+  it("draws knuckles and claws as gauntlets in the weapon's metal, with nothing in hand (Josh 2026-12-05)", () => {
+    for (const weapon of ["knuckles", "claws"]) {
+      const look = { ...lookOf(person(2, { job: "pugilist" }), undefined), kit: { weapon, armor: "" }, arms: { tier: 4 } };
+      const pieces = piecesOf(look);
+      expect(pieces.some((p) => p.layer.slot === "weapon")).toBe(false);
+      const gloves = pieces.find((p) => p.layer.slot === "gloves")!;
+      expect(gloves.tones).toEqual((LAYERS.palettes as unknown as Record<string, { colors: Record<string, string[]> }>).metal!.colors.gold);
+    }
+  });
+
   it("bares the head when headwear is off", () => {
     const worn = piecesOf(lookOf(person(1, { job: "magus" }), undefined)).map((p) => p.layer.slot);
     const off = piecesOf(lookOf(person(1, { job: "magus", look: ["headwear=off"] }), undefined)).map((p) => p.layer.slot);
@@ -124,14 +134,16 @@ describe("Scion sprites", () => {
   });
 
   it("draws every weapon as itself, never as another kind (Josh: a greataxe drawn as a greatsword)", () => {
-    // The only stand-ins: a greatsword is the longsword, knives are daggers; fists and instruments are bare.
-    const STAND_IN: Record<string, string> = { greatsword: "longsword", knife: "dagger", throwing_knives: "dagger", knuckles: "", instrument: "" };
+    // The only stand-ins: a greatsword is the longsword, knives are daggers, instruments are bare; knuckles and
+    // claws are drawn as gauntlets (FISTS), not a weapon layer.
+    const STAND_IN: Record<string, string> = { greatsword: "longsword", knife: "dagger", throwing_knives: "dagger", instrument: "" };
+    const FISTS = new Set(["knuckles", "claws"]);
     const options = new Set(LAYERS.layers.filter((l) => l.slot === "weapon").map((l) => l.option));
     for (const b of Content.ITEM_BASES.filter((x) => x.slot === "main" || (x.slot === "off" && x.hands))) {
       const drawn = KIT[b.id];
       expect(drawn?.[0], b.id).toBe("weapon");
       expect(drawn![1], b.id).toBe(STAND_IN[b.id] ?? b.id);
-      if (drawn![1]) expect(options.has(drawn![1]), `${b.id} has a layer`).toBe(true);
+      if (drawn![1] && !FISTS.has(b.id)) expect(options.has(drawn![1]), `${b.id} has a layer`).toBe(true);
     }
   });
 

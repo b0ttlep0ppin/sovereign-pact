@@ -151,7 +151,8 @@ export const KIT: Record<string, ["weapon" | "shield" | "hat" | "armor", string]
   staff: ["weapon", "staff"],
   knife: ["weapon", "dagger"],
   throwing_knives: ["weapon", "dagger"],
-  knuckles: ["weapon", ""],
+  knuckles: ["weapon", "knuckles"],
+  claws: ["weapon", "claws"],
   instrument: ["weapon", ""],
   bow: ["weapon", "bow"],
   crossbow: ["weapon", "crossbow"],
@@ -235,6 +236,9 @@ const VESTED = new Set(["magus", "soothsayer", "abjurer", "conjurer", "alterer",
 const SALT: Partial<Record<Slot, number>> = { hat: 11, crest: 12, shoulders: 14, belt: 15, neck: 16, face: 17, wrists: 18, tabard: 19, capetrim: 20, cape: 21 };
 
 /** Their Job's outfit, one piece per slot, with what they wear laid over it. */
+/** Weapons worn on the fists (Josh 2026-12-05): drawn as metal gauntlets in the weapon's metal, with no weapon in hand. */
+const FISTS = new Set(["knuckles", "claws"]);
+
 const outfitOf = (look: ScionLook): Partial<Record<Slot, string>> => {
   const job = OUTFIT[look.job] ?? OUTFIT.recruit!;
   const out: Partial<Record<Slot, string>> = {};
@@ -253,7 +257,10 @@ const outfitOf = (look: ScionLook): Partial<Record<Slot, string>> => {
     else if (slot === "hat" && piece === "hood" && out.hat && !HELMS.has(out.hat)) continue;
     // A Jerkin keeps the leathers the Job already wears (a Vagabond's open gambeson).
     else if (slot === "armor" && LEATHERN.has(piece) && jobArmor && LEATHERN.has(jobArmor)) continue;
-    else if (piece) out[slot] = piece;
+    else if (slot === "weapon" && FISTS.has(piece)) {
+      delete out.weapon;
+      out.gloves = "gloves";
+    } else if (piece) out[slot] = piece;
     // Bare-handed, unarmored or without a shield: none drawn; a helmless head keeps its Job's hat.
     else if (slot === "weapon" || slot === "armor" || slot === "shield") delete out[slot];
     // Out of their Job's armor, they are out of its plate arms and metal shoulders too.
@@ -357,7 +364,8 @@ export function piecesOf(look: ScionLook): Piece[] {
     ["shoulders", outfit.shoulders, outfit.shoulders === "legion" ? metal : main],
     ["arms", outfit.arms, metal],
     ["wrists", outfit.wrists, outfit.wrists === "bracers" ? metal : second],
-    ["gloves", outfit.gloves, metal],
+    // Knuckles and claws are gauntlets in the weapon's metal.
+    ["gloves", outfit.gloves, FISTS.has(look.kit?.weapon ?? "") ? (look.arms && WEAPON_METAL[look.arms.tier] ? palettes.metal?.colors[WEAPON_METAL[look.arms.tier]!] : palettes.metal?.colors.steel) : metal],
     ["neck", outfit.neck, outfit.neck === "cravat" || outfit.neck === "jabot" ? cloth.white : outfit.neck?.startsWith("cape") ? main : metal],
     ["face", outfit.face, undefined],
     ["cape", outfit.cape, main],

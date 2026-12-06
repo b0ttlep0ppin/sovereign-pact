@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-05 (Josh, 11b): an ailment's harm is named, and sounds like itself
+- Josh: bleed "says 'suffers 1 teeth' should be '1 bleed' probably, also has 'sword slash' sound fx". Poison, Burn and Bleed each hurt on their own line ("suffers 3 Bleed"), with the ailment's mark in the log, no slash drawn, and their own sound: wet flesh for Bleed, the debuff sting for Poison, fire for Burn.
+
+## 2026-12-05 (Josh, 11a): knuckles and claws count as bare hands for Pugilists
+- Josh: "claw/knuckle type weapons to provide scaling for pugilists ... but they also have that passive so don't invalidate that". Knuckles already existed (the Pugilist's starter, half a sword's power, scaling with item level and quality) but drew nothing and Iron Fists ignored them. Now Counterpunch counts them, and Iron Fists adds half its bare-hand power (the Scion's level) to their power; bare hands keep level × 2. New base: Claws, a knuckle weapon aimed at arms and head that can Bleed on a crit, for Pugilists and Alterers. Both are drawn as gauntlets in the weapon's metal (the generator has no knuckle layer).
+
 ## 2026-12-05 (Josh, 10z): Houses choose their Scions' parties on a 2×4 card, and each party packs its own satchel
 - Josh: "For 'two parties of four' expeditions, we need to be able to assign our scions to the proper parties" and "unique satchels probably for each party as well". At fielding a House puts each Scion in the first party or the second; no party takes more than four, counting the Houses that fielded before. Bots place theirs where there is more room. Anyone not placed (an older client) is dealt to the smaller party as before, and picks that would leave a party empty are dealt afresh. The Leader's party still walks first, so the numbering can flip at departure.
 - Each party has a satchel of the full 12 slots; a House's share is its Scions in that party out of four. A party uses only its own satchel until the two meet, then both are one. A party that turns back carries its satchel home; a party that falls loses it.

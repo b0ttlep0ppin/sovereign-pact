@@ -24,6 +24,14 @@ const units = new Map(
 const at = (cell: { side: "party" | "enemy" }) => ({ ...cell, col: 0, row: 0 });
 
 describe("the battle's sound (§16.1)", () => {
+  it("sounds an ailment's harm as itself, not a blow (Josh 2026-12-05)", () => {
+    const ev = [
+      { t: "hit" as const, unit: 2, target: 2, damage: 1, of: "bleed" },
+      { t: "hit" as const, unit: 8, target: 8, damage: 2, of: "poison" },
+    ];
+    expect(soundsOf(ev, units).map((s) => s.cue)).toEqual(["crunch_flesh", "debuff"]);
+  });
+
   it("ships every take of every cue, small", () => {
     const files = readdirSync(DIR);
     for (const c of Content.SFX) for (let n = 1; n <= c.takes; n++) expect(existsSync(join(DIR, `${c.id}-${n}.ogg`)), `${c.id}-${n}`).toBe(true);

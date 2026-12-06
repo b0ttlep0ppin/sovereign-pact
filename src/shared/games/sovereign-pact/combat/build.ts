@@ -106,7 +106,11 @@ export function scionCombatant(p: Person, opts: ScionOpts): Combatant {
   let weapon = o.weapon ?? UNARMED;
   // Iron Fists and Counterpunch: a Pugilist's bare hands (§12.10).
   const bare = weapon.kind === "unarmed";
+  // Knuckles and claws count as bare hands for a Pugilist's skills (Josh 2026-12-05); Iron Fists adds the
+  // Scion's level to their power, and sets bare hands' at level × 2.
+  const fists = bare || weapon.kind === "knuckles";
   if (bare && mods.ironFists) weapon = { ...weapon, power: Math.max(weapon.power, mods.ironFists * p.level) };
+  else if (fists && mods.ironFists) weapon = { ...weapon, power: weapon.power + Math.round((mods.ironFists * p.level * TUNING.combat.knucklesIronFistsPct) / 100) };
   for (const [k, v] of Object.entries(o.gear?.mods ?? {})) mods[k] = (mods[k] ?? 0) + v;
   if (o.gear?.spellPct) mods.spellPct = (mods.spellPct ?? 0) + o.gear.spellPct;
   for (const [k, v] of Object.entries(o.commons ?? {})) mods[k] = (mods[k] ?? 0) + v;
@@ -171,7 +175,7 @@ export function scionCombatant(p: Person, opts: ScionOpts): Combatant {
     immune: [],
     sanityTouch: 0,
     guard: (o.armor?.guard ?? 0) + (mods.guard ?? 0),
-    counter: (mods.counter ?? 0) + (weapon.counter ?? 0) + (bare ? (mods.unarmedCounter ?? 0) : 0),
+    counter: (mods.counter ?? 0) + (weapon.counter ?? 0) + (fists ? (mods.unarmedCounter ?? 0) : 0),
     steps: 0,
     // Finale (§12.11) is an action the passive brings.
     abilities: [...(o.abilities ?? battleActives(p)), ...(mods.finale ? [FINALE] : [])],

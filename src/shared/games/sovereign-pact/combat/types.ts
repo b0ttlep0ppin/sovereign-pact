@@ -373,7 +373,7 @@ export type BattleEvent =
   | { t: "charge"; unit: number; ability: string; target: Cell; ticks: number; telegraph: boolean }
   | { t: "cancel"; unit: number; ability: string }
   | { t: "miss"; unit: number; target: number }
-  | { t: "hit"; unit: number; target: number; damage: number; loc?: Location; crit?: boolean; weak?: boolean; element?: Element; /** A weapon edge's element, when it added to the blow (§13.4). */ edge?: Element }
+  | { t: "hit"; unit: number; target: number; damage: number; loc?: Location; crit?: boolean; weak?: boolean; element?: Element; /** A weapon edge's element, when it added to the blow (§13.4). */ edge?: Element; /** The ailment that did it (Poison, Burn, Bleed), for a hurt with no blow. */ of?: string }
   | { t: "heal"; unit: number; target: number; amount: number; /** HP that seeps back with no spell cast (a drain, Sanguine blood, Regen): shown as a number only. */ quiet?: boolean }
   /** Durability put back on one location (Knit Bone, a salve, Durability regen); `unbroken` when it was Broken and holds again. */
   | { t: "mend"; unit: number; target: number; loc: Location; amount: number; unbroken?: true; quiet?: true }
