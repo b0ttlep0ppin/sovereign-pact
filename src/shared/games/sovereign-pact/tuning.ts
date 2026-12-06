@@ -155,6 +155,8 @@ export const TUNING = {
     buildsPerYear: 1,
     /** Producer output per Year by level (§8.4). */
     produce: [8, 16, 24],
+    /** The Gold Mine's Gold a Year by level (Josh 2026-12-06: "maybe 'gold mine' building"); a worker adds `assignments.work` as at any producer. */
+    produceGold: [8, 14, 20],
     /** The Mine at L3 yields a random rare material every this many Years. */
     mineRareEvery: 3,
     /** Shrine Essence per Year from L1. */

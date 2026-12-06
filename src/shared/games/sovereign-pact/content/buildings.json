@@ -148,6 +148,16 @@
       ]
     },
     {
+      "id": "gold_mine",
+      "name": "Gold Mine",
+      "cost": "expensive",
+      "produces": "gold",
+      "levels": ["+8 Gold per Year.", "+14 Gold per Year.", "+20 Gold per Year."],
+      "orders": [
+        {"id": "gold_mine_deep_vein", "level": 1, "name": "Chase the deep vein", "cost": {"timber": 15, "grain": 10}, "text": "Shoring timber and fed diggers follow the seam down: +12 Gold.", "effects": [{"resources": {"gold": 12}}]}
+      ]
+    },
+    {
       "id": "kennels",
       "name": "Kennels",
       "cost": "standard",

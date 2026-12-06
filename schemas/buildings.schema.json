@@ -16,7 +16,7 @@
           "id": { "$ref": "defs.schema.json#/definitions/id" },
           "name": { "type": "string", "minLength": 1 },
           "cost": { "enum": ["cheap", "standard", "expensive"], "description": "The cost table in tuning.ts (town.costs) this building pays by level." },
-          "produces": { "enum": ["grain", "timber", "stone", "iron"], "description": "A producer: its yearly output by level is tuning.ts town.produce." },
+          "produces": { "enum": ["grain", "timber", "stone", "iron", "gold"], "description": "A producer: its yearly output by level is tuning.ts town.produce (town.produceGold for Gold)." },
           "levels": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
           "picks": {
             "type": "array",

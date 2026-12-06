@@ -21,7 +21,7 @@ describe("statuses marked in ability text (Josh 2026-12-02)", () => {
 describe("a song carried as a status (Josh 2026-12-04: \"Hymn of Iron: Tooltip is weird\")", () => {
   it("goes by its own name and says what it does", () => {
     expect(statusName("hymn_of_iron")).toBe("Hymn of Iron");
-    expect(statusAbout("hymn_of_iron")).toBe("A song: Allies take 15% less physical damage.");
+    expect(statusAbout("hymn_of_iron")).toBe("Melody song: Allies take 15% less physical damage.");
     expect(statusName("guard_up@120")).toBe("Guard Up");
   });
 });

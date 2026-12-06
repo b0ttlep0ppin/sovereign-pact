@@ -7,7 +7,7 @@ import { built } from "./commons.ts";
 import { BUILDING_BY_ID, PROJECT_BY_ID } from "./content.ts";
 import { byPct, econ, econEach } from "./houses.ts";
 import type { SovState } from "./state.ts";
-import { levelOf, upkeepDue } from "./town.ts";
+import { levelOf, produced, upkeepDue } from "./town.ts";
 import { wardYields } from "./wards.ts";
 import { forHouses, TUNING } from "./tuning.ts";
 
@@ -38,7 +38,7 @@ export function ledger(s: SovState, house: number): Ledger {
     const def = BUILDING_BY_ID.get(id);
     if (!def?.produces || !level) continue;
     const hands = workers(s, house, id) + idle.filter((b) => b === id).length;
-    earn(def.produces, T.produce[level - 1]! + TUNING.assignments.work * hands, `${def.name}, level ${level}${hands ? `, ${plural(hands, "worker")}` : ""}`);
+    earn(def.produces, produced(def.produces, level) + TUNING.assignments.work * hands, `${def.name}, level ${level}${hands ? `, ${plural(hands, "worker")}` : ""}`);
   }
   if (levelOf(h, "shrine") >= 1) earn("essence", T.shrineEssence, "Shrine");
   if (levelOf(h, "vault") >= 2 && h.gold > 0) add("gold", Math.floor((h.gold * T.vaultInterestPct) / 100), "Vault interest");

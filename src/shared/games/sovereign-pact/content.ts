@@ -502,7 +502,8 @@ export interface BuildingDef {
   id: string;
   name: string;
   cost: "cheap" | "standard" | "expensive";
-  produces?: Exclude<Material, "essence">;
+  /** A producer: its yearly output by level (tuning.ts `town.produce`, or `town.produceGold` for Gold). */
+  produces?: Exclude<Material, "essence"> | "gold";
   /** What each level does, as shown in Crunch. */
   levels: string[];
   /** Once-a-Year orders (Josh 2026-11-03: "only Year orders"), each from a building level up. */

@@ -40,6 +40,7 @@ const PLAN: readonly (readonly [string, number])[] = [
   ["watchtower", 1],
   ["workshop", 1],
   ["jeweler", 1],
+  ["gold_mine", 1],
   ["hall_of_petitions", 1],
   ["quarry", 3],
   ["mine", 3],
