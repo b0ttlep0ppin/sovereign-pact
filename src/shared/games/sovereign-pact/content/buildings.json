@@ -24,7 +24,7 @@
       "cost": "standard",
       "levels": ["Moderate injuries heal 1 Year sooner.", "2 Scions treated per Year; disease immunity in town.", "A Devastating injury may be downgraded once per campaign."],
       "orders": [
-        {"id": "surgery", "level": 1, "name": "Surgery", "cost": {"essence": 2, "gold": 15}, "person": true, "text": "The surgeons reopen an old wound to set it right: one Scion's oldest lasting Moderate injury mends, and Sanity +10.", "effects": [{"scion": {"who": "champion", "mend": true, "sanity": 10}}]}
+        {"id": "surgery", "level": 1, "name": "Surgery", "cost": {"essence": 2, "gold": 15}, "person": true, "text": "The surgeons reopen an old wound to set it right: one Scion's oldest lasting Moderate injury mends, and Sanity +10%.", "effects": [{"scion": {"who": "champion", "mend": true, "sanity": 10}}]}
       ]
     },
     {
@@ -33,7 +33,7 @@
       "cost": "standard",
       "levels": ["Sanity +25% per Year in town; a 2nd promotion slot.", "Mental ailment resist +10% for House Scions.", "Resurrection and redemption events become possible."],
       "orders": [
-        {"id": "vigil", "level": 1, "name": "Keep a vigil", "cost": {"grain": 10, "essence": 2}, "text": "A night of prayer against the Rift: Doom −1, and up to four of your Scions Sanity +15.", "effects": [{"doom": -1}, {"scion": {"sanity": 15, "count": 4, "who": "maddest"}}]}
+        {"id": "vigil", "level": 1, "name": "Keep a vigil", "cost": {"grain": 10, "essence": 2}, "text": "A night of prayer against the Rift: Doom −1, and up to four of your Scions Sanity +15%.", "effects": [{"doom": -1}, {"scion": {"sanity": 15, "count": 4, "who": "maddest"}}]}
       ]
     },
     {
@@ -91,7 +91,7 @@
       "cost": "expensive",
       "levels": ["A Chronicle; Sanity loss from a Scion's death −50%.", "Haunting events can be bargained with.", "The dead can be asked one question per Year."],
       "orders": [
-        {"id": "ask", "level": 3, "name": "Ask the dead", "cost": {"essence": 3, "hollow_ivory": 1}, "person": true, "text": "The dead teach one Scion what they learned too late: +150 JP and +2 Lore, Sanity −10.", "effects": [{"scion": {"who": "champion", "jp": 150, "sanity": -10}}, {"score": {"lore": 2}}]}
+        {"id": "ask", "level": 3, "name": "Ask the dead", "cost": {"essence": 3, "hollow_ivory": 1}, "person": true, "text": "The dead teach one Scion what they learned too late: +150 JP and +2 Lore, Sanity −10%.", "effects": [{"scion": {"who": "champion", "jp": 150, "sanity": -10}}, {"score": {"lore": 2}}]}
       ]
     },
     {

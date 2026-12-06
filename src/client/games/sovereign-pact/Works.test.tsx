@@ -125,4 +125,18 @@ describe("Year orders (Josh 2026-11-03: only Year orders)", () => {
     fireEvent.click(within(drill).getByRole("button", { name: "Order" }));
     expect(sendMove).toHaveBeenCalledWith({ type: "order", building: "training_ground", order: "drill", person: mine[1]!.id });
   });
+  it("says on the card when a building's order is given, and why one can't be (Josh 2026-12-06)", () => {
+    let s = town();
+    s.houses[0]!.buildings = { lumber_camp: 1, farm: 1 };
+    s.houses[0]!.gold = 15;
+    const r = g.applyMove(s, "p1", { type: "order", building: "lumber_camp", order: "lumber_camp_nightshift" });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    render(<Works view={g.view(s, "p1")} sendMove={vi.fn()} canAct part="house" />);
+    const camp = screen.getByRole("list", { name: "Lumber Camp orders" });
+    expect(within(camp).getByText("Given this Year")).toBeTruthy();
+    expect(within(camp).queryByRole("button", { name: "Order" })).toBeNull();
+    const farm = screen.getByRole("list", { name: "Farm orders" });
+    expect(within(farm).getByText("That takes 10 Gold, and you have 5.")).toBeTruthy();
+  });
 });
