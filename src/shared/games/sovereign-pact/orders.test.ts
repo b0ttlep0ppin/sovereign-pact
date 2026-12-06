@@ -129,7 +129,7 @@ describe("every Year order (Josh 2026-12-06: \"Audit all of these to see they ac
         for (const p of mine) p.sanity = 1;
         mine[0]!.injuries.push(lastingInjury("head_concussion", 2));
         // What the House would hold had the order only been paid for.
-        const paid = structuredClone(s);
+        const paid = JSON.parse(JSON.stringify(s)) as typeof s;
         for (const [k, n] of Object.entries(o.cost)) {
           if (k === "gold") paid.houses[0]!.gold -= n ?? 0;
           else paid.houses[0]!.stores[k] = (paid.houses[0]!.stores[k] ?? 0) - (n ?? 0);
