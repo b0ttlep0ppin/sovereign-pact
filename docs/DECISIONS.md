@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (implementation, 11f): every Year order audited
+- Josh: "Is 'Axes by Torchlight' and 'Work Through the Dawn' orders functioning? Audit all of these to see they actually work". All 20 orders were given in a test and each does what its card says: the four night shifts (Farm, Lumber Camp, Quarry, Mine) pay 10 Gold for +10 of their resource at once, the Forge spends Wyrmbone for a Masterwork, the Vigil lowers Doom and lifts the four lowest Sanities, Surgery mends the oldest Moderate injury, and so on. A new test fails if any order ever changes nothing beyond its price.
+- What made them look broken: once given, an order only greyed its button, with the reason in a tooltip. The card now says "Given this Year", and an order that can't be given says why beside its button. Readings: Surgery's, the Vigil's and the Crypt's Sanity were always a share of the Scion's Sanity, as every event's is; their text now says "Sanity +10%" rather than "+10".
+
 ## 2026-12-06 (implementation, 11e): a battle click always lands or says why not
 - Josh: "Sometimes there is a weird desync when choosing commands in combat, where clicking on the guy doesn't cause the move to occur". Three causes found and fixed. (1) A Scion's sprite stands 1.6× taller than its cell, so the combatant a row down covered the head of the one above; while aiming, a click there fell on someone who couldn't be chosen and did nothing. Now a combatant who can't be chosen lets the click through to the one beneath. (2) After a command was sent, the same turn was offered again until the server answered, so a slow answer read as a dropped click and a second click could land on the next Scion's turn. Now the bar stays down ("The command is given…") until the turn changes, a refusal comes, or 4 s pass (`SEND_WAIT_MS`). (3) The server's refusals were shown only on the town screen, under the battle; the battle now shows the reason where the command bar stands for 5 s.
 

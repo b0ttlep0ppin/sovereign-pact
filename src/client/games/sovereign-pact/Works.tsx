@@ -47,7 +47,7 @@ export default function Works({ view, sendMove, canAct, part }: Props & { part: 
                   Build, {costText(b.cost)}
                 </button>
               ) : null}
-              {b.orders.length ? <Orders building={b.id} orders={b.orders} view={view} sendMove={sendMove} canAct={canAct} /> : null}
+              {b.orders.length ? <Orders building={b.id} orders={b.orders} ordered={!!b.ordered} view={view} sendMove={sendMove} canAct={canAct} /> : null}
             </li>
           );
         })}
@@ -128,7 +128,7 @@ function Commons({ view, mine, sendMove, canAct }: { view: SovView; mine: Mine; 
 }
 
 /** A building's Year orders (once a Year each building; Josh 2026-11-03: "only Year orders"). */
-function Orders({ building, orders, view, sendMove, canAct }: { building: string; orders: Mine["builds"][number]["orders"]; view: SovView; sendMove: Props["sendMove"]; canAct: boolean }) {
+function Orders({ building, orders, ordered, view, sendMove, canAct }: { building: string; orders: Mine["builds"][number]["orders"]; ordered: boolean; view: SovView; sendMove: Props["sendMove"]; canAct: boolean }) {
   const defs = Content.BUILDING_BY_ID.get(building)?.orders ?? [];
   const scions = view.people.filter((p) => p.host === view.me && (p.status === "scion" || p.status === "retired"));
   const [who, setWho] = useState<number | undefined>(scions[0]?.id);
@@ -143,7 +143,7 @@ function Orders({ building, orders, view, sendMove, canAct }: { building: string
               <strong>{def.name}</strong> <small>Year order · {costText(o.cost)}{costText(o.cost) !== costText(def.cost) ? ` (was ${costText(def.cost)})` : ""}</small>
               <span className="sp-ability__text">{def.text}</span>
             </span>
-            {def.person ? (
+            {ordered ? null : def.person ? (
               <label className="sp-amount-row">
                 <span>For</span>
                 <select value={who ?? ""} onChange={(e) => setWho(Number(e.target.value))}>
@@ -155,15 +155,24 @@ function Orders({ building, orders, view, sendMove, canAct }: { building: string
                 </select>
               </label>
             ) : null}
-            <button
-              type="button"
-              className="sp-button sp-button--quiet"
-              disabled={!canAct || !!o.why || (def.person && who === undefined)}
-              title={o.why ?? undefined}
-              onClick={() => sendMove(def.person ? { type: "order", building, order: o.id, person: who! } : { type: "order", building, order: o.id })}
-            >
-              Order
-            </button>
+            {/* Josh 2026-12-06 ("Is 'Axes by Torchlight' ... functioning?"): an order given, or one that can't be, says so
+                on the card rather than only in a greyed button's tooltip. */}
+            {ordered ? (
+              <span className="sp-orders__done">Given this Year</span>
+            ) : (
+              <span className="sp-orders__act">
+                <button
+                  type="button"
+                  className="sp-button sp-button--quiet"
+                  disabled={!canAct || !!o.why || (def.person && who === undefined)}
+                  title={o.why ?? undefined}
+                  onClick={() => sendMove(def.person ? { type: "order", building, order: o.id, person: who! } : { type: "order", building, order: o.id })}
+                >
+                  Order
+                </button>
+                {o.why ? <small className="sp-orders__why">{o.why}</small> : null}
+              </span>
+            )}
           </li>
         );
       })}

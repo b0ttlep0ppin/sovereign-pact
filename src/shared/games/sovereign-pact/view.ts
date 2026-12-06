@@ -99,7 +99,7 @@ export interface PrivateHouse {
   /** What the shops would pay for each item in its stash, by item id (null: there is no market to sell in). */
   sells: Record<number, number> | null;
   /** Each building it could raise: the next level, what it costs (null at the top), and why it cannot, if so (§8.2). */
-  builds: { id: string; level: number; cost: Partial<Record<string, number>> | null; why: string | null; orders: { id: string; why: string | null; cost: Partial<Record<string, number>> }[] }[];
+  builds: { id: string; level: number; cost: Partial<Record<string, number>> | null; why: string | null; orders: { id: string; why: string | null; cost: Partial<Record<string, number>> }[]; /** Its order for this Year is given. */ ordered?: true }[];
   /** The Commons' projects open now: the next level, what it still needs, and why this House cannot propose spending on it, if so (§8.5, §8.1). */
   projects: { id: string; level: number; need: Partial<Record<string, number>>; propose: string | null }[];
   /** Why this House cannot move a levy now (the Commons Council), or null. */
@@ -406,7 +406,7 @@ export function view(s: SovState, playerId: PlayerId): SovView {
               const level = levelOf(own, b.id) + 1;
               // A Year order's own Scion check waits for the Scion: here, only what the House can give at all.
               const orders = (b.orders ?? []).filter((o) => (own.buildings[b.id] ?? 0) >= o.level).map((o) => ({ id: o.id, why: cannotOrder(s, me, b.id, o.id, o.person ? -1 : undefined), cost: orderCost(s, me, o) }));
-              return { id: b.id, level, cost: buildCost(b.id, level, own), why: own.works.includes(b.id) ? null : cannotBuild(s, me, b.id), orders: orders.map((o) => ({ ...o, why: o.why === "Choose one of your own Scions." ? null : o.why })) };
+              return { id: b.id, level, cost: buildCost(b.id, level, own), why: own.works.includes(b.id) ? null : cannotBuild(s, me, b.id), orders: orders.map((o) => ({ ...o, why: o.why === "Choose one of your own Scions." ? null : o.why })), ...(own.ordered?.includes(b.id) ? { ordered: true as const } : {}) };
             }),
             projects: PROJECTS.filter((x) => projectCost(s, x.id)).map((x) => ({
               id: x.id,

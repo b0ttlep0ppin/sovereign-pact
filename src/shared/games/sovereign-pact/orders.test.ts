@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { BUILDINGS, CONSUMABLE_BY_ID, RARE_MATERIALS, TRAIT_BY_ID } from "./content.ts";
 import { sovereignPact as g, type SovMove, type SovState } from "./index.ts";
 import { calm, campaign } from "./testing.ts";
+import { lastingInjury } from "./state.ts";
 import { openYear } from "./year.ts";
 
 const move = (s: SovState, player: string, m: SovMove): SovState => {
@@ -84,6 +85,32 @@ describe("Year orders", () => {
     const s = town();
     s.houses[0]!.buildings.forge = 3;
     expect(error(s, "p1", { type: "order", building: "forge", order: "wyrmforge" })).toMatch(/1 Wyrmbone, and you have 0/);
+  });
+});
+
+describe("every Year order (Josh 2026-12-06: \"Audit all of these to see they actually work\")", () => {
+  it("changes the House, its Scions, its items or the city beyond what it costs", () => {
+    for (const b of BUILDINGS) {
+      for (const o of b.orders!) {
+        const s = calm(campaign(2, 4));
+        const h = s.houses[0]!;
+        Object.assign(h, { gold: 500, stores: { grain: 100, timber: 100, stone: 100, iron: 100, essence: 50, ...Object.fromEntries(RARE_MATERIALS.map((m) => [m.id, 5])) } });
+        h.buildings[b.id] = 3;
+        s.doom = 10;
+        const mine = s.people.filter((p) => p.host === 0 && p.status === "scion");
+        for (const p of mine) p.sanity = 1;
+        mine[0]!.injuries.push(lastingInjury("head_concussion", 2));
+        // What the House would hold had the order only been paid for.
+        const paid = structuredClone(s);
+        for (const [k, n] of Object.entries(o.cost)) {
+          if (k === "gold") paid.houses[0]!.gold -= n ?? 0;
+          else paid.houses[0]!.stores[k] = (paid.houses[0]!.stores[k] ?? 0) - (n ?? 0);
+        }
+        const after = move(s, "p1", { type: "order", building: b.id, order: o.id, ...(o.person ? { person: mine[0]!.id } : {}) });
+        const pick = (x: SovState) => JSON.stringify({ house: { ...x.houses[0]!, ordered: undefined }, people: x.people, items: x.items, doom: x.doom, accord: x.accord });
+        expect(pick(after), `${b.id}.${o.id}`).not.toBe(pick(paid));
+      }
+    }
   });
 });
 

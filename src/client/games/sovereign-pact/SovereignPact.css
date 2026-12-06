@@ -164,6 +164,9 @@
 .sp-lots li > small { color: var(--muted); text-transform: capitalize; }
 .sp-orders { grid-column: 1 / -1; list-style: none; margin: 2px 0 0; padding: 0 0 0 12px; display: grid; gap: 4px; border-left: 2px solid rgba(120, 40, 40, 0.45); }
 .sp-lots .sp-orders li { background: rgba(0, 0, 0, 0.22); }
+.sp-orders__act { display: grid; justify-items: end; gap: 2px; }
+.sp-orders__why { max-width: 16em; color: var(--muted, #9a8f7a); font-size: 0.75rem; text-align: right; }
+.sp-orders__done { color: var(--gold, #d7b45a); font-weight: 600; white-space: nowrap; }
 .sp-item small { color: var(--muted); }
 .sp-item__curse { color: var(--danger) !important; }
 .sp-bid { display: inline-flex; gap: 6px; align-items: center; }
