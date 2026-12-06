@@ -207,6 +207,10 @@
 .sp-command__choices small { opacity: 0.7; }
 .sp-cell.is-target { cursor: pointer; background: rgba(240, 200, 90, 0.16); border-color: rgba(240, 200, 90, 0.55); }
 .sp-cell.is-target.is-cursor { background: rgba(240, 200, 90, 0.4); }
+/* Ground keeps its pattern under a warning or a target (Josh 2026-12-06, DECISIONS 12d). */
+.sp-cell.has-ground.is-telegraphed { background: var(--g-pat) 0 0 / 26px 26px, radial-gradient(closest-side, rgba(200, 40, 40, 0.5), rgba(170, 30, 30, 0.32)); }
+.sp-cell.has-ground.is-target { background: var(--g-pat) 0 0 / 26px 26px, rgba(240, 200, 90, 0.16); }
+.sp-cell.has-ground.is-target.is-cursor { background: var(--g-pat) 0 0 / 26px 26px, rgba(240, 200, 90, 0.4); }
 .sp-unit.is-targetable { cursor: pointer; outline: 2px dashed rgba(240, 200, 90, 0.7); outline-offset: -2px; }
 .sp-unit.is-targetable.is-cursor { outline-style: solid; outline-color: #f0c85a; }
 .sp-command .sp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
