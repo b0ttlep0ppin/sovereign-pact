@@ -70,6 +70,7 @@ export function weaponOf(item: Item): Weapon {
     ...(b.counter ? { counter: b.counter } : {}),
     tpGain: b.tpGain,
     attackCost: b.attackCost,
+    ...(b.actionCtPct ? { actionCtPct: b.actionCtPct } : {}),
     aims: b.aims,
   };
 }
@@ -323,6 +324,7 @@ export function itemSheet(item: Item): { stats: ItemStat[]; notes: string[]; pro
     if (w.armorPierce) notes.push(`Ignores ${w.armorPierce}% of armor`);
     if (w.tpGain) notes.push(`+${w.tpGain} TP on each hit`);
     if (w.attackCost) notes.push(`Attacks take ${w.attackCost - TUNING.combat.cost.action}% longer`);
+    if (w.actionCtPct) notes.push(`Every action ${w.actionCtPct < 0 ? "comes" : "takes"} ${Math.abs(w.actionCtPct)}% ${w.actionCtPct < 0 ? "sooner" : "longer"}`);
     if (w.critStatus) notes.push(`Crits inflict ${w.critStatus[0]!.toUpperCase()}${w.critStatus.slice(1)}`);
     if (w.aims?.length) notes.push(`Aims for the ${w.aims.join(" and ")}`);
   }

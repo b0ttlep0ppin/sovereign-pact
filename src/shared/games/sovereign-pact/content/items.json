@@ -9,6 +9,7 @@
       "power": 100,
       "acc": 90,
       "crit": 5,
+      "counter": 10,
       "reach": "melee",
       "aims": []
     },
@@ -21,6 +22,7 @@
       "power": 140,
       "acc": 90,
       "crit": 5,
+      "counter": 10,
       "reach": "melee",
       "aims": []
     },
@@ -32,7 +34,7 @@
       "hands": 1,
       "power": 115,
       "acc": 85,
-      "crit": 8,
+      "crit": 12,
       "reach": "melee",
       "aims": ["arms", "body"],
       "critStatus": "bleed"
@@ -45,7 +47,7 @@
       "hands": 2,
       "power": 161,
       "acc": 85,
-      "crit": 8,
+      "crit": 12,
       "reach": "melee",
       "aims": ["arms", "body"],
       "critStatus": "bleed"
@@ -86,7 +88,6 @@
       "hands": 1,
       "power": 95,
       "acc": 85,
-      "counter": 10,
       "crit": 5,
       "reach": "reach",
       "aims": ["body"]
@@ -99,10 +100,10 @@
       "hands": 1,
       "power": 60,
       "acc": 95,
-      "crit": 12,
+      "crit": 8,
+      "actionCtPct": -10,
       "reach": "melee",
-      "aims": ["arms", "head"],
-      "tpGain": 5
+      "aims": ["arms", "head"]
     },
     {
       "id": "knuckles",
@@ -113,6 +114,7 @@
       "power": 50,
       "acc": 95,
       "crit": 8,
+      "tpGain": 5,
       "reach": "melee",
       "aims": []
     },
@@ -125,6 +127,7 @@
       "power": 50,
       "acc": 95,
       "crit": 8,
+      "tpGain": 5,
       "reach": "melee",
       "aims": ["arms", "head"],
       "critStatus": "bleed"

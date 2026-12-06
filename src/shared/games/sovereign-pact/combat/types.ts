@@ -45,12 +45,14 @@ export interface Weapon {
   critStatus?: string;
   /** % of the target's armor it ignores (maces 25). */
   armorPierce?: number;
-  /** Counter chance % it lends its wielder (spears). */
+  /** Counter chance % it lends its wielder (swords). */
   counter?: number;
-  /** Extra TP per hit (knives). */
+  /** Extra TP per hit (knuckles and claws). */
   tpGain?: number;
   /** CT of a basic attack (crossbows 120). */
   attackCost?: number;
+  /** % change to the CT of every ability its wielder uses (knives −10). */
+  actionCtPct?: number;
   /** Locations its aimed shots favor. */
   aims?: Location[];
 }
