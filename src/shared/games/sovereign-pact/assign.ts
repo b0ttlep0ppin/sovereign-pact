@@ -9,7 +9,8 @@ import { gainJp, gainXpUpTo } from "./progression.ts";
 import type { Assignment, AssignmentKind, JobId, Person, SovState } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 import { barred, changeOf } from "./change.ts";
-import { clearable } from "./plots.ts";
+import { CLEARED_NAMES, cellKind, clearable, layoutOf } from "./plots.ts";
+import { log } from "./year.ts";
 
 const A = TUNING.assignments;
 
@@ -200,9 +201,15 @@ export function yearOfAssignments(s: SovState): void {
     if (to === "train") p = train(s, p, a!, top[p.host]!);
     if (to === "study") p = jpFor(s, p, A.studyJp);
     // A Year spent clearing ground leaves a plot where the trees or rocks stood, and the task done.
+    // What stood there goes to the stores: timber from trees, stone from rocks (Josh 2026-12-06).
     if (to === "clear") {
-      (s.houses[p.host]!.cleared ??= []).push(Number(a!.at));
+      const h = s.houses[p.host]!;
+      const kind = cellKind(layoutOf(h.seat), Number(a!.at)) ?? "";
+      (h.cleared ??= []).push(Number(a!.at));
       delete s.assign[p.id];
+      const got = Object.entries(A.clearYield[kind] ?? {});
+      for (const [k, n] of got) h.stores[k] = (h.stores[k] ?? 0) + n;
+      log(s, `${p.name} clears the ${CLEARED_NAMES[kind] ?? "ground"} for House ${h.name}${got.length ? `, and brings in ${got.map(([k, n]) => `${n} ${k[0]!.toUpperCase()}${k.slice(1)}`).join(", ")}` : ""}.`);
     }
     if (built(s, "university") && p.status === "scion") p = jpFor(s, p, TUNING.commons.universityJp);
     s.people[i] = p;

@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11x): clearing ground yields what stood there
+- Josh: "maybe clearing the blocked slots in your keep could give a little resource of the thing you are clearing too, like if you clear trees could get timber etc." At the Reckoning a cleared cell pays its House: trees 8 Timber, fields 8 Grain, rocks 8 Stone, graves 3 Essence (`assignments.clearYield`), about a level-1 producer's Year. The log names it, and the square's tooltip says what it will give.
+
 ## 2026-12-06 (Josh, 11t–11w): crits break parts, repeat injury rolls get worse, summons scale with Sagacity, bigger spoils
 - 11t. Josh: "Maybe crits should deal full damage to a body part or increased damage to it at least." A crit takes its whole damage from the location's Durability (`critDurabilityPct` 100); other blows still take 55%.
 - 11u. Josh: "Consecutive injury rolls in one battle should probably start having injury step penalties." Each earlier roll on a body table that battle costs one step on the next, to −3 at most (`injury.again`, `againMax`). Sanity rolls neither count nor pay. The dice popup and log name the penalty.

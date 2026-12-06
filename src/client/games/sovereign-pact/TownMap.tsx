@@ -11,7 +11,7 @@ import { DECO_NAMES, layoutFor, type SeatLayout } from "./seatLayouts";
 /** The head in a 64 px portrait frame: x, y, width, height. */
 const HEAD: [number, number, number, number] = [18, 13, 28, 28];
 import type { SovMove, SovView } from "@vibepulse/shared/games/sovereign-pact";
-import { Content } from "@vibepulse/shared/games/sovereign-pact";
+import { Content, TUNING } from "@vibepulse/shared/games/sovereign-pact";
 import { useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
 import { Emblem, HERALDRY_COLORS, inkOf } from "./Emblem";
 import RiftCrown, { crownFill } from "./RiftCrown";
@@ -40,8 +40,11 @@ const placeText = (place: Place): string =>
   place.kind === "building" ? (PLACE_TEXT[place.id] ?? (BUILDING_TASK[place.id] === "work" ? PLACE_TEXT.work! : "")) : place.kind === "clear" ? "" : PLACE_TEXT[place.kind]!;
 /** Scenery a Scion can clear into a plot (plots.ts; Josh 2026-12-06), and what it says on hover. */
 const CLEARABLE: Record<string, string> = { trees: "Trees", fields: "Fields", graves: "Graves", rocks: "Rocks" };
-const clearText = (kind: string) =>
-  `${CLEARABLE[kind]}: a Scion or Retired set here spends the Year clearing them, and at the Reckoning the ground is a plot for a new building. One to a square.`;
+const clearText = (deco: string) => {
+  const kind = DECO_NAMES[deco as keyof typeof DECO_NAMES]!;
+  const got = Object.entries(TUNING.assignments.clearYield[deco] ?? {}).map(([k, n]) => `${n} ${k[0]!.toUpperCase()}${k.slice(1)}`);
+  return `${CLEARABLE[kind]}: a Scion or Retired set here spends the Year clearing them, and at the Reckoning the ground is a plot for a new building${got.length ? ` and ${got.join(", ")} go to the stores` : ""}. One to a square.`;
+};
 
 /** What each House building does with a person dropped on it; buildings with no assignment are not targets. */
 const BUILDING_TASK: Record<string, "chapel" | "infirmary" | "study" | "train" | "work"> = {
@@ -281,7 +284,7 @@ export default function TownMap({ view, sendMove, canAssign }: Props) {
                         if (!(DECO_NAMES[d.kind] in CLEARABLE)) return null;
                         const place: Place = { kind: "clear", cell: d.cell };
                         return (
-                          <div key={d.cell} {...target(`clear${d.cell}`, place, true)} className={`sp-deco sp-deco--${DECO_NAMES[d.kind]} sp-deco--clearable`} style={style} title={clearText(DECO_NAMES[d.kind])} aria-label={`${CLEARABLE[DECO_NAMES[d.kind]]} to clear`}>
+                          <div key={d.cell} {...target(`clear${d.cell}`, place, true)} className={`sp-deco sp-deco--${DECO_NAMES[d.kind]} sp-deco--clearable`} style={style} title={clearText(d.kind)} aria-label={`${CLEARABLE[DECO_NAMES[d.kind]]} to clear`}>
                             <div className="sp-chits">{chits(place)}</div>
                           </div>
                         );
