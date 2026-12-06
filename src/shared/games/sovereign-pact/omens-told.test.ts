@@ -92,19 +92,16 @@ describe("harm at home", () => {
     expect(ours.every((p) => jobStat(p, "might") <= jobStat(strongest, "might"))).toBe(true);
   });
 
-  it("can wound, and a wound can kill at home", () => {
-    let deaths = 0;
+  it("can wound, but a wound never kills at home (Josh 2026-12-06)", () => {
+    let wounded = 0;
     for (let seed = 1; seed <= 40; seed++) {
       const s = calm(campaign(1, seed));
       const before = home(s, 0).length;
       for (let n = 0; n < 6; n++) applyEffects(s, [{ scion: { injury: "head" } }], 0);
-      expect(home(s, 0).every((p) => p.injuries.length >= 0)).toBe(true);
-      if (home(s, 0).length < before) {
-        deaths++;
-        expect(s.log.some((l) => l.endsWith("dies at home."))).toBe(true);
-      }
+      expect(home(s, 0).length).toBe(before);
+      wounded += home(s, 0).filter((p) => p.injuries.length).length;
     }
-    expect(deaths).toBeGreaterThan(0);
+    expect(wounded).toBeGreaterThan(0);
   });
 });
 

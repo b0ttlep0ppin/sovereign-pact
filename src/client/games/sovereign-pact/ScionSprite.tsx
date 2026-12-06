@@ -400,24 +400,29 @@ export function piecesOf(look: ScionLook): Piece[] {
 
 /** Where the off hand's weapon sits: above the weapons' own back layers (8, 9), under the body (10). */
 const OFF_Z = 9.2;
-/** The off hand's weapon in the side rows: a little forward and lower than the main one, and in shadow. */
-const OFF_SHIFT = { x: -2, y: 5, shade: "brightness(0.75)" };
+/** The off hand's weapon in the side rows: the main hand's resting blade turned around, in the far hand behind the body, in shadow. */
+const OFF_SIDE = { x: 4, y: 0, shade: "brightness(0.7)" };
 
 /**
- * Draws an off-hand weapon layer: in the portrait row, which faces us, the main hand's weapon mirrored into
- * the other hand; in the side rows, the main hand's moves a little forward and lower, darker, as the far hand.
+ * Draws an off-hand weapon layer (Josh 2026-12-06: "your dual wielding changes are on the wrong hand"). In the
+ * portrait row, which faces us, the main hand's weapon mirrored into the other hand. In the side rows the far
+ * hand holds its blade at rest the whole time, turned the other way so it points back behind the body: the
+ * main hand's resting frame, mirrored, in every cell.
  */
 function drawOff(ctx: CanvasRenderingContext2D, im: CanvasImageSource & { width: number; height: number }): void {
   ctx.save();
-  ctx.filter = OFF_SHIFT.shade;
-  for (let col = 0; col < COLS; col++) {
-    ctx.save();
-    ctx.translate((col + 1) * CELL, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(im, col * CELL, 0, CELL, CELL, 0, 0, CELL, CELL);
-    ctx.restore();
-  }
-  ctx.drawImage(im, 0, CELL, im.width, im.height - CELL, OFF_SHIFT.x, CELL + OFF_SHIFT.y, im.width, im.height - CELL);
+  ctx.filter = OFF_SIDE.shade;
+  const rows = Math.round(im.height / CELL);
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < COLS; col++) {
+      // The portrait mirrors each of its own frames; a side row mirrors the idle row's first frame.
+      const [sx, sy] = row === 0 ? [col * CELL, 0] : [0, ROW.idle * CELL];
+      ctx.save();
+      ctx.translate((col + 1) * CELL + (row === 0 ? 0 : OFF_SIDE.x), row * CELL + (row === 0 ? 0 : OFF_SIDE.y));
+      ctx.scale(-1, 1);
+      ctx.drawImage(im, sx, sy, CELL, CELL, 0, 0, CELL, CELL);
+      ctx.restore();
+    }
   ctx.restore();
 }
 

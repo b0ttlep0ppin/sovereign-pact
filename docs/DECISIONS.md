@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12f): the off hand, the dice, event wounds, whole terrain symbols
+- Josh: "your dual wielding changes are on the wrong hand". In the side rows the off-hand weapon is now the far hand's: the main hand's resting blade, turned around so it points back behind the body, held there through every frame. The portrait row still mirrors it into the other hand.
+- Josh, on "The dice: 67 of 100. The worst that could fall": "how does this make any sense". The dice line now always reads higher as better. The table's outcomes are laid worst to best and the roll keeps its place within the outcome it fell on, so the worst outcome of a 50/50 shows a number from 1 to 50.
+- The same card said the Scion "comes back with straw in their lungs", then that they died. An event's injury roll (on the road or at home) no longer kills: a killing result becomes the worst result on that table that leaves them alive. Events that mean to kill use `scion_lost`.
+- Josh: "terrain patterns are being sliced through by the square borders". The pattern repeats only as many whole symbols as fit (`background-repeat: space`).
+
 ## 2026-12-06 (Josh, 12e): the Forge runs on Iron; a resource audit
 - Josh: "probably shouldn't use much stone or timber when building items at the forge. Should mostly be metal since its a forge". Craft a Common piece now costs 18 Iron (was 15 Iron, 5 Timber); Craft a Fine piece costs 35 Iron and 15 Gold (was 30 Iron, 10 Stone). Forge with Wyrmbone is unchanged (30 Iron, 1 Wyrmbone).
 - The audit he asked for ("which resources are in demand... are these resources all roughly as valuable as each other"), from 8 bot campaigns of 2 Houses (per House per campaign, to about Year 13): Gold in 775, out 743 (the currency of shops, promotions and upkeep); Grain in 254, out 182 (upkeep, crises, expedition costs), ending with 86 spare; Timber in 125, out 158 (106 of it on building), ending with 9, the tightest; Stone in 104, out 82, ending with 38 spare, the least wanted, since only level 2 and 3 buildings and crises ask for it; Iron in 70, out 38, ending with 33, though bots never give Year orders, where Iron goes (Forge, Workshop, Training Ground); Essence in 11, out 5, the rarest by far (Shrine, traits, a few drops), wanted by the Jeweler, Chapel, Infirmary, Shrine, Crypt and every level 3 expensive building. Producers make Timber, Stone and Iron at the same rate from buildings of the same cost, so supply treats them as equals; demand does not.
