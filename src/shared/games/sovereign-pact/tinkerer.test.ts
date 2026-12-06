@@ -99,7 +99,8 @@ describe("constructs and tools", () => {
     const pulse = drone!.abilities[0]!;
     resolve(b, createRng(1), drone!, pulse, cellOf(ally), ally.id);
     resolve(b, createRng(1), drone!, pulse, cellOf(ally), ally.id);
-    expect(statusValue(ally, "shield")).toBe(Math.round(ally.maxHp * 0.15));
+    // The Drone's shield grows 1% per point of its Tinkerer's Sagacity (Josh 2026-12-06).
+    expect(statusValue(ally, "shield")).toBe(Math.round(ally.maxHp * 0.15 * (1 + drone!.sagacity / 100)));
   });
 
   it("Grapple Line pulls an enemy a column closer; Overclock and Repair help allies", () => {

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11t–11w): crits break parts, repeat injury rolls get worse, summons scale with Sagacity, bigger spoils
+- 11t. Josh: "Maybe crits should deal full damage to a body part or increased damage to it at least." A crit takes its whole damage from the location's Durability (`critDurabilityPct` 100); other blows still take 55%.
+- 11u. Josh: "Consecutive injury rolls in one battle should probably start having injury step penalties." Each earlier roll on a body table that battle costs one step on the next, to −3 at most (`injury.again`, `againMax`). Sanity rolls neither count nor pay. The dice popup and log name the penalty.
+- 11v. Josh: "Do summoned creatures scale off any stats? ... maybe sagacity + acuity". They already struck by the summoner's level and Acuity and took a share of their max HP. Now Sagacity adds 1% summon HP per point (`summons.sagacityHpPct`), and a summon's shield (the Shield Drone's) grows by the same share. No summon heals today.
+- 11w. Josh: "Post battle rewards could be bigger allotments, like 1-2 timber 1-2 grain are pretty boring." Each drop-table hit is now 3–6 of a common material + level/2 (was 1 + level/3), Essence 2–3 + level/3 (was 1 + level/4), a rare material 1–2 (was 1). Sortie finds use the same rolls (`loot.qty`, `dropRolls`).
+
 ## 2026-12-06 (Josh, 11s): a failed Fated Encounter hurts much more
 - Josh: "Need harsher penalties for failing a fated encounter, possibly buildings destroyed, possible scion / recruit deaths, more doom potentially, etc. It was bad but not bad enough to justify fleeing from a demon invasion". The Devastation (§3.3) now razes one House building outright (every level, Walls don't stop it), then ruins 2–4 more levels (was 1–3; Walls still spare one a level). The sack kills 1–2 recruits in every House, and in each House a Scion or Retired Scion left at home (not on the expedition or a Sortie) dies at 40%, 10 less per level of Walls; the Chronicle records them with the cause `sack`. Stores lose 35% (was 25%), Accord −25 (was 20), Doom +35 (was 25), the Nest's failure Doom +50 (was 40). Forced expeditions are unchanged. All of it is in `TUNING.devastation`. Bot sims (6 campaigns, 2 Houses, bots lose every mandatory fight as before): the city now falls in Years 11–14 rather than 15.
 

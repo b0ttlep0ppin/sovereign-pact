@@ -45,7 +45,7 @@ describe("drop tables (§9.8)", () => {
       expect(Object.keys(st).every((k) => ["iron", "stone", "hollow_ivory", "essence"].includes(k))).toBe(true);
       return st.iron!;
     };
-    expect(total(9)).toBeGreaterThan(total(1) * 2);
+    expect(total(9)).toBeGreaterThan(total(1) * 1.5);
   });
 
   it("drops from won Encounters into the haul, not into anyone's stores yet", () => {

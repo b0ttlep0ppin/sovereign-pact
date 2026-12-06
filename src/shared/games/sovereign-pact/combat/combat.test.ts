@@ -10,6 +10,7 @@ import { standardParty } from "./fixtures.ts";
 import { choose, holds } from "./gambits.ts";
 import { knownCondition } from "./conditions.ts";
 import { meleeTargets, pickWeighted } from "./grid.ts";
+import { injure } from "./injury.ts";
 import { addStatus } from "./status.ts";
 import { singleTargets } from "./targets.ts";
 import type { AbilityDef, Battle, Combatant } from "./types.ts";
@@ -134,6 +135,27 @@ describe("hits and damage (§10.6)", () => {
     expect(hit?.t === "hit" && hit.damage).toBeGreaterThan(3);
     const dmg = hit?.t === "hit" ? hit.damage : 0;
     expect(before - t.dur!.body).toBe(Math.max(1, Math.round((dmg * TUNING.combat.durabilityTakenPct) / 100)));
+  });
+
+  it("takes a crit from the location's Durability in full (Josh 2026-12-06)", () => {
+    const e = enemy(9, 0, 3);
+    const t = scion(1, 0, 3, { hp: 999, maxHp: 999 });
+    t.dur!.body = 500;
+    const b = battle(e, t);
+    strike(b, scripted(0, 0), e, t, { ...HIT, aim: "body", power: 3 });
+    const hit = b.events.find((x) => x.t === "hit");
+    expect(hit?.t === "hit" && hit.crit).toBe(true);
+    expect(500 - t.dur!.body).toBe(hit?.t === "hit" ? hit.damage : -1);
+  });
+
+  it("makes each injury roll in a battle a step worse than the last, to −3 (Josh 2026-12-06)", () => {
+    const t = scion(1, 0, 3);
+    const b = battle(enemy(9, 0, 3), t);
+    const rng = createRng(5);
+    for (let i = 0; i < 5; i++) injure(b, rng, t, "body", 5);
+    injure(b, rng, t, "sanity", 0);
+    const again = b.events.flatMap((x) => (x.t === "injury" ? [x.again ?? 0] : []));
+    expect(again).toEqual([0, -1, -2, -3, -3, 0]);
   });
 
   it("kills enemies at 0 HP and credits the kill", () => {

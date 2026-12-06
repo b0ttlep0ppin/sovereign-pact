@@ -304,7 +304,7 @@ export function strike(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abil
   if (edge) damage += Math.max(0, Math.round(((damage * u.mods[`edge.${edge}`]!) / 100) * affinityMult(t, edge)));
 
   b.events.push({ t: "hit", unit: u.id, target: t.id, damage, loc, crit: crit || undefined, weak: weak || undefined, element: element ?? undefined, ...(edge ? { edge } : {}) });
-  applyHit(b, rng, u, t, ab, damage, loc, opts);
+  applyHit(b, rng, u, t, ab, damage, loc, opts, crit);
   // An axe's crit bleeds, a mace's stuns (§13.2): the target's resist still applies.
   if (crit && physical && u.weapon.critStatus && !t.dead) tryStatus(b, rng, t, u.weapon.critStatus, 100);
   // Riposte (§12.4): a counter that crits stuns.
@@ -408,7 +408,7 @@ function afterMeleeHit(b: Battle, rng: Rng, u: Combatant, t: Combatant, damage: 
   if (counter && rng.int(100) < counter) strike(b, rng, t, u, COUNTER, { counter: true });
 }
 
-function applyHit(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: AbilityDef, damage: number, loc: Location | undefined, opts: StrikeOpts): void {
+function applyHit(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: AbilityDef, damage: number, loc: Location | undefined, opts: StrikeOpts, crit = false): void {
   const wasDown = t.down;
   const wasBroken = loc !== undefined && t.broken.includes(loc);
 
@@ -446,8 +446,10 @@ function applyHit(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: AbilityDe
       t.hp = 1;
     }
   }
-  // The location takes a share of the blow (Josh 2026-11-11), at least 1 for any blow that lands.
-  if (loc && t.dur && left > 0) t.dur[loc] = Math.max(0, t.dur[loc] - Math.max(1, Math.round((left * C.durabilityTakenPct) / 100)));
+  // The location takes a share of the blow (Josh 2026-11-11), at least 1 for any blow that lands; a crit
+  // takes it in full (Josh 2026-12-06).
+  const share = crit ? C.critDurabilityPct : C.durabilityTakenPct;
+  if (loc && t.dur && left > 0) t.dur[loc] = Math.max(0, t.dur[loc] - Math.max(1, Math.round((left * share) / 100)));
   if (left > 0 && hasStatus(t, "sleep")) removeStatus(b, t, "sleep");
 
   // Readiness damage (§10.4): bosses take half.
@@ -579,7 +581,9 @@ function supportEffects(b: Battle, rng: Rng, u: Combatant, t: Combatant, ab: Abi
   if (ab.commune) for (const x of b.units) if (x.side !== u.side && !x.dead && !x.hazard) addStatus(b, x, "communed");
   // Barrier and Bulwark (§12.14), stronger from an Aegis caster; the Shield Drone only tops up.
   if (ab.shieldPct) {
-    const size = Math.round(((t.maxHp * ab.shieldPct) / 100) * pct(u.mods.shieldCastPct ?? 0));
+    // A summon's shield (the Drone's) grows with its Conjurer's Sagacity, as its HP does (Josh 2026-12-06).
+    const sag = u.owner !== undefined ? u.sagacity * C.summons.sagacityHpPct : 0;
+    const size = Math.round(((t.maxHp * ab.shieldPct) / 100) * pct((u.mods.shieldCastPct ?? 0) + sag));
     const add = ab.shieldRefill ? size - (statusValue(t, "shield") ?? 0) : size;
     if (add > 0) addStatus(b, t, "shield", 0, { value: add });
   }

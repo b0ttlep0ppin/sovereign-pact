@@ -11,6 +11,7 @@ import type { GearSlot, Item, ItemTier, Share, SovState, Stores } from "./state.
 import { TUNING } from "./tuning.ts";
 import { built } from "./commons.ts";
 import { log, withRng } from "./year.ts";
+import type { Rng } from "../../rng.ts";
 import { claimed } from "./homecoming.ts";
 
 const L = TUNING.loot;
@@ -23,17 +24,24 @@ const haul = (s: SovState) => (s.expedition!.haul ??= { items: [], stores: {} })
 const add = (to: Stores, k: string, n: number) => (to[k] = (to[k] ?? 0) + n);
 const list = (st: Stores) => Object.entries(st).map(([k, n]) => `${n} ${materialName(k)}`).join(", ");
 
+/** A [lo, hi] spread plus a share of the level (Josh 2026-12-06: "1-2 timber 1-2 grain are pretty boring"). */
+const amount = (rng: Rng, q: { range: readonly [number, number]; perLevel: number }, level: number) => q.range[0] + rng.int(q.range[1] - q.range[0] + 1) + Math.floor(level * q.perLevel);
+
+/** `times` rolls on a pool's drop table at `level`: each material and Essence by its chance, in its amount. */
+export function dropRolls(rng: Rng, pool: string, level: number, times: number): Stores {
+  const drops = POOL_BY_ID.get(pool)!.drops;
+  const got: Stores = {};
+  for (let i = 0; i < times; i++) {
+    for (const [id, pct] of drops.materials) if (rng.int(100) < pct) add(got, id, amount(rng, RARE.has(id) ? L.qty.rare : L.qty.common, level));
+    if (rng.int(100) < drops.essencePct) add(got, "essence", amount(rng, L.qty.essence, level));
+  }
+  return got;
+}
+
 /** Rolls on the card's pool's drop table `times` over, into the haul. */
 export function gather(s: SovState, times = 1): void {
   const { pool, level } = s.expedition!.card;
-  const drops = POOL_BY_ID.get(pool)!.drops;
-  const got: Stores = {};
-  withRng(s, (rng) => {
-    for (let i = 0; i < times; i++) {
-      for (const [id, pct] of drops.materials) if (rng.int(100) < pct) add(got, id, RARE.has(id) ? 1 : 1 + Math.floor(level / L.qtyDiv.common));
-      if (rng.int(100) < drops.essencePct) add(got, "essence", 1 + Math.floor(level / L.qtyDiv.essence));
-    }
-  });
+  const got = withRng(s, (rng) => dropRolls(rng, pool, level, times));
   if (!Object.keys(got).length) return;
   for (const [k, n] of Object.entries(got)) add(haul(s).stores, k, n!);
   log(s, `The party gathers ${list(got)}.`);
