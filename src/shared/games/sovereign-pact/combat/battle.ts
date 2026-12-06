@@ -122,6 +122,12 @@ function beginTurn(b: Battle, rng: Rng, u: Combatant): boolean {
   if (hasStatus(u, "last_stand")) u.defending = true;
   // Cast Lots' and Reckless Swing's "until next turn" effects end here, and so does Mirror Stance.
   for (const k of Object.keys(u.mods)) if (k.startsWith("turn.")) delete u.mods[k];
+  // Sheathe (Josh 2026-12-06): the turn after it counts as a first turn for Draw Cut's crit.
+  const sheathed = u.flags.indexOf("sheathed");
+  if (sheathed >= 0) {
+    u.flags.splice(sheathed, 1);
+    u.mods["turn.sheathed"] = 1;
+  }
   for (const s of [...u.statuses]) if (meta(s.id).endsOnTurn) removeStatus(b, u, s.id);
   u.flags = u.flags.filter((f) => f !== "lots_twelve");
   for (const k of Object.keys(u.cooldowns)) if (u.cooldowns[k]! > 0) u.cooldowns[k]!--;

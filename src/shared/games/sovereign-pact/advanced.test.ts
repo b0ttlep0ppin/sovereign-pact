@@ -140,12 +140,51 @@ describe("the Sword Saint", () => {
     const u = { ...scion("sword_saint", 30), mods: { iaijutsu: 1 } };
     const t = foe();
     let b = ready(u, t);
-    use(b, u, "draw_cut", t);
+    use(b, u, "crescent_cut", t);
     expect(u.tp).toBeGreaterThanOrEqual(30);
     const before = u.tp;
     b = ready(u, t);
-    use(b, u, "draw_cut", t);
+    use(b, u, "crescent_cut", t);
     expect(u.tp).toBeLessThan(before);
+  });
+
+  it("pays no TP for Draw Cut or Sheathe, and gains it from both (Josh 2026-12-06)", () => {
+    const u = scion("sword_saint", 0);
+    const t = foe();
+    let b = ready(u, t);
+    use(b, u, "draw_cut", t);
+    expect(u.tp).toBeGreaterThan(0);
+    const before = u.tp;
+    b = ready(u, t);
+    use(b, u, "sheathe");
+    expect(u.tp).toBe(Math.min(100, before + 15));
+  });
+
+  it("gives Draw Cut its first-turn crit on the turn after a Sheathe, and only then", () => {
+    const u = scion("sword_saint", 0);
+    const t = foe();
+    const b = ready(u, t);
+    u.turns = 3;
+    use(b, u, "sheathe");
+    expect(u.flags).toContain("sheathed");
+    let next = advance(b, createRng(1));
+    while (next && next.id !== u.id) {
+      act(b, createRng(1), next, { do: "defend" });
+      next = advance(b, createRng(1));
+    }
+    expect(u.mods["turn.sheathed"]).toBe(1);
+    expect(u.flags).not.toContain("sheathed");
+    const crits = (sheathed: boolean) => {
+      let n = 0;
+      for (let seed = 0; seed < 200; seed++) {
+        const w: Combatant = { ...scion("sword_saint", 0), turns: 3, mods: sheathed ? { "turn.sheathed": 1 } : {} };
+        const c = ready(w, foe());
+        act(c, createRng(seed), w, { do: "ability", ability: "draw_cut", target: cellOf(c.units[1]!) });
+        if (c.events.some((e) => e.t === "hit" && e.unit === w.id && e.crit)) n++;
+      }
+      return n;
+    };
+    expect(crits(true)).toBeGreaterThan(crits(false) + 50);
   });
 
   it("answers every melee hit in Mirror Stance, 20 TP each, until the next turn", () => {
