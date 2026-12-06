@@ -24,6 +24,8 @@ import { houseEffects } from "./houses.ts";
 import { TUNING } from "./tuning.ts";
 import { creditWard } from "./wards.ts";
 import { lairOf, slay, tally, withLair } from "./hunt.ts";
+import { band } from "./gate.ts";
+import { year20 } from "./crisis.ts";
 import { arcanaBoss, arcanaFor, arcanaWhy, arcanaWon, huntArcana, withArcana } from "./arcana.ts";
 import { idolEvent, idolSlain, withIdol } from "./idols.ts";
 import { coreSpoils } from "./cures.ts";
@@ -207,8 +209,11 @@ function fight(s: SovState, boss: boolean, o: FightOpts): LiveFight {
   // A Lantern lit for this node (§13.7): no Ambush; an Encounter is a Surprise.
   const lit = !id && s.expedition!.lit === s.expedition!.at - 1;
   if (lit) log(s, "The Lantern's light finds them first: the party has the Surprise.");
+  // An Arcana keeps pace with the Year, whatever card it turns up in (Josh 2026-12-06: "settlement year makes more sense").
+  const arcana = !!o.arcana || (boss && !!card.arcana);
+  const bossLevel = arcana ? Math.max(card.level, band(year20(s))[1]) : card.level;
   const b = id
-    ? bossBattle(seed, scions, id, card.level)
+    ? bossBattle(seed, scions, id, bossLevel)
     : // A pool with no boss near the level ends in a fight a level above the card's (reading, see DECISIONS).
       encounterBattle(seed, scions, { pool, level, year: s.year, spread: s.flags.includes(ARC.nestLost), quarry: o.lair ? lairOf(s) : undefined, ...(lit ? { modifier: "surprise" as const } : o.modifier ? { modifier: o.modifier } : {}), ...(o.template ? { template: o.template } : {}) }).battle;
   // The party satchel goes into the fight; what is used there is gone (§13.7).

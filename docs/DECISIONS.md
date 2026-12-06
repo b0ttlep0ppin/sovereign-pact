@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11y): Arcana keep pace with the Year and with big parties
+- Josh: "arcana seem scaled for 4 person parties, 8 person party just annihilated it. Also should probably scale with party levels too (or more likely, settlement year makes more sense)". An Arcana (a node or an Arcana Hunt) now fights at the card's level or the top of the Year's band (§9.1), whichever is higher. A boss with no adds (every Arcana, some others) facing more than four Scions takes, for each Scion over four, +25% HP and +10% damage (`bigParty.soloHpPerScion`, `soloDamagePerScion`), and is Quickened for the battle (acts twice as often; a Vagabond can steal it). Bosses with adds keep 11l. Bot sims, 22 Arcana × 2 seeds: the party ends with 79% HP against 4 Scions and 82% against 8 at level 3 (it was 88% before); 76% and 79% at level 5.
+
 ## 2026-12-06 (Josh, 11x): clearing ground yields what stood there
 - Josh: "maybe clearing the blocked slots in your keep could give a little resource of the thing you are clearing too, like if you clear trees could get timber etc." At the Reckoning a cleared cell pays its House: trees 8 Timber, fields 8 Grain, rocks 8 Stone, graves 3 Essence (`assignments.clearYield`), about a level-1 producer's Year. The log names it, and the square's tooltip says what it will give.
 
