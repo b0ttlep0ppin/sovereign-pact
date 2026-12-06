@@ -85,20 +85,46 @@ describe("Devastation (§3.3)", () => {
   }
   const levels = (s: SovState) => s.houses.reduce((n, h) => n + Object.values(h.buildings).reduce<number>((a, b) => a + (b ?? 0), 0), 0);
 
-  it("ruins 1–3 building levels, takes a share of every store, costs Accord and adds Doom", () => {
+  it("razes a building, ruins 2–4 more levels, takes a share of every store, costs Accord and adds Doom", () => {
     const D = TUNING.devastation.mandatory;
     const ruined = new Set<number>();
     for (let seed = 1; seed <= 30; seed++) {
       const s = town();
       s.rng = seed;
       devastate(s, "mandatory");
-      ruined.add(18 - levels(s));
-      expect(s.houses[0]!.stores).toEqual({ timber: 30, grain: 60 });
-      expect(s.commons.stores.stone).toBe(15);
+      ruined.add(18 - 3 - levels(s));
+      expect(s.log.filter((l) => /is razed to the ground/.test(l))).toHaveLength(1);
+      expect(s.houses[0]!.stores).toEqual({ timber: 26, grain: 52 });
+      expect(s.commons.stores.stone).toBe(13);
       expect(s.accord).toBe(60 - D.accord);
       expect(s.doom).toBe(30 + D.doom);
     }
-    expect([...ruined].sort()).toEqual([1, 2, 3]);
+    expect([...ruined].sort()).toEqual([2, 3, 4]);
+  });
+
+  it("kills recruits in every House, and sometimes a Scion left at home, never one away", () => {
+    let killedAtHome = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = town();
+      s.rng = seed;
+      const recruits = (h: number) => s.people.filter((p) => p.host === h && p.status === "recruit").length;
+      const before = [recruits(0), recruits(1)];
+      const away = s.people.find((p) => p.host === 0 && p.status === "scion")!;
+      s.people.filter((p) => p.host === 0 && p.status === "scion" && p !== away).forEach((p) => (s.assign[p.id] = { to: "sortie" } as never));
+      const homeless = s.people.filter((p) => p.host === 1 && p.status === "scion").map((p) => p.id);
+      s.expedition = { party: [[away.id]] } as never;
+      devastate(s, "mandatory");
+      for (const h of [0, 1]) expect(before[h]! - recruits(h)).toBeGreaterThanOrEqual(Math.min(before[h]!, 1));
+      for (const h of [0, 1]) expect(before[h]! - recruits(h)).toBeLessThanOrEqual(2);
+      expect(s.people.some((p) => p.id === away.id)).toBe(true);
+      expect(s.houses[0]!.chronicle).toEqual([]);
+      const dead = homeless.filter((id) => !s.people.some((p) => p.id === id));
+      expect(dead.length).toBeLessThanOrEqual(1);
+      if (dead.length) expect(s.houses[1]!.chronicle.at(-1)!.cause).toBe("sack");
+      killedAtHome += dead.length;
+    }
+    expect(killedAtHome).toBeGreaterThan(3);
+    expect(killedAtHome).toBeLessThan(25);
   });
 
   it("cancels the next arrivals", () => {
@@ -111,13 +137,13 @@ describe("Devastation (§3.3)", () => {
     expect(s.flags).not.toContain("no_arrivals");
   });
 
-  it("is softened by Walls: a building fewer and Doom −5 a level", () => {
+  it("is softened by Walls: a building level fewer and Doom −5 a level, though the razing stands", () => {
     for (let seed = 1; seed <= 10; seed++) {
       const s = town();
       s.rng = seed;
       s.commons.built.walls = 3;
       devastate(s, "mandatory");
-      expect(levels(s)).toBe(18);
+      expect(levels(s)).toBeGreaterThanOrEqual(14);
       expect(s.doom).toBe(30 + TUNING.devastation.mandatory.doom - 3 * TUNING.devastation.wallsDoom);
     }
   });
