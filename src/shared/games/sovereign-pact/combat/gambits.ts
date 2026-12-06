@@ -211,9 +211,22 @@ function usual(b: Battle, rng: Rng, u: Combatant, closeIn = true): Plan {
     const item = itemPlan(b, u);
     if (item) return { action: item };
   }
-  const plan = follow(b, rng, u, u.gambits.length && !own.length ? u.gambits : defaultGambits(u)) ?? aimOrApproach(b, rng, u, attack);
+  const plan = (u.mods.bigParty ? pressure(b, rng, u) : undefined) ?? follow(b, rng, u, u.gambits.length && !own.length ? u.gambits : defaultGambits(u)) ?? aimOrApproach(b, rng, u, attack);
   if (plan) return plan;
   return (closeIn && u.side === "party" ? approach(b, rng, u, attack, undefined, true) : undefined) ?? { action: { do: "defend" } };
+}
+
+/**
+ * A boss's side against a big party (bosses.ts): every `areaEvery` turns, while more than `over` foes
+ * stand, an area ability that can go now, the ones carrying statuses first (Josh 2026-12-06: "statuses
+ * and stuff doesn't have to just be pumping aoe damage"). Undefined leaves the turn to its own list.
+ */
+function pressure(b: Battle, rng: Rng, u: Combatant): Plan | undefined {
+  const P = TUNING.enemies.bosses.bigParty;
+  if (u.turns % P.areaEvery !== 0 || standing(b, other(allegiance(u))).length <= P.over) return undefined;
+  const area = u.abilities.filter((a) => a.side === "foe" && !["single", "self"].includes(a.shape) && (a.power > 0 || a.statuses?.length || a.sanity));
+  const rules = [...area.filter((a) => a.statuses?.length), ...area.filter((a) => !a.statuses?.length)].map((a) => ({ do: a.id, target: /^(row|line|band|front_each_row)/.test(a.shape) ? "densest_row" : "densest_cluster" }));
+  return rules.length ? follow(b, rng, u, rules) : undefined;
 }
 
 /** The first of `rules` that holds and can be done now, or undefined. */

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11l): bosses push back against big parties
+- Josh: "Sahagin chief 2x4 party mission was really a bit too weak btw, he needed reinforcements. Also when they have a lot of scions they should be doing a goodly amount of AOE attacks to apply pressure or they will just get action economy'd into oblivion. At least statuses and stuff doesn't have to just be pumping aoe damage".
+- Against more than 4 Scions a boss has +25% HP and brings 1.5× each group of its adds, rounded (the Chief: 5 warriors and 2 sirens). When it is down to one add it calls its opening adds once more, once per fight. Every second turn the boss and its adds reach first for an area ability that can go now, the ones with statuses first, aimed at the densest row (rows, lines, bands) or cluster (the rest); otherwise they follow their own lists. Regular encounters already scale with the party (§14.4), so this is bosses only. SPEC §14.6.
+- Bot sims, 8 baseline Scions at level 3 against the early bosses at level 2 (20 seeds each): before, the party won every fight with about 65% HP left. Now it still beats the Pale Sire, Wight King and Blight Cap 18–20 times in 20 with about 40% HP left, but the Chief and the Rime Queen win 17–18 times in 20: their adds are ranged casters (sirens, ice), and two of them hurt. Four bot Scions lose most of these fights either way, since bots without tactics lose by design, so people commanding should find the Chief hard but fair. Knobs: `TUNING.enemies.bosses.bigParty` (`over` 4, `addsMult` 1.5, `hpPct` 25, `areaEvery` 2).
+
 ## 2026-12-06 (Josh, 11k): the combo bar says what each finisher needs
 - Josh: "for pugilist it should show you what you need to do for finishers somehow (or what finisher you'd get if you locked in a current combo)". Under each finisher the bar says what the chain still needs ("Needs kick, then jab", "2 more different moves") or "Ready: add it to finish", and a ready finisher glows. A line above the moves says what the chain earns now ("This chain earns Dragon Kick: add it to finish, or strike now without one"), or that striking now lands the moves with no finisher. Reading: a finisher is still a move you add last, as SPEC §12.2 has it; striking never adds one by itself.
 
