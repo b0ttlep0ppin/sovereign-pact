@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 12i): the Vault pays Gold
+- Josh: "treasury should just give some gold income in addition to bonus treasury score". The Vault keeps its Treasury bonus, theft immunity, interest and Relics bonus, and now also pays 5, 10 and 15 Gold a Year by level (`town.vaultGold`), tithed like the Gold Mine's (8, 14, 20), which stays the bigger earner. The Reckoning breakdown shows it as "Vault, level N".
+
 ## 2026-12-06 (Josh, 12h): a charmed Scion acts by themself
 - Josh: "when players are charmed they shouldn't get to control their characters, it should just attack their friends or whatever, if they get to act they'll just defend and do nothing". Charm joins Fear, Berserk, Confusion and Madness in taking the choice away (§10.8): the battle never waits on a House for a charmed Scion, and "Gambits" never run for them either. On their turn they pick at random among the harmful things they can do now (the Attack and any damaging foe-side ability they can pay for) and turn it on the nearest of their own side; with nothing they can do, they Wait. A charmed foe does the same to its own side.
 

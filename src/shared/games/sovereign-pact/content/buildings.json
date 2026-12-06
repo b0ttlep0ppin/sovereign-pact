@@ -84,7 +84,7 @@
       "id": "vault",
       "name": "Vault",
       "cost": "expensive",
-      "levels": ["Treasury score +10%; immune to theft events.", "Treasury score +20%; 5% interest a Year on Gold.", "Treasury score +30%; Relics score +10%."],
+      "levels": ["+5 Gold per Year; Treasury score +10%; immune to theft events.", "+10 Gold per Year; Treasury score +20%; 5% interest a Year on Gold.", "+15 Gold per Year; Treasury score +30%; Relics score +10%."],
       "orders": [
         {"id": "silence", "level": 2, "name": "Buy silence", "cost": {"gold": 30}, "text": "Debts quietly bought, mouths quietly shut: +2 Intrigue.", "effects": [{"score": {"intrigue": 2}}]}
       ]

@@ -172,6 +172,8 @@ export const TUNING = {
     /** Vault: Treasury score % by level; Gold interest % a Year from L2. */
     vaultTreasuryPct: [10, 20, 30],
     vaultInterestPct: 5,
+    /** Vault Gold a Year by level, tithed like any income (Josh 2026-12-06: "treasury should just give some gold income in addition to bonus treasury score"). */
+    vaultGold: [5, 10, 15],
     /** Holdings points per building level (§3.4, first pass). */
     holdingsPerLevel: 3,
     /** Implementation default: materials each House starts with, scaled like income, so Year 1 can build. */

@@ -41,6 +41,7 @@ export function ledger(s: SovState, house: number): Ledger {
     earn(def.produces, produced(def.produces, level) + TUNING.assignments.work * hands, `${def.name}, level ${level}${hands ? `, ${plural(hands, "worker")}` : ""}`);
   }
   if (levelOf(h, "shrine") >= 1) earn("essence", T.shrineEssence, "Shrine");
+  if (levelOf(h, "vault") >= 1) earn("gold", T.vaultGold[levelOf(h, "vault") - 1]!, `Vault, level ${levelOf(h, "vault")}`);
   if (levelOf(h, "vault") >= 2 && h.gold > 0) add("gold", Math.floor((h.gold * T.vaultInterestPct) / 100), "Vault interest");
   const scale = forHouses(TUNING.economy.incomeScale, s.houses.length);
   const gold = byPct(Math.round(TUNING.economy.income.gold * scale), econ(h, "incomePct"));
