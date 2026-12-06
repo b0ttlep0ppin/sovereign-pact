@@ -201,16 +201,17 @@ describe("the effects (§9.4)", () => {
     expect(s.expedition!.result).toBe("retreated");
   });
 
-  it("rolls forced injuries, and the dead go to the Chronicle", () => {
-    let deaths = 0;
-    for (let seed = 1; seed <= 40 && !deaths; seed++) {
+  it("rolls forced injuries, which wound but never kill (Josh 2026-12-06)", () => {
+    let wounded = 0;
+    for (let seed = 1; seed <= 40; seed++) {
       const s = underway(1, card(), seed);
       const before = s.people.length;
       resolve(s, option("vote", { injury: "head" }, { injury: "body" }, { injury: "head" }));
-      deaths = before - s.people.length;
-      expect(s.houses[0]!.chronicle.length).toBe(deaths);
+      expect(s.people.length).toBe(before);
+      expect(s.houses[0]!.chronicle.length).toBe(0);
+      wounded += s.people.filter((p) => p.injuries.length).length;
     }
-    expect(deaths).toBeGreaterThan(0);
+    expect(wounded).toBeGreaterThan(0);
   });
 });
 

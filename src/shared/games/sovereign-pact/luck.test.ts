@@ -13,10 +13,10 @@ const table = [
 const worth = (o: (typeof table)[number]) => o.worth;
 
 describe("the dice on an outcome", () => {
-  it("says where the roll fell and how much of the table was better or worse", () => {
-    expect(luckLine(table, table[0]!, 12, worth)).toBe("The dice: 13 of 100. The best that could fall; 40% would have gone worse.");
-    expect(luckLine(table, table[1]!, 70, worth)).toBe("The dice: 71 of 100. 60% would have gone better, 10% worse.");
-    expect(luckLine(table, table[2]!, 95, worth)).toBe("The dice: 96 of 100. The worst that could fall; 90% would have gone better.");
+  it("says where the roll fell, higher always better, and how much of the table was better or worse", () => {
+    expect(luckLine(table, table[0]!, 12, worth)).toBe("The dice: 53 of 100. The best that could fall; 40% would have gone worse.");
+    expect(luckLine(table, table[1]!, 70, worth)).toBe("The dice: 21 of 100. 60% would have gone better, 10% worse.");
+    expect(luckLine(table, table[2]!, 95, worth)).toBe("The dice: 6 of 100. The worst that could fall; 90% would have gone better.");
     expect(luckLine([table[0]!], table[0]!, 0, worth)).toBeNull();
     expect(luckLine(table, table[0]!, undefined, worth)).toMatch(/^Fortune chose it\./);
   });
