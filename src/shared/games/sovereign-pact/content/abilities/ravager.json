@@ -16,6 +16,7 @@
     {"id": "pain_is_fuel", "name": "Pain is Fuel", "points": 2, "jp": 200, "text": "TP +10 extra when hit.", "mods": {"tpWhenHit": 10}},
     {"id": "iron_will", "name": "Iron Will", "points": 2, "jp": 200, "text": "Below 30% HP, injury rolls +2 steps.", "mods": {"lowHpSteps": 2}},
     {"id": "two_handed_mastery", "name": "Two-Handed Mastery", "points": 2, "jp": 250, "text": "Two-handed weapon power +20%.", "mods": {"twoHandPct": 20}},
+    {"id": "counter_magic", "name": "Counter Magic", "points": 2, "jp": 250, "text": "When a damaging spell hits you, a 25% chance to strike back at the caster.", "mods": {"counterMagic": 25}},
     {"id": "thick_blood", "name": "Thick Blood", "points": 1, "jp": 100, "text": "Immune to Bleed.", "mods": {"immune.bleed": 1}}
   ]
 }

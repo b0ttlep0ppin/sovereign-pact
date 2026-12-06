@@ -269,6 +269,7 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = fa
     } else {
       if (ab.charge) u.flags.splice(instant, 1);
       resolve(b, rng, u, ab, action.target, homingOn, action.doubleDown, action.rolled);
+      twin(b, rng, u, ab, action.target, homingOn);
     }
   }
   cost = paidCt(u, cost);
@@ -310,9 +311,10 @@ export function forecastAfter(b: Battle, u: Combatant, what: AbilityDef | "wait"
   return [{ unit: u.id }, ...forecast({ ...b, units }, n - 1)];
 }
 
-/** A move may follow the action unless the action ends the turn by its nature (Wait, Defend, a charge). */
+/** A move may follow the action unless the action ends the turn by its nature (Wait, Defend). */
 function mayMoveAfter(b: Battle, u: Combatant, action: Action): boolean {
-  if (b.moved || b.outcome || u.dead || u.down || u.charge || action.do === "wait" || action.do === "defend") return false;
+  // A charge just begun still leaves the step (Josh 2026-12-06); the ability stays aimed where it was.
+  if (b.moved || b.outcome || u.dead || u.down || action.do === "wait" || action.do === "defend") return false;
   for (let col = 0; col < COLS; col++) for (let row = 0; row < ROWS; row++) if (!cannotMove(b, u, col, row)) return true;
   return false;
 }
@@ -367,6 +369,32 @@ function resolveCharge(b: Battle, rng: Rng, u: Combatant): void {
   const { ability, target, homingOn } = u.charge!;
   delete u.charge;
   resolve(b, rng, u, ability, target, homingOn);
+  twin(b, rng, u, ability, target, homingOn);
+}
+
+/**
+ * Twin Cast (Josh 2026-12-06): a spell paid for with MP may go off again for nothing. A single-target one
+ * turns to another it can reach, one still without the spell's status first, else the same target again;
+ * an area spell lands on the same cells.
+ */
+function twin(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef, at: Cell, homingOn?: number): void {
+  const chance = u.mods.twinCast ?? 0;
+  if (!chance || !ab.mp || ab.summon || ab.form || ab.song || u.dead || u.down || b.outcome || rng.int(100) >= chance) return;
+  let to = at;
+  let on = homingOn;
+  if (isSingle(ab)) {
+    const pool = singleTargets(b, u, ab).filter((t) => t.id !== homingOn);
+    const first = ab.statuses?.[0]?.id;
+    const fresh = first ? pool.filter((t) => !hasStatus(t, first)) : pool;
+    const picks = fresh.length ? fresh : pool;
+    if (picks.length) {
+      const t = rng.pick(picks);
+      to = cellOf(t);
+      on = t.id;
+    }
+  }
+  b.events.push({ t: "passive", unit: u.id, name: "Twin Cast" });
+  resolve(b, rng, u, ab, to, on);
 }
 
 /** An ability lands: every target, every hit (§10.6). */

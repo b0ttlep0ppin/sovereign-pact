@@ -149,6 +149,7 @@ function popsOf(ev: Event[], frame: number, units: Map<number, ReplayUnit>): Pop
     // What seeps back with no spell to show it, and a Defend taken (Josh 2026-12-06: "more feedback flowing in combat").
     else if (e.t === "restore") out.push({ key, target: e.target, text: `+${e.amount} ${e.what === "mp" ? "MP" : e.what === "tp" ? "TP" : "San"}`, kind: e.what === "sanity" ? "calm" : e.what });
     else if (e.t === "defend") out.push({ key, target: e.unit, text: "Defend", kind: "guard" });
+    else if (e.t === "passive") out.push({ key, target: e.unit, text: `${e.name}!`, kind: "guard" });
     else if (e.t === "miss") out.push({ key, target: e.target, text: "Miss", kind: "miss" });
     else if (e.t === "pocket") out.push({ key, target: e.unit, text: `${Content.CONSUMABLE_BY_ID.get(e.item)?.name ?? e.item}!`, kind: "heal", tag: e.target === undefined ? "Made" : "Stolen" });
   });
