@@ -27,7 +27,7 @@ describe("the Reckoning's forecast", () => {
     const s = calm(campaign(3, 5));
     const [a, b, c] = s.houses;
     a!.buildings = { farm: 2, lumber_camp: 1, shrine: 1 };
-    b!.buildings = { vault: 2, quarry: 3 };
+    b!.buildings = { vault: 2, quarry: 3, gold_mine: 2 };
     b!.gold = 200;
     c!.debt = 40;
     c!.gold = 5;
@@ -37,6 +37,8 @@ describe("the Reckoning's forecast", () => {
     const lines = ledger(s, 0);
     expect(lines.grain!.map((l) => l.why)).toEqual(expect.arrayContaining([expect.stringMatching(/^Farm, level 2/), "The Commons' tithe", "Hosting the Granary"]));
     expect(ledger(s, 1).gold!.some((l) => l.why === "Vault interest")).toBe(true);
+    // The Gold Mine (Josh 2026-12-06): its Gold, tithed like any income.
+    expect(ledger(s, 1).gold!.find((l) => l.why.startsWith("Gold Mine, level 2"))?.n).toBeGreaterThanOrEqual(14);
     expect(ledger(s, 2).gold!.some((l) => l.why === "Paying down Debt")).toBe(true);
   });
 

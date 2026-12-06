@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11n): a Gold Mine
+- Josh: "maybe 'gold mine' building". The Gold Mine is a producer of Gold: +8, +14, +20 Gold a Year by level (`town.produceGold`), +4 for its worker as at any producer, tithed to the Commons like the House's other Gold. It costs as an expensive building (L1 30 Timber, 10 Stone, 40 Gold), so it pays for itself in about five Years and takes a plot. Its Year order, Chase the deep vein, turns 15 Timber and 10 Grain into 12 Gold. The Vault's interest is now on the Gold held before the Reckoning's income, so the Mine's Gold is not counted twice. Bots build it after the Jeweler. SPEC §8.4.
+
 ## 2026-12-06 (Josh, 11m): Forge orders pick a category; a Jeweler makes accessories for Essence
 - Josh: "When making items at the forge, let people select a general category (weapon type, class of armor (light med heavy), etc). Also maybe a jeweler shop to make accessories, maybe it costs essence to make them."
 - A building's `picks` list what its item orders can be pointed at: an item base's id, type or armor class (`inCategory`). The order card has a Make drop-down; Any rolls among the building's picks. The Forge's: the ten weapon types, Shield, and Light, Medium and Heavy armor (the slot is rolled). Unpicked, the Forge no longer makes accessories.

@@ -102,9 +102,17 @@ export function completeWorks(s: SovState): void {
   }
 }
 
-/** Adds `n` of a material to a House, the Commons taking its tithe (§8.1). */
+/** A producer's own yearly output at `level`, before its workers. */
+export const produced = (made: string, level: number): number => (made === "gold" ? T.produceGold : T.produce)[level - 1]!;
+
+/** Adds `n` of a material (or Gold) to a House, the Commons taking its tithe (§8.1). */
 export function income(s: SovState, h: House, material: string, n: number): void {
   const tithe = Math.round(n * TUNING.economy.tithe);
+  if (material === "gold") {
+    s.commons.gold += tithe;
+    h.gold += n - tithe;
+    return;
+  }
   s.commons.stores[material] = (s.commons.stores[material] ?? 0) + tithe;
   h.stores[material] = (h.stores[material] ?? 0) + n - tithe;
 }
@@ -112,15 +120,17 @@ export function income(s: SovState, h: House, material: string, n: number): void
 /** §8.10 step 1, the buildings' part: producers, the Shrine's Essence, the Mine's rare finds and the Vault's interest. */
 export function produce(s: SovState): void {
   for (const [i, h] of s.houses.entries()) {
+    // The Vault's interest is on the Gold held before this Reckoning's income, the Gold Mine's included.
+    const held = h.gold;
     for (const [id, level] of Object.entries(h.buildings)) {
       const made = BUILDING_BY_ID.get(id)?.produces;
-      if (made && level) income(s, h, made, T.produce[level - 1]! + TUNING.assignments.work * workers(s, i, id));
+      if (made && level) income(s, h, made, produced(made, level) + TUNING.assignments.work * workers(s, i, id));
     }
     if (levelOf(h, "shrine") >= 1) income(s, h, "essence", T.shrineEssence);
     if (levelOf(h, "mine") >= 3 && s.year % T.mineRareEvery === 0) {
       const rare = withRng(s, (rng) => rng.pick(RARE_MATERIALS).id);
       h.stores[rare] = (h.stores[rare] ?? 0) + 1;
     }
-    if (levelOf(h, "vault") >= 2 && h.gold > 0) h.gold += Math.floor((h.gold * T.vaultInterestPct) / 100);
+    if (levelOf(h, "vault") >= 2 && held > 0) h.gold += Math.floor((held * T.vaultInterestPct) / 100);
   }
 }

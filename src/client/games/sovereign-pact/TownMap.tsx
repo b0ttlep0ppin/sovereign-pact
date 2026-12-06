@@ -49,6 +49,7 @@ const BUILDING_TASK: Record<string, "chapel" | "infirmary" | "study" | "train" |
   lumber_camp: "work",
   quarry: "work",
   mine: "work",
+  gold_mine: "work",
 };
 
 const STAT_SHORT = ["Mig", "Res", "Gui", "Acu", "Sag", "Spd"];

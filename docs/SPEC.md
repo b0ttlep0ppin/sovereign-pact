@@ -637,6 +637,7 @@ Unassigned Scions idle (Sanity +10% only). A Scion on the expedition still gets 
 | **Shrine** (of the House's element) | Essence +2 per Year; affinity +5% for House Scions | Element spells −10% MP (stacks with affinity) | Once per expedition, one Scion is immune to that element for a battle |
 | **Crypt** | Chronicle; Sanity loss from a Scion's death −50% | Haunting events can be bargained with | The dead can be asked one question per Year (reveal a hidden thing) |
 | **Farm / Lumber Camp / Quarry / Mine** | +8 of the resource per Year | +16 | +24; one random rare material every 3 Years (Mine) |
+| **Gold Mine** [DECIDED, Josh 2026-12-06] (expensive) | +8 Gold per Year, tithed like any income | +14 | +20 |
 | **Kennels** | Beast companions in Sorties | Conjurer beast summons +15% HP | Alterer beast forms last longer |
 | **Watchtower** | Preview next Year's settlement event category | Ambush events on expeditions: your Scions act first | Preview the exact event |
 
