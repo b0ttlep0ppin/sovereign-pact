@@ -5,7 +5,8 @@
 import { arcanaHuntFor } from "./arcana.ts";
 import { idolFor } from "./idols.ts";
 import { quarryFor } from "./hunt.ts";
-import { loseAccord } from "./commons.ts";
+import { built, loseAccord } from "./commons.ts";
+import { fixBosses } from "./scout.ts";
 import { goAlong } from "./votes.ts";
 import { ARCANA_BY_TAROT, BOSS_BY_ID, IDOL_BY_ID, POOL_BY_ID, POOLS, TOWN_EVENT_BY_ID, TOWN_EVENTS } from "./content.ts";
 import { year20 } from "./crisis.ts";
@@ -121,6 +122,8 @@ export function openGate(s: SovState): void {
     return log(s, "The Rift Gate shows one way only this Year: the expedition is forced.");
   }
   s.gate = { cards: offer(s), votes: s.houses.map(() => null) };
+  // The Rift Observatory sees to the end of every road (scout.ts): each card's boss is fixed and shown to all.
+  if (built(s, "rift_observatory")) fixBosses(s);
 }
 
 export function cannotPick(s: SovState, card: number): string | null {
@@ -138,15 +141,17 @@ export function chosenCard(s: SovState): ExpeditionCard | undefined {
   goAlong(s, gate.votes);
   const tally = gate.cards.map((_, i) => gate.votes.filter((v) => v === i).length);
   const top = Math.max(...tally);
-  if (top === 0) return gate.cards[0];
+  // A card whose boss the Rift Observatory showed ends at that boss (scout.ts).
+  const card = (i: number): ExpeditionCard => (gate.bosses?.[i] ? { ...gate.cards[i]!, boss: gate.bosses[i]! } : gate.cards[i]!);
+  if (top === 0) return card(0);
   const tied = tally.flatMap((n, i) => (n === top ? [i] : []));
-  if (tied.length === 1) return gate.cards[tied[0]!];
+  if (tied.length === 1) return card(tied[0]!);
   loseAccord(s, TUNING.tracks.tieCost);
   // The tie goes to the card of the highest-Renown House among those who voted for a tied card.
   const voters = gate.votes.flatMap((v, h) => (v !== null && tied.includes(v) ? [h] : []));
   const by = voters.reduce((a, h) => (s.houses[h]!.score.renown > s.houses[a]!.score.renown ? h : a));
   log(s, `The Houses split over the Rift Gate; House ${s.houses[by]!.name} has the final word, at a cost of trust.`);
-  return gate.cards[gate.votes[by]!];
+  return card(gate.votes[by]!);
 }
 
 /**

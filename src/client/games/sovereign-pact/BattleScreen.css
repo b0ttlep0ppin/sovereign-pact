@@ -201,6 +201,10 @@
 .sp-combo__chain li { counter-increment: link; padding: 2px 8px; border: 1px solid var(--gold, #dcb55e); border-radius: 2px; background: rgba(0, 0, 0, 0.4); font-variant: small-caps; }
 .sp-combo__chain li::before { content: counter(link) ". "; opacity: 0.6; }
 .sp-combo__chain li.is-empty { border-style: dashed; opacity: 0.6; }
+.sp-combo__hint { margin: 2px 0; color: var(--gold, #dcb55e); font-size: 0.85rem; }
+.sp-combo__needs { display: block; color: var(--muted, #9a8f7a); font-size: 0.72rem; }
+.sp-command__choices li.is-ready > .sp-button { box-shadow: 0 0 0 2px var(--gold, #dcb55e), 0 0 10px rgba(220, 181, 94, 0.5); }
+.sp-command__choices li.is-ready .sp-combo__needs { color: var(--gold, #dcb55e); }
 .sp-combo__chain li.is-empty::before { content: none; }
 
 /* Whose Scion: the House's arms in miniature, top right of the token. */

@@ -114,6 +114,11 @@
 .sp-card__pool { font-weight: 600; }
 .sp-card__end { color: var(--gold, #d7b45a); font-style: italic; }
 .sp-card__blurb, .sp-card__size { color: var(--muted); font-size: 0.85rem; }
+.sp-card__scouted { margin: 4px 0; padding: 6px 8px; border: 1px solid rgba(215, 180, 90, 0.35); border-radius: 3px; background: rgba(0, 0, 0, 0.25); font-size: 0.8rem; line-height: 1.35; }
+.sp-card__scouted summary { cursor: pointer; color: var(--gold, #d7b45a); font-weight: 700; }
+.sp-card__scouted ul { list-style: none; margin: 4px 0; padding: 0; }
+.sp-card__scouted li span { color: var(--muted); }
+.sp-card__scouted p { margin: 4px 0 0; color: var(--muted); }
 .sp-card footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .sp-card__votes { display: inline-flex; gap: 4px; min-height: 20px; }
 /* The expedition's chain (§9.3). */

@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-06 (Josh, 11k): the combo bar says what each finisher needs
+- Josh: "for pugilist it should show you what you need to do for finishers somehow (or what finisher you'd get if you locked in a current combo)". Under each finisher the bar says what the chain still needs ("Needs kick, then jab", "2 more different moves") or "Ready: add it to finish", and a ready finisher glows. A line above the moves says what the chain earns now ("This chain earns Dragon Kick: add it to finish, or strike now without one"), or that striking now lands the moves with no finisher. Reading: a finisher is still a move you add last, as SPEC §12.2 has it; striking never adds one by itself.
+
+## 2026-12-06 (Josh, 11j): the town map shows everything the Commons holds
+- Josh: "some resources are tithed but don't appear in the commons pool? Or is that just more like an upkeep thing". Every tithe (a tenth of each income, at the Reckoning) does go into the Commons; the town map's Commons line showed only its Gold and Grain. It now lists every material it holds; the Commons tab already did.
+
+## 2026-12-06 (Josh, 11i): the Rift Observatory shows each card's boss
+- Josh: "watchtower building should also let you scout the boss of a particular expedition and maybe some stuff he likes to use so you can prep better", then chose the Rift Observatory for it (decision card, over a Watchtower Year order or both). Once the Commons builds the Observatory, the boss at the end of every card the Rift Gate offers is fixed when the Gate opens, and every House sees on each card the boss's name, its abilities, the elements it strikes in, the ailments it lays, its weaknesses, resistances and immunities, and its bestiary pattern and weakness lines (`scout.ts`). The chosen card then ends at that boss. Before the Observatory stands nothing is shown, and the fixed bosses stay out of `view`.
+
 ## 2026-12-06 (Josh, 11h): a piece never rolls a property beside its opposite
 - Josh, of a Masterwork Helm with Warded: Wind and Exposed: Wind: "items shouldn't have conflicting stuff like this". Two properties clash when they are the same, share a group, or pull one number opposite ways (one raises a mod the other lowers); rolling and an event's added property both skip a clash. Today that keeps each Warded element apart from its Exposed twin and Warded: Holy from the Holy curse. Pieces already in a save keep what they have.
 

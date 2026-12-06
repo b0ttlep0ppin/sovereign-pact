@@ -3,6 +3,7 @@
 // House may vote, and change its vote until it seals.
 import { Content, type SovMove, type SovView } from "@vibepulse/shared/games/sovereign-pact";
 import { Emblem } from "./Emblem";
+import { statusName } from "./statusLook";
 
 type Card = NonNullable<SovView["gate"]>["cards"][number];
 
@@ -16,7 +17,7 @@ export const CARD_TYPES: Record<Card["type"], { name: string; blurb: string; gly
   pilgrimage: { name: "Pilgrimage", blurb: "Blessings and Sanity; an Idol waits at the end.", glyph: "✧" },
 };
 
-/** What waits at the end of a card, where the card names it: a pool's own boss stays unknown (an Observatory's preview is not built yet, §9.1). */
+/** What waits at the end of a card, where the card names it: a pool's own boss shows only once seen (Scouted, below). */
 export function quarryOf(card: Card): string | null {
   if (card.arcana) return `The ${Content.TAROT_BY_ID.get(card.arcana)?.name ?? card.arcana}`;
   if (card.quarry) return Content.QUARRY_BY_ID.get(card.quarry)?.title ?? null;
@@ -72,6 +73,7 @@ export default function RiftGate({ view, sendMove, canVote }: Props) {
               <p className="sp-card__pool">{Content.POOL_BY_ID.get(card.pool)?.name ?? card.pool}</p>
               {end ? <p className="sp-card__end">{end}</p> : null}
               <p className="sp-card__blurb">{t.blurb}</p>
+              {gate.scouted ? <Scouted report={gate.scouted[i] ?? null} /> : null}
               <p className="sp-card__size">{cardSize(card)}</p>
               {card.rescue?.length ? (
                 <p className="sp-card__size">
@@ -99,5 +101,28 @@ export default function RiftGate({ view, sendMove, canVote }: Props) {
         })}
       </ul>
     </section>
+  );
+}
+
+type Report = NonNullable<NonNullable<SovView["gate"]>["scouted"]>[number];
+
+/** What waits at the end of a card, as the Rift Observatory shows it (Josh 2026-12-06: "scout the boss ... and maybe some stuff he likes to use so you can prep better"). */
+function Scouted({ report }: { report: Report }) {
+  if (!report) return <p className="sp-card__scouted">No master waits at the end of this road.</p>;
+  const line = (label: string, xs: string[]) => (xs.length ? <li><span>{label}</span> {xs.join(", ")}</li> : null);
+  return (
+    <details className="sp-card__scouted" open>
+      <summary>At the road's end: {report.name}</summary>
+      <ul>
+        {line("Fights with", report.abilities)}
+        {line("Strikes in", report.elements)}
+        {line("Lays on you", report.inflicts.map(statusName))}
+        {line("Weak to", report.weak)}
+        {line("Resists", report.resists)}
+        {line("Shrugs off", report.immune.map(statusName))}
+      </ul>
+      <p>{report.pattern}</p>
+      <p>{report.weakness}</p>
+    </details>
   );
 }
