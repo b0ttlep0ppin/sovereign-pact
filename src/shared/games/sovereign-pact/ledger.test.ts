@@ -40,6 +40,30 @@ describe("the Reckoning's forecast", () => {
     expect(ledger(s, 2).gold!.some((l) => l.why === "Paying down Debt")).toBe(true);
   });
 
+  it("gives a House its Wards' yearly yields, each trait once and never one it has itself (Josh 2026-12-05)", () => {
+    const s = calm(campaign(3, 6));
+    const [a, b, c] = s.houses;
+    b!.traits = ["deep_delvers", "forge_born"];
+    c!.traits = ["deep_delvers", "stonecutters"];
+    a!.traits = ["stonecutters"];
+    // Two Wards from House 1 and one from House 2 live with House 0.
+    const ward = (from: number) => {
+      const p = s.people.find((x) => x.host === from && x.house === from && x.status === "scion")!;
+      p.host = 0;
+      return p;
+    };
+    ward(1);
+    ward(1);
+    ward(2);
+    const lines = ledger(s, 0);
+    expect(lines.iron!.filter((l) => l.why.startsWith("Your Wards'")).map((l) => [l.why, l.n])).toEqual([
+      ["Your Wards' Deep Delvers", 4],
+      ["Your Wards' Forge-Born", 4],
+    ]);
+    expect((lines.stone ?? []).some((l) => l.why.startsWith("Your Wards'"))).toBe(false);
+    check(s);
+  });
+
   it("counts a House's traits and Seat as they move its income and upkeep", () => {
     for (const seed of [11, 12, 13, 14, 15]) check(campaign(4, seed));
   });

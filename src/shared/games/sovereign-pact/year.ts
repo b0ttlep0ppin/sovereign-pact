@@ -12,7 +12,7 @@ import type { House, Person, SovState } from "./state.ts";
 import { built, completeProjects, hostPerks } from "./commons.ts";
 import { completeWorks, income, produce, upkeepDue } from "./town.ts";
 import { byPct, econ, econEach } from "./houses.ts";
-import { wardYear } from "./wards.ts";
+import { wardYear, wardYields } from "./wards.ts";
 import { fallen } from "./lifecycle.ts";
 import { chosenCard, openGate, scheduleForced } from "./gate.ts";
 import { muster, waiting } from "./expedition.ts";
@@ -159,7 +159,8 @@ export function reckoning(s: SovState): void {
       h.gold += TUNING.commons.marketGold - titheMarket;
     }
     // Traits that yield each Year (Forge-Born's Iron, Keepers of the Vigil's Essence…), tithed like any income.
-    for (const [m, n] of econEach(h, "yield.")) {
+    // A Ward's birth House's yields too, each trait once (DECISIONS 10w).
+    for (const [m, n] of [...econEach(h, "yield."), ...wardYields(s, i).map((y) => [y.material, y.n] as const)]) {
       if (m === "gold") {
         const tithe = Math.round(n * TUNING.economy.tithe);
         s.commons.gold += tithe;

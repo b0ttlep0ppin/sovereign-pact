@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-05 (Josh, 10w): Wards bring their birth House's yearly yields
+- Josh: "exchanging wards with traits like Deep Delvers should provide the house with the +4 iron per year, but not with the 'start with 10 iron' ... It should only apply once though, no matter how many deep delver scions you have. Same for all the passive resource income traits." At the Reckoning a House gains the `yield.*` of every trait its Wards' birth Houses hold (Deep Delvers, Forge-Born, Stonecutters, Keepers of the Vigil…), tithed like other income. Only the yield crosses over: no starting stores, mods or other effects.
+- Each trait counts once, however many Wards carry it or from however many Houses. Reading: a trait the host House has itself already yields, so a Ward with it adds nothing more ("only once, no matter how many Deep Delver Scions you have"). Lost Wards bring nothing. The stores' hover lists it as "Your Wards' Deep Delvers".
+
 ## 2026-12-04 (Josh, 10v): Breath's ward waits for its blow
 - Josh: "Breath should probably block the next instance of one of those effects and just persist until it occurs or its kinda low value." Breath now leaves a Breath status for the rest of the battle that turns away the next Stun or Knockdown (and Fear or Confusion with Second Breath), whenever it comes, and is spent on it. Casting it again only renews the one ward; it does not stack. This replaces 10u's "until their next turn".
 
