@@ -481,6 +481,22 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
     const aimed = aimOn(u);
     const odds = aimed && aiming?.hit ? aiming.hit[aiming.cells.findIndex((c) => same(c, aimed))] : undefined;
     const cursor = !!aimed && !!aiming && (aiming.covers ? splash.some((c) => c.side === u.side && c.col >= vit.get(u.id)![5] && c.col < vit.get(u.id)![5] + u.size[0] && c.row >= vit.get(u.id)![6] && c.row < vit.get(u.id)![6] + u.size[1]) : same(aimed, aiming.cells[aiming.cursor]!));
+    // One tooltip for everything on and under the unit (Josh 2026-12-07: "All these tool tips should
+    // combine"): who it is, its marks, the move it is winding up, and the ground and telegraphs beneath it.
+    const house = u.house !== undefined ? view.houses[u.house] : undefined;
+    const charging = flags & FLAG.charging ? winding.get(u.id) : undefined;
+    const under = Array.from({ length: u.size[0] * u.size[1] }, (_, i) => `${u.side}:${col + (i % u.size[0])}:${row + Math.floor(i / u.size[0])}`);
+    const tip = [
+      `${u.name}: ${hp}/${u.maxHp} HP${house ? ` (House ${house.name})` : ""}`,
+      u.read ? readOf(u) : "",
+      odds !== undefined ? `${odds}% to hit` : "",
+      ...marks.map((m) => `${statusText(m)}: ${statusAbout(m)}`),
+      charging ? `Winding up: ${moveTip(charging.ability)}` : "",
+      ...[...new Set(under.map((k) => warned.get(k)).filter((x) => x !== undefined))].map((a) => `Coming here: ${moveTip(a)}`),
+      ...[...new Set(under.map((k) => ground.get(k)).filter((g) => g !== undefined))].map((g) => `${g.name}: ${g.text}`),
+    ]
+      .filter(Boolean)
+      .join("\n");
     return (
       <div
         key={u.id}
@@ -493,7 +509,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
         onMouseLeave={() => setHover((h) => (h === u.id ? null : h))}
         className={`sp-unit sp-unit--${u.side}${aimed ? " is-targetable" : ""}${cursor ? " is-cursor" : ""}${hover === u.id ? " is-hovered" : ""}${u.boss ? " is-boss" : ""}${u.hazard ? " is-hazard" : ""}${actor === u.id ? " is-acting" : ""}${flags & FLAG.charging ? " is-charging" : ""}${tint ? " is-tinted" : ""}${state}`}
         style={style}
-        title={`${u.name}: ${hp}/${u.maxHp} HP${u.read ? `\n${readOf(u)}` : ""}`}
+        title={tip}
       >
         {scion ? (
           <ScionSprite
@@ -518,11 +534,11 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
         ) : null}
         {odds !== undefined && odds < 100 ? (
           // The chance to land on this foe (Josh 2026-11-03).
-          <span className="sp-unit__hit" title={`${odds}% to hit`}>{odds}%</span>
+          <span className="sp-unit__hit">{odds}%</span>
         ) : null}
         {actor === u.id && !(flags & FLAG.dead) ? <span className="sp-unit__marker" aria-hidden="true" /> : null}
         {marks.length ? (
-          <span className="sp-unit__marks" title={marks.map((m) => `${statusText(m)}: ${statusAbout(m)}`).join("\n")}>
+          <span className="sp-unit__marks">
             {marks.slice(0, 4).map((m) => (
               <i key={m} style={{ ["--c" as string]: statusLook(m).color }}>{statusLook(m).glyph}</i>
             ))}
@@ -534,7 +550,7 @@ export default function BattleScreen({ replay, view, onClose, waiting = 0, fullL
         </span>
         {u.house !== undefined && view.houses[u.house] ? (
           // Whose Scion this is (Josh 2026-11-02): the House's arms in miniature.
-          <span className="sp-unit__house" title={`House ${view.houses[u.house]!.name}`}>
+          <span className="sp-unit__house">
             <Emblem emblem={view.houses[u.house]!.emblem} colors={view.houses[u.house]!.colors} size={16} />
           </span>
         ) : null}
