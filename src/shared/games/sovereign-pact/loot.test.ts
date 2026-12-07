@@ -4,7 +4,7 @@ import { NAMED, POOLS, RARE_MATERIALS, TRIP_EVENTS } from "./content.ts";
 import { baseOf } from "./items.ts";
 import { able, muster } from "./expedition.ts";
 import { sovereignPact, type SovMove, type SovState } from "./index.ts";
-import { cache, find, found, gather, snake } from "./loot.ts";
+import { cache, find, found, gather, itemName, snake } from "./loot.ts";
 import { levelUp } from "./progression.ts";
 import { MATERIALS, type ExpeditionCard } from "./state.ts";
 import { calm, campaign } from "./testing.ts";
@@ -87,7 +87,9 @@ describe("Caches and the boss", () => {
       const told = s.expedition!.told!;
       expect(told.where).toBe("A cache");
       const lines = told.parts[0]!.lines.map((l) => l.text);
-      expect(lines.filter((l) => l.startsWith("The party carries the")).length).toBe(items.length);
+      // By make and kind alone (Josh 2026-12-07): "Fine Greataxe".
+      for (const i of items) expect(lines).toContain(itemName(i));
+      expect(lines.some((l) => l.startsWith("The party carries") || l.startsWith("The haul"))).toBe(false);
       expect(s.expedition!.halt).toEqual([0]);
     }
     expect(trapped).toBeGreaterThan(0);

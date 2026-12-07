@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12u): a cache lists its finds by name alone
+- Josh: "when you find caches it should just be like \"fine greataxe\" \"masterwork greataxe\" etc". The cache card's lines read "The party carries the Fine Greataxe." and "The haul: +3 Iron."; now they read "Fine Greataxe" and "3 Iron". Other outcome cards keep their sentences.
+
 ## 2026-12-07 (Josh, 12t): a blessing is told once
 - Josh sent The Hoarfrost Hermit's outcome card showing "Benedicta gains Stout-Hearted." twice. A blessing's trait sits in both the Scion's traits and their blessings, and the card counted both. It now counts it once and says how long it lasts: "Benedicta gains Stout-Hearted for 2 Years."
 
