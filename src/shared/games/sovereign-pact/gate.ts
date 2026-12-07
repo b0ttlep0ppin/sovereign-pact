@@ -49,8 +49,10 @@ export function offer(s: SovState): ExpeditionCard[] {
         : floor
           ? Math.max(lo, pool.levels[0])
           : Math.max(lo, pool.levels[0]) + rng.int(Math.min(hi, pool.levels[1]) - Math.max(lo, pool.levels[0]) + 1);
-      let roll = rng.int(100);
-      const size = floor ? 4 : G.sizes.find(([, w]) => (roll -= w) < 0)![0];
+      // A 6-Scion card is likelier with three Houses, so each can bring two (Josh 2026-12-07).
+      const sizes = G.sizes.map(([n, w]) => [n, n === 6 && s.houses.length === 3 ? G.sixWithThree : w] as const);
+      let roll = rng.int(sizes.reduce((t, [, w]) => t + w, 0));
+      const size = floor ? 4 : sizes.find(([, w]) => (roll -= w) < 0)![0];
       const type = rng.pick(pool.cards) as ExpeditionCard["type"];
       // A Hunt card names its quarry (§14.9), while the pool has one left alive.
       const quarry = type === "hunt" ? quarryFor(s, rng, pool.id, level) : undefined;
@@ -177,7 +179,7 @@ export function fairLevel(s: SovState, seats: number): number {
  */
 export function botCard(s: SovState, house?: number): number {
   const scions = s.people.filter((p) => p.status === "scion").length;
-  const seats = (c: ExpeditionCard) => (c.size === 4 ? 4 : 8);
+  const seats = (c: ExpeditionCard) => (c.size === "2x4" ? 8 : c.size);
   const cards = s.gate!.cards.map((c, i) => ({ c, i, fits: seats(c) <= scions, fair: fairLevel(s, seats(c)) }));
   const own = cards.find((x) => x.c.rescue?.some((id) => s.people.find((p) => p.id === id)?.house === house));
   if (own && own.c.level <= own.fair) return own.i;

@@ -10,7 +10,7 @@ import { divide } from "./split.ts";
 import { awaited } from "./fight.ts";
 import { setOut } from "./homecoming.ts";
 
-export const seatsOf = (card: ExpeditionCard): number => (card.size === 4 ? 4 : 8);
+export const seatsOf = (card: ExpeditionCard): number => (card.size === "2x4" ? 8 : card.size);
 
 /**
  * A Scion the House can field: its own (a Ward is its host's), not Lost. The Retired return first (§6.12).

@@ -2,10 +2,12 @@
 // level, placement by role, the counts for 4- and 8-parties, and the Ambush and Surprise openings.
 import { describe, expect, it } from "vitest";
 import { createRng } from "../../rng.ts";
-import { applyModifier, drawTemplate, encounter, encounterBattle, fill, place, rolesFor, rosterFor, templatesAt } from "./combat/encounter.ts";
+import { enemyCombatant } from "./combat/build.ts";
+import { applyModifier, countsFor, drawTemplate, encounter, encounterBattle, fill, place, rolesFor, rosterFor, templatesAt } from "./combat/encounter.ts";
 import { standardParty } from "./combat/fixtures.ts";
 import { simulate } from "./combat/sim.ts";
 import { ENEMY_BY_ID, POOLS, TEMPLATE_BY_ID, TEMPLATES } from "./content.ts";
+import { TUNING } from "./tuning.ts";
 
 const t = (id: string) => TEMPLATE_BY_ID.get(id)!;
 
@@ -123,5 +125,22 @@ describe("openings", () => {
     const { battle, encounter: e } = encounterBattle(5, standardParty(5, 9), { pool: "barrows", level: 3, template: "coven", modifier: "ambush" });
     expect(e.template).toBe("coven");
     expect(simulate(battle).outcome).toBeDefined();
+  });
+});
+
+describe("bigger parties meet more and tougher foes (Josh 2026-12-07)", () => {
+  it("takes a 6-Scion party halfway from the 4-party column to the 8-party one, and adds front-liners above 4", () => {
+    const warband = TEMPLATE_BY_ID.get("warband")!;
+    const total = (party: number) => Object.values(countsFor(warband, party)).reduce((n, [lo]) => n + lo, 0);
+    expect(total(4)).toBe(4);
+    expect(total(6)).toBeGreaterThan(total(4) + 1);
+    expect(total(6)).toBeLessThan(total(8));
+    expect(total(8)).toBe(8 + TUNING.encounters.bigParty.extra);
+  });
+  it("gives every foe of a big party's fight more HP", () => {
+    const eight = encounter(createRng(7), { pool: "barrows", level: 4, party: 8, template: "warband", modifier: null, hazards: false });
+    const plain = eight.enemies.filter((u) => !u.variant && u.partOf === undefined);
+    expect(plain.length).toBeGreaterThan(0);
+    for (const u of plain) expect(u.maxHp).toBe(Math.round((enemyCombatant(u.enemy!, { id: 1, level: 4, col: 0, row: 0 }).maxHp * (100 + TUNING.encounters.bigParty.hpPct)) / 100));
   });
 });

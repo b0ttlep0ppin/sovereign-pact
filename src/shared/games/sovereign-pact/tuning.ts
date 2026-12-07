@@ -29,7 +29,7 @@ export const TUNING = {
 
   /**
    * §9.1: cards a Year (2–3), the level band by Year of 20, the mandatory arc in order (§14.7: its
-   * boss names the pool), and party sizes by weight (first pass: mostly 4, sometimes 8, rarely 2×4).
+   * boss names the pool), and party sizes by weight (mostly 4, sometimes 6 or 8, rarely 2×4).
    */
   gate: {
     cards: [2, 3] as const,
@@ -52,7 +52,9 @@ export const TUNING = {
     ],
     /** The training card (Josh 2026-12-07: "keep the occasional weak expedition offering for training up replacements"): this % of offers deal one for 4 this many levels under the band. */
     training: { pct: 40, below: 2 },
-    sizes: [[4, 70], [8, 20], ["2x4", 10]] as const,
+    sizes: [[4, 60], [6, 15], [8, 17], ["2x4", 8]] as const,
+    /** A 6-Scion card's weight with three Houses (Josh 2026-12-07: "would feel better in 3 house games in particular so you can all still bring two scions"). */
+    sixWithThree: 35,
     /**
      * Forced expeditions (§3.2, first pass): each Year from Year 2 on, this % chance that a forcing event
      * is queued, hidden, for next Year; at most `max` a campaign, never for a Year before `fromYear` or a mandatory Year.
@@ -408,9 +410,10 @@ export const TUNING = {
     maxMp: { base: 10, acuity: 2, sagacity: 2, level: 1 },
     /**
      * Durability per location: base + coefficient × stat (§7.3), plus `durabilityPerLevel` × level. Josh kept
-     * the spec's 0 at Q87, then asked for "some body part durability growth alongside HP" that is "mild" (2026-11-11): 1 a level.
+     * the spec's 0 at Q87, then asked for "some body part durability growth alongside HP" that is "mild" (2026-11-11): 1 a level;
+     * then "hit location durability might be creeping up too fast, didn't seem like we have rolled many injuries in a while" (2026-12-07): half a level.
      */
-    durabilityPerLevel: 1,
+    durabilityPerLevel: 0.5,
     durability: {
       head: { base: 10, stat: "acuity", per: 1.5 },
       body: { base: 15, stat: "resilience", per: 2 },
@@ -517,8 +520,8 @@ export const TUNING = {
     spellReduction: 0.5,
     acuityDivisor: 25,
     sagacityDivisor: 25,
-    /** Enemy melee: Might-free damage = power × atk × (1 + factor × L) (§14.2 has 2/25; 0.015 from the M3 tuning passes). */
-    enemyLevelFactor: 0.015,
+    /** Enemy melee: Might-free damage = power × atk × (1 + factor × L) (§14.2 has 2/25; 0.015 from the M3 tuning passes, 0.02 from 2026-12-07). */
+    enemyLevelFactor: 0.02,
     mightDivisor: 25,
     tp: { max: 100, gainBase: 10, gainPer: 20 },
     /** §11.1: a step is 2 points; +1 step per 15 Resilience. */
@@ -653,8 +656,8 @@ export const TUNING = {
      * of its HP a battle at L2–4.
      */
     softenAtk: [0.95, 1, 1, 1, 1, 1] as readonly number[],
-    /** Every enemy's damage × this (Josh 2026-11-02, "not threatening enough"). */
-    atkMult: 1.15,
+    /** Every enemy's damage × this (Josh 2026-11-02, "not threatening enough"; 1.15 → 1.3 on 2026-12-07, "we might be mitigating too much damage"). */
+    atkMult: 1.3,
     /** §14.1 Parts, first pass: the share of a blow on a Part the body also takes, and the stagger when one breaks. */
     parts: { bodySharePct: 50, stagger: 50 },
     /** §14.6: everyone starts a boss fight at CT 30. */
@@ -676,6 +679,8 @@ export const TUNING = {
    * template move them), and the starting CT each side takes. Lurkers in an Ambush get a free first turn.
    */
   encounters: {
+    /** More than 4 Scions (Josh 2026-12-07): this many more of the template's front role (half, rounded up, for 5–6), and every foe this % more HP. */
+    bigParty: { extra: 2, hpPct: 20 },
     ambushPct: 10,
     surprisePct: 10,
     ct: { ambushed: 0, ambusher: 50, lurkerAmbush: 100 },

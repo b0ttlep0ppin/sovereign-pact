@@ -46,7 +46,7 @@ describe("the Rift Gate's offer (§9.1)", () => {
           expect(c.level).toBeLessThanOrEqual(Math.min(hi, pool.levels[1]));
           // A great Arcana's Hunt is dealt in its boss's pool, whatever cards the pool deals (§14.9).
           expect(c.arcana ? ["hunt"] : pool.cards).toContain(c.type);
-          expect([4, 8, "2x4"]).toContain(c.size);
+          expect([4, 6, 8, "2x4"]).toContain(c.size);
         }
       }
     }

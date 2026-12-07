@@ -62,13 +62,33 @@ export function drawTemplate(rng: Rng, level: number): TemplateDef {
   return pool[0]!;
 }
 
+type Count = number | readonly number[];
+const span = (n: Count | undefined): [number, number] => (n === undefined ? [0, 0] : typeof n === "number" ? [n, n] : [n[0]!, n[1]!]);
+
+/**
+ * The template's counts for this party: its 4-party column up to 4 Scions, halfway to its 8-party one
+ * for 5–6 (Josh 2026-12-07: 6-Scion cards), the 8-party one beyond; and for more than 4 Scions,
+ * `bigParty.extra` more of its front role (Josh 2026-12-07: "8 scion battles I feel like we outnumber them dramatically").
+ */
+export function countsFor(t: TemplateDef, party: number): Record<string, [number, number]> {
+  const roles = [...new Set([...Object.keys(t.four), ...Object.keys(t.eight)])] as TemplateRole[];
+  const out: Record<string, [number, number]> = {};
+  for (const r of roles) {
+    const [a, b] = [span(t.four[r]), span(t.eight[r])];
+    out[r] = party <= 4 ? a : party <= 6 ? [Math.ceil((a[0] + b[0]) / 2), Math.ceil((a[1] + b[1]) / 2)] : b;
+    if (!out[r]![1]) delete out[r];
+  }
+  if (party > 4) {
+    const front = ["fodder", "swarm", "bruiser"].find((r) => out[r]) ?? Object.keys(out)[0]!;
+    const n = party <= 6 ? Math.ceil(E.bigParty.extra / 2) : E.bigParty.extra;
+    out[front] = [out[front]![0] + n, out[front]![1] + n];
+  }
+  return out;
+}
+
 /** The template's roles for this party, ranges drawn: one entry per enemy. */
 export function rolesFor(rng: Rng, t: TemplateDef, party: number): TemplateRole[] {
-  const counts = party > 4 ? t.eight : t.four;
-  return Object.entries(counts).flatMap(([role, n]) => {
-    const k = Array.isArray(n) ? n[0] + rng.int(n[1] - n[0] + 1) : n;
-    return Array<TemplateRole>(k).fill(role as TemplateRole);
-  });
+  return Object.entries(countsFor(t, party)).flatMap(([role, [lo, hi]]) => Array<TemplateRole>(lo + (hi > lo ? rng.int(hi - lo + 1) : 0)).fill(role as TemplateRole));
 }
 
 /** The roster a role draws from at the level, standing in the next role (tuning) where the pool has none. */
@@ -201,6 +221,8 @@ export function encounter(rng: Rng, spec: EncounterSpec): Encounter {
   const kin = rollVariants(rng, fill(rng, spec.pool, from, roles, spec.spread), spec.year);
   const first = spec.firstId ?? 101;
   const enemies = place(q ? [{ def: ENEMY_BY_ID.get(q.enemy)!, up: Q.levelUp }, ...kin] : kin, spec.level, first);
+  // A big party meets tougher foes as well as more of them (Josh 2026-12-07).
+  if (spec.party > 4) for (const u of enemies) u.maxHp = u.hp = Math.round((u.maxHp * (100 + E.bigParty.hpPct)) / 100);
   const lead = q ? enemies.find((u) => u.id === first) : undefined;
   if (lead) {
     lead.name = q!.title;
