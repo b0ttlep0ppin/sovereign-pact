@@ -53,7 +53,10 @@
           "effects": [
             {
               "item": {
-                "tier": 2
+                "tier": 2,
+                "of": [
+                  "sword"
+                ]
               }
             }
           ]

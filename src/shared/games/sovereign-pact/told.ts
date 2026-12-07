@@ -4,7 +4,7 @@
 // open; Sanity, XP, JP, traits, growth and a House's own stores are its own business (view.ts filters).
 import { CHANGE_BY_ID, INJURY_BY_ID, PROPERTY_BY_ID, TRAIT_BY_ID, type TripEffect } from "./content.ts";
 import { itemName } from "./loot.ts";
-import { GEAR_SLOTS, STATS, type SovState, type Stores, type Told } from "./state.ts";
+import { GEAR_SLOTS, STATS, type Person, type SovState, type Stores, type Told } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 
 export type { Told };
@@ -56,7 +56,7 @@ export function snap(s: SovState, ids: number[], houses: number[]): Snap {
       level: p.level,
       age: p.age,
       injuries: p.injuries.map((i) => i.id),
-      traits: [...p.traits, ...(p.blessed ?? []).map((b) => b.id)],
+      traits: heldTraits(p),
       growth: [...p.growth],
       ...(p.change ? { change: p.change.id } : {}),
       gear: GEAR_SLOTS.flatMap((k) => {
@@ -74,6 +74,9 @@ export function snap(s: SovState, ids: number[], houses: number[]): Snap {
 }
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
+/** A Scion's traits, a blessing's among them once (Josh 2026-12-07: a blessing was told twice, held in both lists). */
+const heldTraits = (p: Person): string[] => [...new Set([...p.traits, ...(p.blessed ?? []).map((b) => b.id)])];
+
 const less = (a: string[], b: string[]) => {
   const left = [...b];
   return a.filter((x) => {
@@ -124,8 +127,11 @@ export function tell(s: SovState, before: Snap): Told[] {
     const jp = Object.values(p.jp).reduce((t, x) => t + (x ?? 0), 0) - was.jp;
     if (jp) say(`${n}: ${signed(jp)} JP.`, of, false);
     if (p.age !== was.age) say(`${n} is ${p.age < was.age ? "younger" : "older"}: age ${was.age} → ${p.age}.`, of, false);
-    const traits = [...p.traits, ...(p.blessed ?? []).map((b) => b.id)];
-    for (const t of less(traits, was.traits)) say(`${n} gains ${TRAIT_BY_ID.get(t)?.name ?? word(t)}.`, of, false);
+    const traits = heldTraits(p);
+    for (const t of less(traits, was.traits)) {
+      const years = p.blessed?.find((x) => x.id === t)?.years;
+      say(`${n} gains ${TRAIT_BY_ID.get(t)?.name ?? word(t)}${years ? ` for ${years} Year${years === 1 ? "" : "s"}` : ""}.`, of, false);
+    }
     for (const t of less(was.traits, traits)) say(`${n} loses ${TRAIT_BY_ID.get(t)?.name ?? word(t)}.`, of, false);
     // Their gear: a piece lost, a property gained or lost, a curse, a dent, a better make.
     for (const was of p ? before.people[id]!.gear : []) {

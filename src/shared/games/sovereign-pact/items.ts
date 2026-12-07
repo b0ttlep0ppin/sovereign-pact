@@ -2,7 +2,7 @@
 // the Crude starting kit a new Scion gets, and rolled properties (§13.4). Bases and properties are
 // content (content/items.json, content/properties.json); numbers are in tuning.items.
 import type { Rng } from "../../rng.ts";
-import { CHANGE_BY_ID, ITEM_BASE_BY_ID, NAMED_BY_ID, PROPERTIES, PROPERTY_BY_ID, type ArmorClass, type ItemBase, type PropertyDef, type PropertyOn } from "./content.ts";
+import { CHANGE_BY_ID, ITEM_BASE_BY_ID, ITEM_BASES, NAMED_BY_ID, PROPERTIES, PROPERTY_BY_ID, type ArmorClass, type ItemBase, type PropertyDef, type PropertyOn } from "./content.ts";
 import { jobStat } from "./formulas.ts";
 import { jobOf, mayShield, mayWear, mayWield } from "./progression.ts";
 import { type GearSlot, type Item, type ItemTier, type Location, type Person, type SovState } from "./state.ts";
@@ -252,6 +252,12 @@ export function suits(x: PropertyDef, b: ItemBase): boolean {
 
 /** Whether an item base falls under a pick (a Forge or Jeweler category): its id, its type or its armor class. */
 export const inCategory = (b: ItemBase, c: string): boolean => b.id === c || b.type === c || b.armor === c;
+
+/** The item bases an item effect rolls from: those in its categories, or any. */
+export const basesOf = (of?: string[]): readonly ItemBase[] => {
+  const some = of ? ITEM_BASES.filter((b) => of.some((c) => inCategory(b, c))) : [];
+  return some.length ? some : ITEM_BASES;
+};
 
 /**
  * Whether two properties can't share a piece: the same one, two of a group, or two that pull one number opposite

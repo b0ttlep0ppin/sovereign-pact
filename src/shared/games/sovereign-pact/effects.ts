@@ -10,8 +10,8 @@ import { jobStat } from "./formulas.ts";
 import { namesTaken, rollRecruit } from "./generate.ts";
 import { year20 } from "./crisis.ts";
 import { give } from "./consumables.ts";
-import { BUILDING_BY_ID, HOUSE_TRAIT_BY_ID, ITEM_BASES } from "./content.ts";
-import { inCategory, madeNamed, mintNamed, rollProps, stock } from "./items.ts";
+import { BUILDING_BY_ID, HOUSE_TRAIT_BY_ID } from "./content.ts";
+import { basesOf, madeNamed, mintNamed, rollProps, stock } from "./items.ts";
 import { itemName } from "./loot.ts";
 import { STATS, type House, type Person, type ScoreCategory, type SovState, type Stat } from "./state.ts";
 import { giveWard } from "./wards.ts";
@@ -83,12 +83,6 @@ export function applyEffects(s: SovState, effects: readonly TownEffect[], subjec
     if (e.ward_swap && from !== undefined && named !== undefined) swapWards(s, from, named);
   }
 }
-
-/** The item bases an item effect rolls from: those in its categories, or any. */
-const basesOf = (of?: string[]) => {
-  const some = of ? ITEM_BASES.filter((b) => of.some((c) => inCategory(b, c))) : [];
-  return some.length ? some : ITEM_BASES;
-};
 
 /** What an event gives a House or takes from it outright: an item, consumables, a mark on the line, a building torn down or raised. */
 function bestow(s: SovState, e: TownEffect, i: number): void {

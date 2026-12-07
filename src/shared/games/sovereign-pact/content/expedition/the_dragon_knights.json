@@ -77,7 +77,10 @@
           "effects": [
             {
               "item": {
-                "tier": 3
+                "tier": 3,
+                "of": [
+                  "spear"
+                ]
               }
             },
             {

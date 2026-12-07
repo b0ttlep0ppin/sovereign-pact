@@ -2,8 +2,8 @@
 // carries. At home it becomes one pool of shares (an item each, materials in bundles) that the
 // Houses still in the party draft, in a random order then snake order. A wipe loses the haul. Drop tables are per pool
 // (content/pools.json); numbers are in tuning.loot.
-import { ITEM_BASES, NAMED, NAMED_BY_ID, POOL_BY_ID, RARE_MATERIALS } from "./content.ts";
-import { baseOf, cannotEquip, madeNamed, mintNamed, rollProps, stock } from "./items.ts";
+import { NAMED, NAMED_BY_ID, POOL_BY_ID, RARE_MATERIALS } from "./content.ts";
+import { baseOf, basesOf, cannotEquip, madeNamed, mintNamed, rollProps, stock } from "./items.ts";
 import { present } from "./events.ts";
 import { battle, halt } from "./journey.ts";
 import { snap, tell } from "./told.ts";
@@ -48,12 +48,13 @@ export function gather(s: SovState, times = 1): void {
 }
 
 /** A found item for the haul: any base, at the card's level, its properties rolled (and maybe a bad one). Fine or better is now and then a named item of the pool. */
-export function find(s: SovState, tier: ItemTier): Item {
+export function find(s: SovState, tier: ItemTier, of?: string[]): Item {
   // The Rift Assayers (a Commons project): now and then a find is one tier finer.
   if (tier < 4 && built(s, "rift_assayers") && chance(s, TUNING.commons.assayPct * built(s, "rift_assayers"))) tier = (tier + 1) as ItemTier;
-  const named = tier >= 3 && chance(s, L.namedPct) ? namedFor(s) : undefined;
+  // A find the text names (a ring, a bow) is that, never a named piece of another kind.
+  const named = tier >= 3 && !of && chance(s, L.namedPct) ? namedFor(s) : undefined;
   if (named) return carryNamed(s, named);
-  const item = withRng(s, (rng) => rollProps(rng, { id: s.nextId++, base: rng.pick(ITEM_BASES).id, tier, ilvl: s.expedition!.card.level, house: -1 }, { negativeChance: L.negativePct }));
+  const item = withRng(s, (rng) => rollProps(rng, { id: s.nextId++, base: rng.pick(basesOf(of)).id, tier, ilvl: s.expedition!.card.level, house: -1 }, { negativeChance: L.negativePct }));
   haul(s).items.push(item);
   log(s, `The party finds a ${itemName(item)}.`);
   return item;
@@ -74,8 +75,8 @@ export function carryNamed(s: SovState, id: string): Item {
 }
 
 /** An event's find (§9.10): to `house`, or into the haul for the draft when it is null; a named item if it is not yet made. */
-export function found(s: SovState, tier: ItemTier, house: number | null, named?: string): void {
-  const item = named && !madeNamed(s, named) ? carryNamed(s, named) : find(s, tier);
+export function found(s: SovState, tier: ItemTier, house: number | null, named?: string, of?: string[]): void {
+  const item = named && !madeNamed(s, named) ? carryNamed(s, named) : find(s, tier, of);
   if (house === null) return;
   haul(s).items.pop();
   give(s, item, house);
