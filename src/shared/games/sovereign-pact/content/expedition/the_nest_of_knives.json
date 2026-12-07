@@ -58,7 +58,11 @@
           "effects": [
             {
               "item": {
-                "tier": 2
+                "tier": 2,
+                "of": [
+                  "knife",
+                  "throwing_knives"
+                ]
               }
             }
           ]

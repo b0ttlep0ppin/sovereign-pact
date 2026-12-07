@@ -1,9 +1,10 @@
 // Loot (§9.8, §9.10): drop tables, Caches, the boss's haul, sharing it out at home, and the draft.
 import { describe, expect, it } from "vitest";
-import { NAMED, POOLS, RARE_MATERIALS } from "./content.ts";
+import { NAMED, POOLS, RARE_MATERIALS, TRIP_EVENTS } from "./content.ts";
+import { baseOf } from "./items.ts";
 import { able, muster } from "./expedition.ts";
 import { sovereignPact, type SovMove, type SovState } from "./index.ts";
-import { cache, find, gather, snake } from "./loot.ts";
+import { cache, find, found, gather, snake } from "./loot.ts";
 import { levelUp } from "./progression.ts";
 import { MATERIALS, type ExpeditionCard } from "./state.ts";
 import { calm, campaign } from "./testing.ts";
@@ -186,5 +187,36 @@ describe("the draft (Josh, 2026-11-02: one pool of shares, a random House order)
     expect(s.expedition).toBeUndefined();
     expect(s.items.find((i) => i.id === mw.id)!.house).toBe(second);
     expect([s.year, s.phase]).toEqual([2, "settlement"]);
+  });
+});
+
+describe("a find the text names (Josh 2026-12-07: \"shouldn't give a bow if it says ring\")", () => {
+  it("rolls only from the named kind", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = underway(1, card(3), seed);
+      const owned = s.items.length;
+      found(s, 3, 0, undefined, ["ring"]);
+      const got = s.items.slice(owned);
+      expect(got.length).toBe(1);
+      expect(baseOf(got[0]!).id).toBe("ring");
+    }
+  });
+  it("gives every outcome that names a ring, bow, sword, axe, spear, staff or shield that kind", () => {
+    // The word is there, but not as the find: the snare's ring of cord.
+    const NOT_THE_FIND = ["the_baited_snare"];
+    const words: [RegExp, string][] = [[/\bring\b(?! like)/i, "ring"], [/\bbow\b/i, "bow"], [/\bsword\b/i, "sword"], [/\baxe\b/i, "axe"], [/\b(spear|lance)\b/i, "spear"], [/\bstaff\b/i, "staff"], [/\bshield\b/i, "shield"]];
+    for (const e of TRIP_EVENTS) {
+      for (const o of e.options) {
+        for (const out of o.outcomes) {
+          const item = out.effects.find((x) => x.item && !x.item.named)?.item;
+          if (!item) continue;
+          for (const [re, kind] of words) {
+            if (!re.test(out.text)) continue;
+            if (NOT_THE_FIND.includes(e.id)) continue;
+            expect(item.of ?? [], `${e.id}: "${out.text}"`).toContain(kind);
+          }
+        }
+      }
+    }
   });
 });

@@ -36,6 +36,14 @@ const meetChapel = (s: SovState) => {
 };
 
 describe("the outcome card (told.ts)", () => {
+  it("tells a blessing once, with how long it lasts (Josh 2026-12-07: Stout-Hearted told twice)", () => {
+    const s = underway(1);
+    for (const p of s.people) p.traits = p.traits.filter((t) => t !== "stout_hearted");
+    resolve(s, option("leader", { blessing: { trait: "stout_hearted", years: 2 } }));
+    const lines = s.expedition!.told!.parts.at(-1)!.lines.map((l) => l.text).filter((t) => t.includes("Stout-Hearted"));
+    expect(lines.length).toBe(1);
+    expect(lines[0]).toMatch(/^\S+ gains Stout-Hearted for 2 Years\.$/);
+  });
   it("tells what no before-and-after shows: the fight it starts, a shorter way, the next battle's start (Josh: 'something answers, nothing happens')", () => {
     const s = underway(1);
     resolve(s, option("leader", { skip: 1 }, { to: "party", status: "protect" }, { encounter: {} }));

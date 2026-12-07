@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12t): a blessing is told once
+- Josh sent The Hoarfrost Hermit's outcome card showing "Benedicta gains Stout-Hearted." twice. A blessing's trait sits in both the Scion's traits and their blessings, and the card counted both. It now counts it once and says how long it lasts: "Benedicta gains Stout-Hearted for 2 Years."
+
+## 2026-12-07 (Josh, 12s): a find is what the text says it is
+- Josh: "shouldn't give a bow if it says ring" (The Ice Bridge's traveller "gives thanks with a ring", and the House got a Common Bow). Expedition item effects rolled from every base. They now take `of` like town effects do, and 60 outcomes that name what they give (a ring, a bow, a sword, a blade, a mask, a horn, a candle) roll only from that kind: a blade is a sword or knife, a mask is head armor, a horn is an instrument, a candle, lamp, book or belt is a charm, a trinket or curio any accessory. Two town outcomes got the same fix. A find that names its kind is never swapped for a named piece of another kind. A test fails if an outcome naming a ring, bow, sword, axe, spear or lance, staff or shield rolls anything else.
+
 ## 2026-12-07 (Josh, 12r): one tooltip per unit on the battle grid
 - Josh: "mouse hovering a unit with a telegraphed move should have the unit, terrain and telegraphed move etc when appropriate. All these tool tips should combine probably". A unit stands over its cells, so the cell's tooltip (ground, incoming telegraph) never showed, and its status icons, hit chance and House arms each had their own. Now the unit's tooltip lists, in order: name, HP and House; what Lore reads of it; the hit chance while aiming; each status with what it does; the move it is winding up; each telegraphed move coming at its cells; and the ground under it. The pieces inside the unit no longer carry their own tooltips. Empty cells keep theirs.
 
