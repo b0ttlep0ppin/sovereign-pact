@@ -1,0 +1,108 @@
+{
+  "id": "the_pit_of_hands",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    6,
+    10
+  ],
+  "title": "The Pit of Hands",
+  "text": "A pit opens beside the road, and it is full of hands. They reach up from the dark, thousands of them, opening and closing. Something at the bottom glitters each time they part.",
+  "options": [
+    {
+      "id": "dive",
+      "label": "The fastest dives in after what glitters, before the hands can close.",
+      "rule": "scion:highest:speed",
+      "tags": [
+        "bold"
+      ],
+      "outcomes": [
+        {
+          "w": 55,
+          "text": "The hands close a breath too late. The fastest comes up holding a sword that nobody has drawn in a hundred years.",
+          "effects": [
+            {
+              "item": {
+                "tier": 3,
+                "of": [
+                  "sword",
+                  "greatsword"
+                ]
+              }
+            },
+            {
+              "xp": 60
+            }
+          ]
+        },
+        {
+          "w": 45,
+          "text": "The hands close in time. The others haul the fastest out by the ankles, though the hands keep something as their price.",
+          "effects": [
+            {
+              "injury": "legs"
+            },
+            {
+              "sanity": -10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "label": "Feed the hands from your stores, so they let you take what you want.",
+      "rule": "vote",
+      "tags": [
+        "kind"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "They take the bread gently, one loaf to each hand, then part like water. At the bottom lies the hoard of whoever fed them last.",
+          "effects": [
+            {
+              "resources": {
+                "grain": -20
+              }
+            },
+            {
+              "item": {
+                "tier": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lower",
+      "label": "The one with the spear lowers its haft among the hands, to see what grips it.",
+      "rule": "scion:wields:spear",
+      "only": true,
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "Something at the bottom grips the haft and pulls. The one with the spear pulls harder, and up comes a drowned knight's purse, still fastened to his belt.",
+          "effects": [
+            {
+              "resources": {
+                "gold": 35
+              }
+            },
+            {
+              "growth": {
+                "might": 5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

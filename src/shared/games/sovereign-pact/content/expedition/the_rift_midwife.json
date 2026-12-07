@@ -1,0 +1,105 @@
+{
+  "id": "the_rift_midwife",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    7,
+    10
+  ],
+  "title": "The Rift Midwife",
+  "text": "A midwife kneels over a woman in labour at the side of the road. The light between the mother's knees is the colour of the Rift. The midwife looks up at you without stopping her work and asks for clean hands.",
+  "options": [
+    {
+      "id": "help",
+      "label": "The best healer kneels beside her, whatever is coming.",
+      "rule": "scion:most_healing",
+      "tags": [
+        "kind"
+      ],
+      "outcomes": [
+        {
+          "w": 50,
+          "text": "It is a girl, ordinary except for her eyes, which are the colour of the Rift. The midwife names her after the healer.",
+          "effects": [
+            {
+              "score": {
+                "renown": 2
+              }
+            },
+            {
+              "xp": 60
+            },
+            {
+              "doom": 1
+            }
+          ]
+        },
+        {
+          "w": 50,
+          "text": "It is not a girl. The healer does what has to be done, and does not speak of it afterward.",
+          "effects": [
+            {
+              "sanity": -25
+            },
+            {
+              "doom": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kill",
+      "label": "Kill the midwife, since she is the one bringing it through.",
+      "rule": "vote",
+      "tags": [
+        "cruel"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "She dies without surprise. The birth stops, and so does the mother. The road is quiet for a long time after.",
+          "effects": [
+            {
+              "doom": -2
+            },
+            {
+              "to": "party",
+              "sanity": -15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "label": "Your Soothsayer reads the birth, to learn what is coming through.",
+      "rule": "scion:job:soothsayer",
+      "only": true,
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "They see what it will become in twenty Years. The knowledge is worth the nightmares it brings, though not by much.",
+          "effects": [
+            {
+              "foresee": true
+            },
+            {
+              "score": {
+                "lore": 2
+              }
+            },
+            {
+              "sanity": -15
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

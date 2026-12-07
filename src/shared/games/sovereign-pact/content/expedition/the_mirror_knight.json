@@ -1,0 +1,106 @@
+{
+  "id": "the_mirror_knight",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    7,
+    10
+  ],
+  "title": "The Mirror Knight",
+  "text": "A knight in mirrored plate bars the road. He will fight whoever strikes first, he says, and he will fight them wearing their own face.",
+  "options": [
+    {
+      "id": "duel",
+      "label": "The best fighter strikes first, so the knight wears a face worth beating.",
+      "rule": "scion:most_kills",
+      "tags": [
+        "bold"
+      ],
+      "outcomes": [
+        {
+          "w": 55,
+          "text": "Their own face breaks under their own blow. The mirrored plate comes apart into pieces small enough to carry home and reforge.",
+          "effects": [
+            {
+              "xp": 120
+            },
+            {
+              "item": {
+                "tier": 3,
+                "of": [
+                  "plate"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "w": 45,
+          "text": "The knight knows every trick they know, a moment sooner. They yield bleeding, and he lets them go.",
+          "effects": [
+            {
+              "injury": "body"
+            },
+            {
+              "xp": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rush",
+      "label": "Rush him together, so he has too many faces to choose from.",
+      "rule": "vote",
+      "tags": [
+        "reckless"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "He takes all your faces at once and comes at you as a crowd.",
+          "effects": [
+            {
+              "encounter": {
+                "level": 2
+              }
+            },
+            {
+              "score": {
+                "valor": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "show",
+      "label": "The one in plate holds their own polished breastplate to his face.",
+      "rule": "scion:wears:plate",
+      "only": true,
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "He sees himself and stops, as if he had forgotten. He kneels to let the party pass, and his blessing goes with the one who showed him.",
+          "effects": [
+            {
+              "skip": 1
+            },
+            {
+              "blessing": {
+                "trait": "iron_willed",
+                "years": 3
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

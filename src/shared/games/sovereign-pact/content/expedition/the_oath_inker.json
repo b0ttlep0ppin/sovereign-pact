@@ -1,0 +1,110 @@
+{
+  "id": "the_oath_inker",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    5,
+    10
+  ],
+  "title": "The Oath-Inker",
+  "text": "An old woman sits at a crossroads with needles and a pot of ink that smells of iron. She writes oaths into skin, she says, and an oath written there is kept whether its bearer likes it or not. Each House decides for each of its Scions whether to take one, and which.",
+  "options": [
+    {
+      "id": "blade",
+      "label": "Take the oath of the blade: never to leave a fight unfinished.",
+      "rule": "each_scion",
+      "tags": [
+        "bold"
+      ],
+      "outcomes": [
+        {
+          "w": 70,
+          "text": "The ink burns going in. Afterward nothing frightens them, though the ink burns whenever they fight.",
+          "effects": [
+            {
+              "blessing": {
+                "trait": "brave",
+                "years": 3
+              }
+            },
+            {
+              "hp": -10
+            }
+          ]
+        },
+        {
+          "w": 30,
+          "text": "The ink burns going in and never stops. The oath will hold them past the point of sense.",
+          "effects": [
+            {
+              "blessing": {
+                "trait": "brave",
+                "years": 3
+              }
+            },
+            {
+              "sanity": -15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "label": "Take the oath of the shield: to stand between the others and harm.",
+      "rule": "each_scion",
+      "tags": [
+        "kind"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "The ink sits under the skin like a bruise. It aches whenever a friend is struck, and it makes them hard to put down.",
+          "effects": [
+            {
+              "blessing": {
+                "trait": "hardy",
+                "years": 3
+              }
+            },
+            {
+              "xp": 40
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal",
+      "label": "Steal her inks while she works on the others.",
+      "rule": "each_scion",
+      "tags": [
+        "cruel"
+      ],
+      "outcomes": [
+        {
+          "w": 50,
+          "text": "The inks would fetch a fortune from any tattooist at home.",
+          "effects": [
+            {
+              "resources": {
+                "gold": 30
+              }
+            }
+          ]
+        },
+        {
+          "w": 50,
+          "text": "She notices. The oath she writes on them while they sleep is not one they chose.",
+          "effects": [
+            {
+              "curse": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

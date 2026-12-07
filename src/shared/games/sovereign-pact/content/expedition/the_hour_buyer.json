@@ -1,0 +1,107 @@
+{
+  "id": "the_hour_buyer",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    6,
+    10
+  ],
+  "title": "The Hour Buyer",
+  "text": "A pale merchant has set out jars on a cloth by the road, each one full of a grey light that moves. They are hours, he says, bought from the living. He will buy a Year from any of you, or sell one, for a fair price.",
+  "options": [
+    {
+      "id": "sell",
+      "label": "The most travelled sells him a Year of their life, since they have spent most of it already.",
+      "rule": "scion:most_expeditions",
+      "tags": [
+        "cautious"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "He counts the hours out of them like coins. They come away greyer, much richer.",
+          "effects": [
+            {
+              "resources": {
+                "gold": 60
+              }
+            },
+            {
+              "stat": {
+                "resilience": -1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "label": "The least travelled buys a Year from his stock, to have lived it already.",
+      "rule": "scion:fewest_expeditions",
+      "tags": [
+        "bold"
+      ],
+      "outcomes": [
+        {
+          "w": 70,
+          "text": "The Year goes in like cold water. They remember a life they never led, along with every fight in it.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -30
+              }
+            },
+            {
+              "xp": 150
+            }
+          ]
+        },
+        {
+          "w": 30,
+          "text": "The Year goes in like cold water. It was a bad one, and they remember all of it.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -30
+              }
+            },
+            {
+              "xp": 80
+            },
+            {
+              "injury": "sanity"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rob",
+      "label": "Rob him of his whole stock, and share the Years between you.",
+      "rule": "vote",
+      "tags": [
+        "reckless"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "The jars break in the struggle, and the Years spill out wild. Each of you catches a little. Something else catches the rest and comes after you.",
+          "effects": [
+            {
+              "to": "party",
+              "xp": 60
+            },
+            {
+              "encounter": {
+                "level": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

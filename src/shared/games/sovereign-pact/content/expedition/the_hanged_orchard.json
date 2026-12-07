@@ -1,0 +1,126 @@
+{
+  "id": "the_hanged_orchard",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    6,
+    10
+  ],
+  "title": "The Hanged Orchard",
+  "text": "The orchard's branches hang heavy with men on ropes. Their chests still rise and fall. Some of them watch you pass, and one of them, a boy, manages to whisper please.",
+  "options": [
+    {
+      "id": "cut",
+      "label": "The strongest cuts them down before the ropes finish what they started.",
+      "rule": "scion:highest:might",
+      "tags": [
+        "kind"
+      ],
+      "outcomes": [
+        {
+          "w": 60,
+          "text": "They fall like sacks and thank you with the breath they have left. The boy presses a ring into the strongest's hand before he stops breathing.",
+          "effects": [
+            {
+              "item": {
+                "tier": 3,
+                "of": [
+                  "ring"
+                ]
+              }
+            },
+            {
+              "score": {
+                "renown": 1
+              }
+            }
+          ]
+        },
+        {
+          "w": 40,
+          "text": "The ropes let go of the hanged and take hold of the strongest instead. The others haul them down before the branch bends.",
+          "effects": [
+            {
+              "injury": "head"
+            },
+            {
+              "score": {
+                "renown": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "label": "Ask the hanged men who strung them up, since they are in no hurry.",
+      "rule": "vote",
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 60,
+          "text": "They name a House. It is not yours, though it is one you know well.",
+          "effects": [
+            {
+              "score": {
+                "intrigue": 2
+              }
+            },
+            {
+              "accord": -1
+            }
+          ]
+        },
+        {
+          "w": 40,
+          "text": "They name your own House, a generation from now.",
+          "effects": [
+            {
+              "to": "party",
+              "sanity": -15
+            },
+            {
+              "doom": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "listen",
+      "label": "The most haunted of you listens to their breathing, since they already hear the dead.",
+      "rule": "scion:lowest:sanity",
+      "tags": [
+        "cautious"
+      ],
+      "outcomes": [
+        {
+          "w": 50,
+          "text": "The breaths are words, and the words are directions. The haunted one leads you around something that was waiting in the orchard.",
+          "effects": [
+            {
+              "skip": 1
+            },
+            {
+              "xp": 60
+            }
+          ]
+        },
+        {
+          "w": 50,
+          "text": "The breaths are words. The words are the haunted one's own name, over and over, until the others drag them away.",
+          "effects": [
+            {
+              "sanity": -25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

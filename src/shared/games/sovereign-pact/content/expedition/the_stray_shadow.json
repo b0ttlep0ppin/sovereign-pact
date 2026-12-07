@@ -1,0 +1,104 @@
+{
+  "id": "the_stray_shadow",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    5,
+    10
+  ],
+  "title": "The Stray Shadow",
+  "text": "At noon, the most haunted of you stops casting a shadow. It stands a step behind them, then two, then turns to look back the way you came. It wants to go somewhere, and it does not want to go alone.",
+  "options": [
+    {
+      "id": "fetch",
+      "label": "The one without a shadow follows it back alone, since it seems to want that.",
+      "rule": "scion:lowest:sanity",
+      "tags": [
+        "bold"
+      ],
+      "outcomes": [
+        {
+          "w": 60,
+          "text": "The shadow leads them to an old grave, waits while they read the name, then lets itself be worn again. It has been somewhere, and it brought back what it learned.",
+          "effects": [
+            {
+              "growth": {
+                "sagacity": 10
+              }
+            },
+            {
+              "xp": 80
+            }
+          ]
+        },
+        {
+          "w": 40,
+          "text": "The shadow leads them to an old grave with friends waiting beside it. They come back with it, though not without a fight.",
+          "effects": [
+            {
+              "encounter": {}
+            },
+            {
+              "sanity": -10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "label": "The one without a shadow leaves it behind, since nobody fights with their shadow.",
+      "rule": "scion:lowest:sanity",
+      "tags": [
+        "reckless"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "They walk on lighter. They never sleep deeply again; nothing can lull them now.",
+          "effects": [
+            {
+              "blessing": {
+                "trait": "light_sleeper",
+                "years": 3
+              }
+            },
+            {
+              "sanity": -15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bind",
+      "label": "Your Conjurer binds the shadow, since a loose one can be put to work.",
+      "rule": "scion:job:conjurer",
+      "only": true,
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "It struggles like a cat in a sack, though it goes in. The Conjurer's own shadow is darker for days afterward.",
+          "effects": [
+            {
+              "jp": 60
+            },
+            {
+              "growth": {
+                "sagacity": 10
+              }
+            },
+            {
+              "sanity": -10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

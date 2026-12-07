@@ -1,0 +1,102 @@
+{
+  "id": "the_rocking_cradle",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    5,
+    10
+  ],
+  "title": "The Rocking Cradle",
+  "text": "A cradle sits in the middle of the road, rocking by itself. Something inside it cries in a voice that is almost a child's.",
+  "options": [
+    {
+      "id": "lift",
+      "label": "The kindest lifts what is in the cradle, whatever it turns out to be.",
+      "rule": "scion:trait:kindly|scion:random",
+      "tags": [
+        "kind"
+      ],
+      "outcomes": [
+        {
+          "w": 50,
+          "text": "It is a child, cold and very still, though it breathes. The kindest carries it to the next village, where a mother has been screaming for three days.",
+          "effects": [
+            {
+              "score": {
+                "renown": 2
+              }
+            },
+            {
+              "xp": 60
+            }
+          ]
+        },
+        {
+          "w": 50,
+          "text": "It is not a child. It holds on with too many fingers until the others pry it off, and it drops into the grass and is gone.",
+          "effects": [
+            {
+              "injury": "arms"
+            },
+            {
+              "sanity": -15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "burn",
+      "label": "Burn the cradle where it stands, crying and all.",
+      "rule": "vote",
+      "tags": [
+        "cruel"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "It burns slowly. The crying stops long before the wood does, and whatever was waiting in the trees for you to pick it up goes hungry.",
+          "effects": [
+            {
+              "skip": 1
+            },
+            {
+              "to": "party",
+              "sanity": -10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ward",
+      "label": "Your Abjurer wards the cradle, to see what flinches.",
+      "rule": "scion:job:abjurer",
+      "only": true,
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "The ward flares and the thing inside shows its true shape. It flees, leaving behind the silver amulet of the last child it took.",
+          "effects": [
+            {
+              "item": {
+                "tier": 3,
+                "of": [
+                  "amulet"
+                ]
+              }
+            },
+            {
+              "mp": -20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
