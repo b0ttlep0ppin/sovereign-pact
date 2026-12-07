@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12w): no expedition event twice in a campaign; Conjurer calls come faster
+- Josh: "seen some repeat events … the event that offers the dumbest among you a sagacity growth if you talk to them two separate times". An expedition kept its own list of events met, so another expedition could draw the same one. The campaign now remembers every expedition event met (`tripSeen`), and a node draws only events not met before while any fresh one fits it; a met one comes round again only when none is left.
+- Josh: "Conjurer cast times are also probably too long in general." Every Conjurer charge is about 40% shorter: Crows, Lantern and Banish 60 ticks (were 100), Hound and Imp 100 (150), Sentinel 150 (250), Choir 200 (300), Wyrmling 250 (400), Swarm 120 (200), and the Hollow Host 200 (300, set this morning).
+
 ## 2026-12-07 (Josh, 12v): the level curve keeps climbing; big and easy missions pay less; Arcana 20%
 - Josh: "in general things are too easy. Especially 8 scion battles … they reward insane amounts of XP (like 4-5 levels per mission sometime) … The difficulty level of the expeditions should probably continue to increase seems like its still difficulty 5-6 at year 11. We can keep the occasional weak expedition offering for training up replacements but … they should be incentivized to do harder missions." He was level 25–26 in Year 12–13.
 - The Year's band now climbs to match par (3 × card level, §14.2): Years 1–3 levels 1–3, 4–6 3–4, 7–9 4–6, 10–12 6–8, 13–15 7–9, 16–19 9–10, 20 10. The Cursed King (Year 10) is fought at level 7 (was 6), the Unknown Mother (Year 15) at 9 (was 8).

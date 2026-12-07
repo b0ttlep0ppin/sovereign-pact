@@ -523,3 +523,20 @@ describe("the content and the bot", () => {
     expect(empty.filter((k) => !kept.has(k) && !/^idol_.*_offer\.defy$/.test(k))).toEqual([]);
   });
 });
+
+describe("no event twice in a campaign (Josh 2026-12-07: \"seen some repeat events\")", () => {
+  it("draws only events not met before while fresh ones are left, then any", () => {
+    const s = calm(campaign(1, 3));
+    s.phase = "expedition";
+    muster(s, { type: "delve", pool: "barrows", level: 3, size: 4 });
+    const pool = eligible(s, (p) => p.includes("barrows") || p.includes("delve") || p.includes("general"));
+    expect(pool.length).toBeGreaterThan(2);
+    // All but one met in earlier expeditions: that one is the draw, every time.
+    const left = pool.at(-1)!;
+    s.tripSeen = pool.filter((d) => d !== left).map((d) => d.id).concat(TRIP_EVENTS.filter((d) => !pool.includes(d)).map((d) => d.id));
+    for (let i = 0; i < 5; i++) expect(drawEvent(s)?.id).toBe(left.id);
+    // Everything met: the old ones come round again.
+    s.tripSeen.push(left.id);
+    expect(drawEvent(s)).toBeDefined();
+  });
+});
