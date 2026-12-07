@@ -128,6 +128,7 @@ describe("every Year order (Josh 2026-12-06: \"Audit all of these to see they ac
         const mine = s.people.filter((p) => p.host === 0 && p.status === "scion");
         for (const p of mine) p.sanity = 1;
         mine[0]!.injuries.push(lastingInjury("head_concussion", 2));
+        mine[0]!.traits.push("craven", "frail", "cursed_hunger");
         // What the House would hold had the order only been paid for.
         const paid = JSON.parse(JSON.stringify(s)) as typeof s;
         for (const [k, n] of Object.entries(o.cost)) {
@@ -156,5 +157,41 @@ describe("Forge-Born's crafting discount (Josh 2026-12-05)", () => {
     s = move(s, "p1", { type: "order", building: "forge", order: "craft" });
     expect(s.houses[0]!.stores.iron).toBe(86);
     expect(s.houses[0]!.stores.timber).toBe(100);
+  });
+});
+
+describe("orders that take a flaw or Curse away (Josh 2026-12-07)", () => {
+  const setup = () => {
+    const s = town();
+    s.houses[0]!.buildings = { training_ground: 2, infirmary: 2, chapel: 2 };
+    const p = s.people.find((x) => x.host === 0 && x.status === "scion")!;
+    return { s, p };
+  };
+  it("the Training Ground breaks a bad habit and the Infirmary treats a weakness", () => {
+    const { s, p } = setup();
+    p.traits.push("craven", "frail");
+    let after = move(s, "p1", { type: "order", building: "training_ground", order: "unlearn", person: p.id });
+    let q = after.people.find((x) => x.id === p.id)!;
+    expect(q.traits).not.toContain("craven");
+    expect(q.traits).toContain("frail");
+    after = move(after, "p1", { type: "order", building: "infirmary", order: "treat", person: p.id });
+    q = after.people.find((x) => x.id === p.id)!;
+    expect(q.traits).not.toContain("frail");
+  });
+  it("an Exorcism lifts a Curse and the curse on what the Scion wears", () => {
+    const { s, p } = setup();
+    p.traits.push("cursed_hunger");
+    const ring = ITEM_BASES.find((b) => b.type === "accessory")!;
+    const item: SovState["items"][number] = { id: 9999, base: ring.id, tier: 2, ilvl: 1, house: 0, cursed: true };
+    s.items.push(item);
+    p.gear.acc1 = item.id;
+    const after = move(s, "p1", { type: "order", building: "chapel", order: "exorcise", person: p.id });
+    expect(after.people.find((x) => x.id === p.id)!.traits).not.toContain("cursed_hunger");
+    expect(after.items.find((i) => i.id === 9999)!.cursed).toBeUndefined();
+  });
+  it("refuses a Scion with nothing to take away", () => {
+    const { s, p } = setup();
+    p.traits = p.traits.filter((t) => !TRAIT_BY_ID.get(t)?.cure);
+    expect(error(s, "p1", { type: "order", building: "training_ground", order: "unlearn", person: p.id })).toMatch(/has nothing the Training Ground can take away/);
   });
 });

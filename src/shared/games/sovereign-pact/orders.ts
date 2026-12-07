@@ -1,7 +1,7 @@
 // Year orders (Josh 2026-11-03: buildings "don't do much and the resources don't really matter other than
 // gold"; upkeep ruled out, "only Year orders"): once a Year, each standing building may be set one of its
 // orders, which spends materials (rare ones at level 3) for what the order makes. Content: buildings.json.
-import { BUILDING_BY_ID, type BuildingOrder } from "./content.ts";
+import { BUILDING_BY_ID, TRAIT_BY_ID, type BuildingOrder } from "./content.ts";
 import { applyEffects } from "./effects.ts";
 import { byPct, econ } from "./houses.ts";
 import { recordOmen } from "./omens.ts";
@@ -34,6 +34,13 @@ export function cannotOrder(s: SovState, house: number, building: string, order:
   if (o.person) {
     const p = s.people.find((x) => x.id === person);
     if (!p || p.host !== house || (p.status !== "scion" && p.status !== "retired")) return "Choose one of your own Scions.";
+    // An order that takes a flaw or Curse away needs one there to take (Josh 2026-12-07).
+    const fx = o.effects.find((e) => e.scion?.cleanse)?.scion;
+    if (fx) {
+      const flaw = p.traits.some((t) => TRAIT_BY_ID.get(t)?.cure === fx.cleanse && !p.blessed?.some((b) => b.id === t));
+      const cursedGear = fx.gear?.lift === "curse" && Object.values(p.gear).some((id) => s.items.find((i) => i.id === id)?.cursed);
+      if (!flaw && !cursedGear) return `${p.name} has nothing the ${BUILDING_BY_ID.get(building)!.name} can take away.`;
+    }
   }
   return null;
 }

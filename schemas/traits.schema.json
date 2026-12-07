@@ -21,7 +21,8 @@
           "tags": { "type": "array", "uniqueItems": true, "items": { "$ref": "defs.schema.json#/definitions/id" } },
           "weight": { "type": "integer", "minimum": 0, "description": "Odds at generation; 0 is never rolled (gained from events, injuries, Curses)" },
           "group": { "$ref": "defs.schema.json#/definitions/id", "description": "At most one trait of a group per person (Fleet or Sluggish)" },
-          "element": { "enum": ["holy", "dark", "fire", "water", "earth", "wind"], "description": "Rolled more often for a House aligned with it (§5.6)" }
+          "element": { "enum": ["holy", "dark", "fire", "water", "earth", "wind"], "description": "Rolled more often for a House aligned with it (§5.6)" },
+          "cure": { "enum": ["training_ground", "infirmary", "chapel"], "description": "The building whose order takes this flaw or Curse away (Josh 2026-12-07)" }
         }
       }
     }

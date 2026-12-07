@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12q): the Hollow Host comes sooner; Pact of Blood costs half a turn
+- Josh: "make hollow host like 300 ticks, and make blood pact only cost half ct". Call the Hollow Host charges 300 ticks (was 500, about three turns at Speed 10 before Acuity shortens it). Pact of Blood now costs 50 CT, so its user acts again in half the usual time.
+
+## 2026-12-07 (Josh, 12p): orders that take flaws and Curses away
+- Josh: "can you remove curses and negative traits somehow?" Before this only one event could lift a curse, and only from gear. Each purely harmful trait now names the building that cures it (`cure` in traits.json), and three level-2 Year orders take one away from the Scion put forward: the Training Ground's "Break a bad habit" (25 Gold, 10 Grain: Sluggish, Craven, Clumsy, Loud), the Infirmary's "Treat a weakness" (3 Essence, 25 Gold: Glass Jaw, Frail, Bleeder, Nearsighted, Brittle Mind, Nightmares) and the Chapel's "Exorcism" (6 Essence, 20 Gold: Doomed and the three Curses; it also lifts a curse from one piece of cursed gear they wear). If the Scion holds several, one is picked at random. The order is refused when the Scion has nothing that building can take. Trade-off traits (Heretic, Cruel, Hot-Headed) stay, since they also help, and so does a flaw that a blessing granted.
+
 ## 2026-12-07 (Josh, 12o): staves scale with item level
 - Josh: "Higher ilvl staves should continue to scale spells". A staff's spell damage was a flat +10% at any level or quality, while spells themselves scale only with the caster's level. Now it is (10 + 0.5 per item level) × its quality (Crude 0.9 to Relic 1.3; `items.staffSpellPerIlvl`): a Common staff gives 11% at item level 1, 20% at 20 and 25% at 30; a Masterwork at 30 gives 30%. The item card shows the figure. Its Max MP +10% is unchanged.
 
