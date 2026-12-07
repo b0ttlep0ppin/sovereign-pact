@@ -40,7 +40,7 @@ describe("shops (§8.6)", () => {
     const by = (shop: string) => s.market.filter((l) => l.shop === shop);
     expect([by("armorer").length, by("weaponsmith").length, by("curio_dealer").length]).toEqual([TUNING.shops.lots[0], TUNING.shops.lots[0], TUNING.shops.lots[0]! + 1]);
     expect(by("curio_dealer").at(-1)!.item.tier).toBeGreaterThanOrEqual(TUNING.shops.curioTier);
-    expect(by("curio_dealer").every((l) => l.item.base.match(/ring|amulet|charm/))).toBe(true);
+    expect(by("curio_dealer").every((l) => l.item.base.match(/ring|amulet|charm|instrument/))).toBe(true);
     const first = s.market.map((l) => l.item.id);
     restock(s);
     expect(s.market.some((l) => first.includes(l.item.id))).toBe(false);

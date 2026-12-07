@@ -588,6 +588,8 @@ export const TUNING = {
     maxSpeedFromGear: 1,
     /** Songs played by a Scion wearing an instrument, % stronger (Josh 2026-12-02: instruments are accessories; first pass). */
     instrumentSongPct: 20,
+    /** Properties a ring, amulet or charm carries beyond its tier's count: it has nothing else (Josh 2026-12-07: "crafted a ring with no stats at the jeweler"). */
+    accessoryExtraProps: 1,
     /** Crude −10%, Common, Fine +10%, Masterwork +20%, Relic +30% (§13.4). */
     tierMult: [0.9, 1, 1.1, 1.2, 1.3],
     /** Defense of a full set by class, × (1 + L + 0.08L²), shared out by slot. */

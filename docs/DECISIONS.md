@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12n): rings carry a property; big weapons held in front at rest
+- Josh: "crafted a ring with no stats at the jeweler". A ring, amulet or charm has no stats of its own, and a Common piece rolled no properties, so it did nothing. Accessories now roll one property more than other gear of their tier (`items.accessoryExtraProps`): Crude and Common 1, Fine 2, Masterwork 3, Relic 3–4. A propertyless one in a restored save gets one when the campaign resumes; one already in a running game stays as it is.
+- Josh: "great sword sprite rendering behind scion". The LPC cut gives the greatsword, greataxe, maul, spear and staff only a behind-the-body layer in the rest row, so the gripping hand vanished behind the weapon. That row is now drawn a second time in front (client `REST_IN_FRONT`); their attack rows keep their own layering.
+
 ## 2026-12-06 (Josh, 12m): a step after starting a charge
 - Josh: "if using an ability with a charge time you don't get a chance to 'move' after wards", then chose "Allow one step after starting" over keeping SPEC §10.5's "cannot Move" while charging. A commanded Scion who begins a charged ability without having moved keeps the turn and may step, as after any action (10l); the ability stays aimed at the cell chosen (homing ones still follow their target). Once the turn ends they cannot move again until it lands. Gambits still move only before acting.
 
