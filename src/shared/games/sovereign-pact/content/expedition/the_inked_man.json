@@ -1,0 +1,110 @@
+{
+  "id": "the_inked_man",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    6,
+    10
+  ],
+  "title": "The Inked Man",
+  "text": "A mapmaker sits by the road, naked to the waist. Every inch of his skin is a map, inked with roads that are not on any map you carry. He offers to draw the way ahead on one of your backs, for nothing but the pleasure of the work.",
+  "options": [
+    {
+      "id": "bare",
+      "label": "The toughest bares their back for his needle, so the party knows the way ahead.",
+      "rule": "scion:highest:resilience",
+      "tags": [
+        "bold"
+      ],
+      "outcomes": [
+        {
+          "w": 70,
+          "text": "It takes all night. By dawn the way ahead is inked on their back, and the party walks it without a wrong turn.",
+          "effects": [
+            {
+              "skip": 1
+            },
+            {
+              "hp": -15
+            },
+            {
+              "score": {
+                "lore": 1
+              }
+            }
+          ]
+        },
+        {
+          "w": 30,
+          "text": "It takes all night, and the needle goes too deep. The map is true, though the back it is drawn on will never heal right.",
+          "effects": [
+            {
+              "skip": 1
+            },
+            {
+              "injury": "body"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flay",
+      "label": "Take his own skin, since it is already a map.",
+      "rule": "vote",
+      "tags": [
+        "cruel"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "He does not fight, though his scream follows you all day. The map is of somewhere the Rift has not opened yet.",
+          "effects": [
+            {
+              "score": {
+                "lore": 2
+              }
+            },
+            {
+              "to": "party",
+              "sanity": -15
+            },
+            {
+              "doom": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trade",
+      "label": "Your Vagabond trades him a map of their own roads for his.",
+      "rule": "scion:job:vagabond",
+      "only": true,
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "He has never seen roads like theirs. He inks a way around the worst of what waits ahead onto their hand, and asks for nothing more.",
+          "effects": [
+            {
+              "fork": {
+                "drop": 1,
+                "add": [
+                  "cache"
+                ]
+              }
+            },
+            {
+              "jp": 40
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

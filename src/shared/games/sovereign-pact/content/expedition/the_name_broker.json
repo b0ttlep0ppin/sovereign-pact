@@ -1,0 +1,155 @@
+{
+  "id": "the_name_broker",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    6,
+    10
+  ],
+  "title": "The Name Broker",
+  "text": "A broker in a cart of locked drawers sells true names, written on strips of skin. He has a Scion's name from every House in this party. Each House bids alone, in the dark, and none of you will know what the others bought.",
+  "options": [
+    {
+      "id": "buy",
+      "label": "Buy a rival's true name, and keep it for the day it is needed.",
+      "rule": "secret",
+      "tags": [
+        "cruel"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "Nobody else bid. The name is yours, rolled tight in a pouch that stays warm.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -20
+              }
+            },
+            {
+              "score": {
+                "intrigue": 3
+              }
+            }
+          ],
+          "when": {
+            "none": "buy"
+          }
+        },
+        {
+          "w": 100,
+          "text": "Someone else was bidding too. You both pay, and you both go home holding a name.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -20
+              }
+            },
+            {
+              "score": {
+                "intrigue": 1
+              }
+            },
+            {
+              "accord": -2
+            }
+          ],
+          "when": {
+            "any": "buy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Buy back your own Scions' names before anyone else can.",
+      "rule": "secret",
+      "tags": [
+        "cautious"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "You outbid the others for your own names. It costs, though less than the alternative.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -25
+              }
+            },
+            {
+              "score": {
+                "renown": 1
+              }
+            }
+          ],
+          "when": {
+            "any": "buy"
+          }
+        },
+        {
+          "w": 100,
+          "text": "Nobody else was buying. The broker keeps your gold, though he throws in a name you did not ask for.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -15
+              }
+            },
+            {
+              "score": {
+                "intrigue": 1
+              }
+            }
+          ],
+          "when": {
+            "none": "buy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sell",
+      "label": "Sell your own Scions' names to him, since they are only names.",
+      "rule": "secret",
+      "tags": [
+        "reckless"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "He pays well for names that nobody wanted.",
+          "effects": [
+            {
+              "resources": {
+                "gold": 40
+              }
+            }
+          ],
+          "when": {
+            "none": "buy"
+          }
+        },
+        {
+          "w": 100,
+          "text": "He pays well, then sells them on before you have counted the coin. Somebody in this party now knows what to call your Scions.",
+          "effects": [
+            {
+              "resources": {
+                "gold": 40
+              }
+            },
+            {
+              "sanity": -15
+            }
+          ],
+          "when": {
+            "any": "buy"
+          }
+        }
+      ]
+    }
+  ]
+}

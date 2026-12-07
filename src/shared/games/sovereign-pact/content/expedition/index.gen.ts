@@ -237,6 +237,7 @@ import the_green_hand from "./the_green_hand.json" with { type: "json" };
 import the_green_knight from "./the_green_knight.json" with { type: "json" };
 import the_greenhorns_chance from "./the_greenhorns_chance.json" with { type: "json" };
 import the_hall_of_clocks from "./the_hall_of_clocks.json" with { type: "json" };
+import the_hanged_orchard from "./the_hanged_orchard.json" with { type: "json" };
 import the_hanging_wood from "./the_hanging_wood.json" with { type: "json" };
 import the_healers_hut from "./the_healers_hut.json" with { type: "json" };
 import the_healing_hands from "./the_healing_hands.json" with { type: "json" };
@@ -262,6 +263,7 @@ import the_honest_merchant from "./the_honest_merchant.json" with { type: "json"
 import the_honey_hall from "./the_honey_hall.json" with { type: "json" };
 import the_hook_garden from "./the_hook_garden.json" with { type: "json" };
 import the_horned_rider from "./the_horned_rider.json" with { type: "json" };
+import the_hour_buyer from "./the_hour_buyer.json" with { type: "json" };
 import the_house_of_doors from "./the_house_of_doors.json" with { type: "json" };
 import the_howling_pass from "./the_howling_pass.json" with { type: "json" };
 import the_hungry_doorway from "./the_hungry_doorway.json" with { type: "json" };
@@ -276,6 +278,7 @@ import the_ice_witch from "./the_ice_witch.json" with { type: "json" };
 import the_idle_golem from "./the_idle_golem.json" with { type: "json" };
 import the_imp_thief from "./the_imp_thief.json" with { type: "json" };
 import the_ingot_vault from "./the_ingot_vault.json" with { type: "json" };
+import the_inked_man from "./the_inked_man.json" with { type: "json" };
 import the_inquisitor from "./the_inquisitor.json" with { type: "json" };
 import the_inverted_tower from "./the_inverted_tower.json" with { type: "json" };
 import the_iron_maiden from "./the_iron_maiden.json" with { type: "json" };
@@ -321,6 +324,7 @@ import the_masked_judge from "./the_masked_judge.json" with { type: "json" };
 import the_merchant_of_teeth from "./the_merchant_of_teeth.json" with { type: "json" };
 import the_message_in_bark from "./the_message_in_bark.json" with { type: "json" };
 import the_miners_ghosts from "./the_miners_ghosts.json" with { type: "json" };
+import the_mirror_knight from "./the_mirror_knight.json" with { type: "json" };
 import the_mirror_maze from "./the_mirror_maze.json" with { type: "json" };
 import the_mock_coronation from "./the_mock_coronation.json" with { type: "json" };
 import the_mold_room from "./the_mold_room.json" with { type: "json" };
@@ -334,6 +338,7 @@ import the_mourners from "./the_mourners.json" with { type: "json" };
 import the_mouth from "./the_mouth.json" with { type: "json" };
 import the_mud_men from "./the_mud_men.json" with { type: "json" };
 import the_mushroom_cellar from "./the_mushroom_cellar.json" with { type: "json" };
+import the_name_broker from "./the_name_broker.json" with { type: "json" };
 import the_name_thief from "./the_name_thief.json" with { type: "json" };
 import the_name_wall from "./the_name_wall.json" with { type: "json" };
 import the_nest_of_knives from "./the_nest_of_knives.json" with { type: "json" };
@@ -341,6 +346,7 @@ import the_net_mender from "./the_net_mender.json" with { type: "json" };
 import the_newcomers_luck from "./the_newcomers_luck.json" with { type: "json" };
 import the_night_garden from "./the_night_garden.json" with { type: "json" };
 import the_northern_lights from "./the_northern_lights.json" with { type: "json" };
+import the_oath_inker from "./the_oath_inker.json" with { type: "json" };
 import the_oathstone from "./the_oathstone.json" with { type: "json" };
 import the_offering_bowl from "./the_offering_bowl.json" with { type: "json" };
 import the_ogres_kitchen from "./the_ogres_kitchen.json" with { type: "json" };
@@ -375,6 +381,7 @@ import the_pilgrims_well from "./the_pilgrims_well.json" with { type: "json" };
 import the_pit_brawl from "./the_pit_brawl.json" with { type: "json" };
 import the_pit_gladiators from "./the_pit_gladiators.json" with { type: "json" };
 import the_pit_market from "./the_pit_market.json" with { type: "json" };
+import the_pit_of_hands from "./the_pit_of_hands.json" with { type: "json" };
 import the_poachers from "./the_poachers.json" with { type: "json" };
 import the_poisoned_well from "./the_poisoned_well.json" with { type: "json" };
 import the_pool_of_six from "./the_pool_of_six.json" with { type: "json" };
@@ -404,11 +411,13 @@ import the_relic_seller from "./the_relic_seller.json" with { type: "json" };
 import the_relic_thieves from "./the_relic_thieves.json" with { type: "json" };
 import the_rhino_wallow from "./the_rhino_wallow.json" with { type: "json" };
 import the_rich_seam from "./the_rich_seam.json" with { type: "json" };
+import the_rift_midwife from "./the_rift_midwife.json" with { type: "json" };
 import the_ring_of_mushrooms from "./the_ring_of_mushrooms.json" with { type: "json" };
 import the_rival_hunter from "./the_rival_hunter.json" with { type: "json" };
 import the_rival_miners from "./the_rival_miners.json" with { type: "json" };
 import the_rival_party from "./the_rival_party.json" with { type: "json" };
 import the_rivet_rain from "./the_rivet_rain.json" with { type: "json" };
+import the_rocking_cradle from "./the_rocking_cradle.json" with { type: "json" };
 import the_rooftop_chase from "./the_rooftop_chase.json" with { type: "json" };
 import the_root_cellar from "./the_root_cellar.json" with { type: "json" };
 import the_rotting_pier from "./the_rotting_pier.json" with { type: "json" };
@@ -490,6 +499,7 @@ import the_stone_door from "./the_stone_door.json" with { type: "json" };
 import the_stopped_sundial from "./the_stopped_sundial.json" with { type: "json" };
 import the_storm from "./the_storm.json" with { type: "json" };
 import the_stranded_merchant from "./the_stranded_merchant.json" with { type: "json" };
+import the_stray_shadow from "./the_stray_shadow.json" with { type: "json" };
 import the_struck_oak from "./the_struck_oak.json" with { type: "json" };
 import the_sunken_bell from "./the_sunken_bell.json" with { type: "json" };
 import the_sunken_road from "./the_sunken_road.json" with { type: "json" };
@@ -542,6 +552,7 @@ import the_wild_orchard from "./the_wild_orchard.json" with { type: "json" };
 import the_wildebeest_crossing from "./the_wildebeest_crossing.json" with { type: "json" };
 import the_witch_hut from "./the_witch_hut.json" with { type: "json" };
 import the_witness from "./the_witness.json" with { type: "json" };
+import the_wolf_in_the_steward from "./the_wolf_in_the_steward.json" with { type: "json" };
 import the_wolf_mother from "./the_wolf_mother.json" with { type: "json" };
 import the_woodcutters_axe from "./the_woodcutters_axe.json" with { type: "json" };
 import the_woodwose from "./the_woodwose.json" with { type: "json" };
@@ -798,6 +809,7 @@ export default [
   the_green_knight,
   the_greenhorns_chance,
   the_hall_of_clocks,
+  the_hanged_orchard,
   the_hanging_wood,
   the_healers_hut,
   the_healing_hands,
@@ -823,6 +835,7 @@ export default [
   the_honey_hall,
   the_hook_garden,
   the_horned_rider,
+  the_hour_buyer,
   the_house_of_doors,
   the_howling_pass,
   the_hungry_doorway,
@@ -837,6 +850,7 @@ export default [
   the_idle_golem,
   the_imp_thief,
   the_ingot_vault,
+  the_inked_man,
   the_inquisitor,
   the_inverted_tower,
   the_iron_maiden,
@@ -882,6 +896,7 @@ export default [
   the_merchant_of_teeth,
   the_message_in_bark,
   the_miners_ghosts,
+  the_mirror_knight,
   the_mirror_maze,
   the_mock_coronation,
   the_mold_room,
@@ -895,6 +910,7 @@ export default [
   the_mouth,
   the_mud_men,
   the_mushroom_cellar,
+  the_name_broker,
   the_name_thief,
   the_name_wall,
   the_nest_of_knives,
@@ -902,6 +918,7 @@ export default [
   the_newcomers_luck,
   the_night_garden,
   the_northern_lights,
+  the_oath_inker,
   the_oathstone,
   the_offering_bowl,
   the_ogres_kitchen,
@@ -936,6 +953,7 @@ export default [
   the_pit_brawl,
   the_pit_gladiators,
   the_pit_market,
+  the_pit_of_hands,
   the_poachers,
   the_poisoned_well,
   the_pool_of_six,
@@ -965,11 +983,13 @@ export default [
   the_relic_thieves,
   the_rhino_wallow,
   the_rich_seam,
+  the_rift_midwife,
   the_ring_of_mushrooms,
   the_rival_hunter,
   the_rival_miners,
   the_rival_party,
   the_rivet_rain,
+  the_rocking_cradle,
   the_rooftop_chase,
   the_root_cellar,
   the_rotting_pier,
@@ -1051,6 +1071,7 @@ export default [
   the_stopped_sundial,
   the_storm,
   the_stranded_merchant,
+  the_stray_shadow,
   the_struck_oak,
   the_sunken_bell,
   the_sunken_road,
@@ -1103,6 +1124,7 @@ export default [
   the_wildebeest_crossing,
   the_witch_hut,
   the_witness,
+  the_wolf_in_the_steward,
   the_wolf_mother,
   the_woodcutters_axe,
   the_woodwose,

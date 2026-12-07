@@ -1,0 +1,119 @@
+{
+  "id": "the_wolf_in_the_steward",
+  "pools": [
+    "general"
+  ],
+  "weight": 2,
+  "band": [
+    6,
+    10
+  ],
+  "title": "The Wolf in the Steward",
+  "text": "A steward in one House's colours walks out of the trees with the Commons' account books under his arm. His smile is too wide for his face. Something is wearing him, and it has kept his books perfectly.",
+  "options": [
+    {
+      "id": "take",
+      "label": "The House with the least standing takes the books back, by force if it comes to that.",
+      "rule": "house:lowest_standing",
+      "tags": [
+        "bold"
+      ],
+      "outcomes": [
+        {
+          "w": 60,
+          "text": "The steward unbuttons at the throat and the wolf comes out of him. The books it guarded are worth fighting for.",
+          "effects": [
+            {
+              "encounter": {}
+            },
+            {
+              "resources": {
+                "gold": 30
+              }
+            }
+          ]
+        },
+        {
+          "w": 40,
+          "text": "The wolf keeps the steward on and runs. The books go with it, along with some of what they counted.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -20
+              }
+            },
+            {
+              "accord": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "label": "Let him walk with you and keep the books, since he keeps them well.",
+      "rule": "vote",
+      "tags": [
+        "reckless"
+      ],
+      "outcomes": [
+        {
+          "w": 100,
+          "text": "He keeps them perfectly. At the next camp, one of you wakes with his teeth at their throat, and the books balanced to the coin.",
+          "effects": [
+            {
+              "resources": {
+                "gold": 25
+              }
+            },
+            {
+              "to": "party",
+              "hp": -15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wager",
+      "label": "Your Gambler wagers the wolf for the books, double or nothing.",
+      "rule": "scion:job:gambler",
+      "only": true,
+      "tags": [
+        "clever"
+      ],
+      "outcomes": [
+        {
+          "w": 50,
+          "text": "The wolf cannot resist a wager. It loses, sheds the steward and slinks off with its tail down.",
+          "effects": [
+            {
+              "resources": {
+                "gold": 40
+              }
+            },
+            {
+              "score": {
+                "treasury": 1
+              }
+            }
+          ]
+        },
+        {
+          "w": 50,
+          "text": "The wolf cannot resist a wager, and it wins. It takes the Gambler's luck in place of the books.",
+          "effects": [
+            {
+              "resources": {
+                "gold": -20
+              }
+            },
+            {
+              "status": "marked"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
