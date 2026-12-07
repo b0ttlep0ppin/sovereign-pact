@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 13a): deeper talk at the fire
+- Josh: "Some of the campfire chats are pretty thing, could use some more depth to them." 35 new scenes run four to six lines, about why a Scion marches, the first thing they killed, what is left of a House when the Pact ends, a tithe vote one rival argued against, and the fallen remembered by something other than how they died. Twelve of the thinnest old scenes (count_the_stars, old_gods, the_road_back, home_letters and others) are carried past their punchline to a real exchange.
+- Scenes can now turn on what A carries: `injured:<table>` (a lasting injury from head, body, arms, legs or sanity), `changed`, `trait:<id>` (cruel, devout, heretic, kindly, nightmares, doomed, lucky, curious), `crowd` (five or more at the fire), and `early`/`late` (Year 4 or before, Year 10 or after). Lines may name `{job_a}`, `{job_b}` and `{year}`. A scene may run to ten lines (was six).
+
 ## 2026-12-07 (Josh, 12z): eleven more expedition events for the late Years
 - Josh: "Also seen some repeat events, if you need to add more its fine so there is more variety … Make sure you remember the previous guidelines I gave about creating events though." 12w already keeps an event from coming twice in a campaign. Eleven general events are added, each at expedition levels 5 or later, since that is where the pool thinned for him: The Pit of Hands, The Stray Shadow, The Oath-Inker (each Scion), The Hanged Orchard, The Mirror Knight, The Name Broker (secret), The Rocking Cradle, The Inked Man, The Wolf in the Steward, The Hour Buyer and The Rift Midwife. Each option names its Scion by a rule that fits the story (the fastest dives, the one with the spear lowers its haft, your Soothsayer reads). Job and gear options appear only when someone fits. Every option carries a real boon or bane (finds that match the text, growth, blessings, injuries, curses, harder fights, Doom), and each outcome gets one beat of aftermath.
 

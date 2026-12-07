@@ -16,20 +16,20 @@
           "id": { "$ref": "defs.schema.json#/definitions/id" },
           "when": {
             "type": "array",
-            "description": "All must hold. alone: one Scion at the fire; hurt: A is under half HP; shaken: A is under half Sanity; fallen: someone who set out has died; lost: someone was left behind; boss_next: the boss is the next node; first: the first camp of the expedition; rivals: A and B are of different Houses; kin: A and B are of the same House; mandatory: a mandatory expedition; job:<id>: A's Job; job_b:<id>: B's Job; pool:<id>: the card's region; young: A is under 20; old: A is 45 or over; veteran: A has been on 4 expeditions or more",
-            "items": { "type": "string", "pattern": "^(alone|hurt|shaken|fallen|lost|boss_next|first|rivals|kin|mandatory|young|old|veteran|job:[a-z_]+|job_b:[a-z_]+|pool:[a-z_]+)$" }
+            "description": "All must hold. alone: one Scion at the fire; hurt: A is under half HP; shaken: A is under half Sanity; fallen: someone who set out has died; lost: someone was left behind; boss_next: the boss is the next node; first: the first camp of the expedition; rivals: A and B are of different Houses; kin: A and B are of the same House; mandatory: a mandatory expedition; job:<id>: A's Job; job_b:<id>: B's Job; pool:<id>: the card's region; young: A is under 20; old: A is 45 or over; veteran: A has been on 4 expeditions or more; changed: A is Changed; crowd: five or more at the fire; early: Year 4 or before; late: Year 10 or after; trait:<id>: A has that trait; injured:<head|body|arms|legs|sanity>: A carries a lasting injury from that table",
+            "items": { "type": "string", "pattern": "^(alone|hurt|shaken|fallen|lost|boss_next|first|rivals|kin|mandatory|young|old|veteran|changed|crowd|early|late|trait:[a-z_]+|injured:(head|body|arms|legs|sanity)|job:[a-z_]+|job_b:[a-z_]+|pool:[a-z_]+)$" }
           },
           "lines": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 6,
+            "maxItems": 10,
             "items": {
               "type": "object",
               "additionalProperties": false,
               "required": ["who", "text"],
               "properties": {
                 "who": { "enum": ["a", "b", "c", "fire"], "description": "A speaker, or the fire (narration)" },
-                "text": { "type": "string", "minLength": 1, "maxLength": 240, "description": "{a}, {b}, {c}: names; {fallen}: the dead; {lost}: the left behind; {pool}: the region; {house_a}, {house_b}: Houses" }
+                "text": { "type": "string", "minLength": 1, "maxLength": 240, "description": "{a}, {b}, {c}: names; {fallen}: the dead; {lost}: the left behind; {pool}: the region; {house_a}, {house_b}: Houses; {job_a}, {job_b}: their Jobs; {year}: the Year" }
               }
             }
           }

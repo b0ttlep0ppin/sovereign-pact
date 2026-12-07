@@ -2,11 +2,14 @@
 // content/banter.json is drawn whose conditions fit who is there and how the road has gone, its speakers
 // drawn from the Scions still marching, and its lines kept on the expedition for the camp screen.
 import { caps } from "./combat/build.ts";
-import { BANTER, POOL_BY_ID, type BanterScene } from "./content.ts";
+import { BANTER, INJURY_TABLES, JOB_BY_ID, POOL_BY_ID, type BanterScene } from "./content.ts";
 import type { Person, SovState } from "./state.ts";
 import { withRng } from "./year.ts";
 
 type Cast = { a: Person; b?: Person; c?: Person };
+
+/** Which injury table each lasting injury came from, for `injured:<table>`. */
+const TABLE_OF = new Map(INJURY_TABLES.flatMap((t) => t.results.map((r) => [r.id, t.id as string] as const)));
 
 /** Who a scene needs: the speakers its lines give voice to or name. */
 function needs(scene: BanterScene): ("a" | "b" | "c")[] {
@@ -30,6 +33,9 @@ function holds(s: SovState, cond: string, cast: Cast, count: number, r: ReturnTy
   if (cond.startsWith("job:")) return a.job === cond.slice(4);
   if (cond.startsWith("job_b:")) return b?.job === cond.slice(6);
   if (cond.startsWith("pool:")) return e.card.pool === cond.slice(5);
+  // Deeper talk (Josh 2026-12-07: "Some of the campfire chats are pretty thin"): what A carries with them.
+  if (cond.startsWith("trait:")) return a.traits.includes(cond.slice(6));
+  if (cond.startsWith("injured:")) return a.injuries.some((i) => TABLE_OF.get(i.id) === cond.slice(8));
   switch (cond) {
     case "alone":
       return count === 1;
@@ -59,6 +65,14 @@ function holds(s: SovState, cond: string, cast: Cast, count: number, r: ReturnTy
       return a.age >= 45;
     case "veteran":
       return (a.hist.expeditions ?? 0) >= 4;
+    case "changed":
+      return !!a.change;
+    case "crowd":
+      return count >= 5;
+    case "early":
+      return s.year <= 4;
+    case "late":
+      return s.year >= 10;
     default:
       return false;
   }
@@ -107,6 +121,7 @@ export function campTalk(s: SovState, ids: number[]): void {
   const { scene, cast: who } = pick;
   const r = road(s);
   const house = (p?: Person) => (p ? s.houses[p.host]!.name : "");
+  const job = (p?: Person) => (p?.job ? (JOB_BY_ID.get(p.job)?.name ?? "") : "");
   const fill = (t: string) =>
     t
       .replaceAll("{a}", who.a.name)
@@ -114,6 +129,9 @@ export function campTalk(s: SovState, ids: number[]): void {
       .replaceAll("{c}", who.c?.name ?? "")
       .replaceAll("{house_a}", house(who.a))
       .replaceAll("{house_b}", house(who.b))
+      .replaceAll("{job_a}", job(who.a))
+      .replaceAll("{job_b}", job(who.b))
+      .replaceAll("{year}", String(s.year))
       .replaceAll("{fallen}", r.fallen.join(" and "))
       .replaceAll("{lost}", r.lost.join(" and "))
       .replaceAll("{pool}", POOL_BY_ID.get(e.card.pool)?.name ?? e.card.pool);
