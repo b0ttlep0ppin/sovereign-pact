@@ -94,6 +94,8 @@ export interface AbilityDef {
   tp?: number;
   /** Charge time in ticks before Acuity (§7.3); 0 or missing: instant. */
   charge?: number;
+  /** Lands at once, then the user starts charging this ability of theirs at the same mark (Josh 2026-12-07: "do damage immediately and then a follow up attack"). */
+  followUp?: string;
   /** A status on the user for as long as the charge gathers (Scylla Submerged under her Undertow). */
   chargeStatus?: string;
   /** Shown to the other side while it charges (§10.7). */

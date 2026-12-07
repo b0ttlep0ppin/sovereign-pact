@@ -11,7 +11,7 @@
   "immune": ["charm", "fear", "poison", "sleep", "stun"],
   "abilities": [
     {"id": "engulf", "shape": "band:3", "side": "player", "power": 1.1, "cooldown": 2, "sanity": 4},
-    {"id": "pseudopod", "shape": "single", "side": "player", "power": 1.3, "hits": 2},
+    {"id": "pseudopod", "pull": 1, "statuses": [{"id": "rooted", "chance": 35, "ticks": 150}], "shape": "single", "side": "player", "power": 1.3, "hits": 2},
     {"id": "tekeli_li", "shape": "all", "side": "player", "power": 0.2, "kind": "magic", "sanity": 7, "cooldown": 4}
   ],
   "gambits": [

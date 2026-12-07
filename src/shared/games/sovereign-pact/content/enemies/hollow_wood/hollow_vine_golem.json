@@ -10,7 +10,7 @@
   "affinity": {"earth": 25, "water": 25, "fire": -25},
   "immune": ["poison", "sleep", "fear"],
   "abilities": [
-    {"id": "strangle", "shape": "single", "side": "player", "power": 1.0, "statuses": [{"id": "rooted", "chance": 40, "ticks": 200}]},
+    {"id": "strangle", "pull": 1, "shape": "single", "side": "player", "power": 1.0, "statuses": [{"id": "rooted", "chance": 40, "ticks": 200}]},
     {"id": "crush", "shape": "single", "side": "player", "power": 1.3}
   ],
   "gambits": [

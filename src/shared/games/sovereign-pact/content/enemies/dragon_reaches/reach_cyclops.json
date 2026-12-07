@@ -9,7 +9,7 @@
   "stats": {"hp": 3.0, "speed": 8},
   "weak": {"location": "head", "mult": 1.5},
   "abilities": [
-    {"id": "club_smash", "shape": "single", "side": "player", "power": 1.6, "locationBias": "head", "statuses": [{"id": "stun", "chance": 25, "ticks": 100}]},
+    {"id": "club_smash", "followUp": "boulder_toss", "shape": "single", "side": "player", "power": 1.6, "locationBias": "head", "statuses": [{"id": "stun", "chance": 25, "ticks": 100}]},
     {"id": "boulder_toss", "shape": "burst:3x3", "side": "player", "power": 1.1, "reach": "ranged", "charge": 80, "telegraph": true, "cooldown": 3}
   ],
   "gambits": [

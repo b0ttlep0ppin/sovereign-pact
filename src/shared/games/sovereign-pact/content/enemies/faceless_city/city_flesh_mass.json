@@ -11,8 +11,8 @@
   "immune": ["fear", "charm", "sleep", "poison"],
   "abilities": [
     {"id": "engulf", "shape": "band:2", "side": "player", "power": 1.0, "cooldown": 2, "sanity": 4},
-    {"id": "lash", "shape": "single", "side": "player", "power": 1.2},
-    {"id": "absorb", "shape": "single", "side": "player", "power": 0.8, "drain": 50, "cooldown": 2}
+    {"id": "lash", "pull": 1, "shape": "single", "side": "player", "power": 1.2},
+    {"id": "absorb", "statuses": [{"id": "rooted", "chance": 35, "ticks": 150}], "shape": "single", "side": "player", "power": 0.8, "drain": 50, "cooldown": 2}
   ],
   "gambits": [
     {"if": "turn%2==1", "do": "engulf"},
