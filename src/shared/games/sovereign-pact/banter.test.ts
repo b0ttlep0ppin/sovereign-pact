@@ -77,4 +77,25 @@ describe("camp banter", () => {
     expect(mourned).toBeGreaterThanOrEqual(3);
     expect(dread).toBeGreaterThanOrEqual(3);
   });
+
+  it("talks of what a Scion carries: their wounds, their Change, their traits, and how long the Pact has run", () => {
+    // Josh 2026-12-07: "Some of the campfire chats are pretty thin, could use some more depth to them."
+    const heard = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = atCamp(seed);
+      s.year = 12;
+      for (const id of s.expedition!.party[0]!) {
+        const p = s.people.find((x) => x.id === id)!;
+        p.injuries = [{ id: "legs_broken_leg", years: 2 }];
+        p.traits = [...p.traits, "devout"];
+      }
+      pressOn(s);
+      const scene = BANTER.find((b) => b.id === s.expedition!.talked![0])!;
+      for (const w of scene.when ?? []) heard.add(w);
+      expect(s.expedition!.camp!.lines.every((l) => !/[{}]/.test(l.text))).toBe(true);
+    }
+    expect(heard).toContain("injured:legs");
+    expect(heard).toContain("trait:devout");
+    expect(heard).toContain("late");
+  });
 });
