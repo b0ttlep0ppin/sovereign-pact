@@ -9,7 +9,8 @@ import { standardParty } from "./combat/fixtures.ts";
 import type { Combatant } from "./combat/types.ts";
 import { ITEM_BASES, PROPERTIES, PROPERTY_BY_ID } from "./content.ts";
 import { promote, rollRecruit } from "./generate.ts";
-import { addProperty, clashes, equip, gearTotals, mint, propertyKinds, rollProps } from "./items.ts";
+import { addProperty, baseOf, clashes, equip, gearTotals, mint, propertyKinds, rollProps } from "./items.ts";
+import { TUNING } from "./tuning.ts";
 import type { ItemTier } from "./state.ts";
 import { campaign } from "./testing.ts";
 
@@ -22,8 +23,10 @@ describe("rolling properties", () => {
       const item = rollProps(rng, mint(s, rng.pick(ITEM_BASES).id, 0, tier), { cursed: n % 7 === 0 && tier >= 3 });
       const props = (item.props ?? []).map(([id, v]) => [PROPERTY_BY_ID.get(id)!, v] as const);
       const good = props.filter(([p]) => !p.curse);
-      expect(good.length).toBe(tier < 3 ? 0 : tier === 3 ? 1 : tier === 4 ? 2 : good.length);
-      if (tier === 5) expect([2, 3]).toContain(good.length);
+      // A ring, amulet or charm rolls one more (Josh 2026-12-07).
+      const extra = baseOf(item).type === "accessory" ? TUNING.items.accessoryExtraProps : 0;
+      expect(good.length).toBe((tier < 3 ? 0 : tier === 3 ? 1 : tier === 4 ? 2 : good.length - extra) + extra);
+      if (tier === 5) expect([2 + extra, 3 + extra]).toContain(good.length);
       const kinds = propertyKinds(item);
       const groups = props.flatMap(([p]) => (p.group ? [p.group] : []));
       expect(new Set(groups).size).toBe(groups.length);

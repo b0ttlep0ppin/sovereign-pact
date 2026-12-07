@@ -331,6 +331,8 @@ interface Piece {
   glow?: string;
   /** The off hand's weapon: drawn in the other hand, behind the body (see drawOff). */
   off?: true;
+  /** Only these rows of the sheet are drawn from this piece. */
+  rows?: number[];
 }
 
 /**
@@ -387,6 +389,10 @@ export function piecesOf(look: ScionLook): Piece[] {
       if (slot === "weapon" && own) out.push({ layer, tones: own, byShade: true, ...glow });
       else if (layer.material && keep && own) out.push({ layer, tones: own });
       else out.push({ layer, ...glow });
+      // At rest a greatsword, greataxe, maul, spear or staff has only its behind-the-body layer, so the hand
+      // gripping it vanished behind the blade (Josh 2026-12-07: "great sword sprite rendering behind scion"):
+      // its rest row is drawn again in front.
+      if (slot === "weapon" && layer.z < OFF_Z && REST_IN_FRONT.has(option)) out.push({ ...out[out.length - 1]!, layer: { ...layer, z: REST_FRONT_Z }, rows: [ROW.idle] });
     }
   }
   // A second weapon (dual wield, Josh 2026-12-05): the same layers again, all just behind the body, in order.
@@ -400,6 +406,10 @@ export function piecesOf(look: ScionLook): Piece[] {
 
 /** Where the off hand's weapon sits: above the weapons' own back layers (8, 9), under the body (10). */
 const OFF_Z = 9.2;
+/** Where a weapon's rest row is drawn again: with the weapons' own front layers (140, 150). */
+const REST_FRONT_Z = 140;
+/** The weapons whose rest row exists only behind the body (checked against every weapon layer's pixels). */
+const REST_IN_FRONT = new Set(["longsword", "greataxe", "maul", "spear", "staff"]);
 /** The off hand's weapon in the side rows: the main hand's resting blade turned around, in the far hand behind the body, in shadow. */
 const OFF_SIDE = { x: 4, y: 0, shade: "brightness(0.7)" };
 
@@ -612,6 +622,7 @@ export function sheetOf(look: ScionLook): Promise<string> {
           ctx.drawImage(layer, 0, 0);
           layer.width = 0;
         } else if (pieces[i]!.off) drawOff(ctx, im);
+        else if (pieces[i]!.rows) for (const r of pieces[i]!.rows!) ctx.drawImage(im, 0, r * CELL, im.width, CELL, 0, r * CELL, im.width, CELL);
         else if (pieces[i]!.glow) {
           // A named or Relic weapon glows: a soft halo first, the weapon sharp on top.
           ctx.save();

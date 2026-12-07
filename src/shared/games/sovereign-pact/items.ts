@@ -218,7 +218,7 @@ export function propMods(item: Item): [string, number][] {
   );
 }
 
-/** Properties per tier: Fine 1, Masterwork 2, Relic 2–3 (§13.4). */
+/** Properties per tier: Fine 1, Masterwork 2, Relic 2–3 (§13.4); accessories one more (`items.accessoryExtraProps`). */
 const propCount = (rng: Rng, tier: ItemTier) => (tier < 3 ? 0 : tier === 3 ? 1 : tier === 4 ? 2 : 2 + rng.int(2));
 
 export interface RollOpts {
@@ -268,7 +268,9 @@ export function rollProps(rng: Rng, item: Item, opts: RollOpts = {}): Item {
     if (pick) props.push([pick.id, pick.roll ? pick.roll[0] + rng.int(pick.roll[1] - pick.roll[0] + 1) : 1]);
   };
   const good = PROPERTIES.filter((x) => !x.negative && !x.curse);
-  for (let n = propCount(rng, item.tier); n > 0; n--) draw(good);
+  // A ring, amulet or charm is nothing but its properties: one more than the tier's count.
+  const extra = baseOf(item).type === "accessory" ? TUNING.items.accessoryExtraProps : 0;
+  for (let n = propCount(rng, item.tier) + extra; n > 0; n--) draw(good);
   if (opts.negativeChance && rng.int(100) < opts.negativeChance) draw(PROPERTIES.filter((x) => x.negative));
   if (opts.cursed) draw(PROPERTIES.filter((x) => x.curse));
   item.props = props.length ? props : undefined;

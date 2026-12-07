@@ -146,3 +146,14 @@ describe("properties that fit their weapon (Josh 2026-12-02: \"2 handed weapons 
     expect(seen("bow").has("riposting")).toBe(false);
   });
 });
+
+describe("accessories carry a property of their own (Josh 2026-12-07: \"crafted a ring with no stats at the jeweler\")", () => {
+  it("rolls one more property on a ring, amulet or charm than its tier gives other gear", () => {
+    const s = campaign(1);
+    for (const base of ["ring", "amulet", "charm"]) {
+      expect(rollProps(createRng(1), mint(s, base, 0, 2, 5)).props?.length, base).toBe(1);
+      expect(rollProps(createRng(2), mint(s, base, 0, 3, 5)).props?.length, base).toBe(2);
+    }
+    expect(rollProps(createRng(1), mint(s, "sword", 0, 2, 5)).props).toBeUndefined();
+  });
+});

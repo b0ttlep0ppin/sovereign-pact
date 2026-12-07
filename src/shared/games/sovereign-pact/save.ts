@@ -3,7 +3,8 @@
 import type { PlayerId } from "../../game.ts";
 import { packItems, packPeople, unpackItems, unpackPeople, type PackedItems, type PackedPeople } from "./codec.ts";
 import type { SovState } from "./state.ts";
-import { campaignYears, clone, trackName } from "./year.ts";
+import { baseOf, rollProps } from "./items.ts";
+import { campaignYears, clone, trackName, withRng } from "./year.ts";
 
 // 2: people and items packed as varint strings (Milestone 2b). 3: Houses' works (Milestone 4a).
 // 4: Year assignments (Milestone 4b). 5: the Commons' shared projects (Milestone 4c).
@@ -63,6 +64,8 @@ export function restore(save: unknown, players: readonly PlayerId[]): SovState |
     const saved = clone(c) as unknown as SavedCampaign;
     const state: SovState = { ...saved, people: unpackPeople(saved.people), items: unpackItems(saved.items), players: [...players], log: [], notes: saved.houses.map(() => []) };
     state.log.push(`The campaign resumes in Year ${state.year}.`);
+    // Rings, amulets and charms made before they carried a property of their own get one now (Josh 2026-12-07).
+    for (const item of state.items) if (baseOf(item).type === "accessory" && !item.props?.length && !item.named) withRng(state, (rng) => rollProps(rng, item));
     return state;
   } catch {
     return null;
