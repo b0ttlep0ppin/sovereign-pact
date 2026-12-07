@@ -589,6 +589,8 @@ export interface SovState {
   events: PendingEvent[];
   /** Town events drawn lately, by key ("<id>" or "<id>@<House>") and Year: the Omens pass them by for a while. */
   omensSeen?: { key: string; year: number }[];
+  /** Expedition events met this campaign (Josh 2026-12-07: "seen some repeat events"): drawn again only once a node has nothing fresh. */
+  tripSeen?: string[];
   /** What this Year's and last Year's town events did (told.ts). Not saved. */
   omensTold?: OmenTold[];
   /** The injury rolls an event makes between snap() and tell() (told.ts): tell() puts them in its lines and clears them. */

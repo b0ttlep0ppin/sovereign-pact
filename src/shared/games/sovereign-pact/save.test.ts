@@ -5,7 +5,7 @@ import { createRng } from "../../rng.ts";
 import { SAVE_MAX_BYTES } from "../../saves.ts";
 import { sovereignPact, type SovState } from "./index.ts";
 import { packItems, packPeople, unpackItems, unpackPeople } from "./codec.ts";
-import { ITEM_BASES } from "./content.ts";
+import { ITEM_BASES, TRIP_EVENTS } from "./content.ts";
 import { GEAR_SLOTS } from "./state.ts";
 import type { SovSave } from "./save.ts";
 import { campaign, playOut, sealYear, seats } from "./testing.ts";
@@ -172,6 +172,8 @@ describe("save size (HANDOFF §7: a 20-Year, 4-House campaign stays under 64 KB)
     }
     s.timeline.push(...pool("event", 30).map((id, i) => ({ year: 1 + (i % 20), id, house: i % 4 })));
     s.flags.push(...pool("flag", 80));
+    // Every expedition event of twenty Years, met once each (Josh 2026-12-07: no repeats in a campaign).
+    s.tripSeen = TRIP_EVENTS.slice(0, 160).map((e) => e.id);
     s.year = 20;
     const size = bytes(g.checkpoint!(s));
     // Items, the bestiary and expedition records still have to fit in what is left (Milestones 2–7).

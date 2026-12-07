@@ -34,8 +34,13 @@ export function eligible(s: SovState, pools: (p: string[]) => boolean): TripEven
 /** Draws the node's event (§9.3): the card's pools 50% (its pool or its type), else the general pool. */
 export function drawEvent(s: SovState): TripEventDef | undefined {
   const card = s.expedition!.card;
-  const own = eligible(s, (p) => p.includes(card.pool) || p.includes(card.type));
-  const general = eligible(s, (p) => p.includes("general"));
+  // Events not met before this campaign come first (Josh 2026-12-07); a met one returns only when nothing fresh is left.
+  const fresh = (list: TripEventDef[]) => list.filter((d) => !s.tripSeen?.includes(d.id));
+  const ownAll = eligible(s, (p) => p.includes(card.pool) || p.includes(card.type));
+  const generalAll = eligible(s, (p) => p.includes("general"));
+  const stale = !fresh(ownAll).length && !fresh(generalAll).length;
+  const own = stale ? ownAll : fresh(ownAll);
+  const general = stale ? generalAll : fresh(generalAll);
   return withRng(s, (rng) => {
     const from = own.length && (!general.length || rng.int(100) < TUNING.journey.ownEventPct) ? own : general;
     if (!from.length) return undefined;
@@ -59,6 +64,7 @@ export function meet(s: SovState, id?: string): void {
   const def = id ? TRIP_EVENT_BY_ID.get(id) : drawEvent(s);
   if (!def) return log(s, "The party passes through a quiet stretch.");
   e.seen.push(def.id);
+  if (!s.tripSeen?.includes(def.id)) (s.tripSeen ??= []).push(def.id);
   e.event = { id: def.id, votes: s.houses.map((_, i) => (present(s).includes(i) ? null : -1)) };
   if (eachScion(def.id)) e.event.picks = Object.fromEntries(marching(s).map((id) => [id, null]));
   log(s, `${def.title}: ${def.text}`);
