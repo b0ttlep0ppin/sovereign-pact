@@ -22,6 +22,12 @@ export const baseOf = (item: Pick<Item, "base">): ItemBase => {
 /** Tier multiplier, less a step per dent (§13.3, §13.4). */
 const quality = (item: Item) => T.tierMult[Math.max(0, item.tier - 1 - (item.dented ?? 0))]!;
 
+/** A staff's spell damage %: its base, plus `staffSpellPerIlvl` a level, times its quality (Josh 2026-12-07). */
+export const spellPctOf = (item: Item): number => {
+  const b = baseOf(item);
+  return b.spellPct ? Math.round((b.spellPct + item.ilvl * T.staffSpellPerIlvl) * quality(item)) : 0;
+};
+
 /** Mints an item into the state and returns it. */
 export function mint(s: SovState, base: string, house: number, tier: ItemTier = 2, ilvl = 1): Item {
   baseOf({ base });
@@ -125,7 +131,7 @@ export function gearTotals(s: Pick<SovState, "items">, p: Person): GearTotals {
     else if (b.power !== undefined) t.weight += T.weaponWeight[(b.hands ?? 1) - 1]!;
     // An instrument lifts the songs its wearer plays (combat/songs.ts).
     if (b.type === "instrument") t.mods.songPct = (t.mods.songPct ?? 0) + T.instrumentSongPct;
-    t.spellPct += b.spellPct ?? 0;
+    t.spellPct += spellPctOf(item);
     t.mpPct += b.mpPct ?? 0;
   }
   if (element && t.weapon !== UNARMED) t.weapon = { ...t.weapon, element: element as Weapon["element"] };
@@ -354,7 +360,7 @@ export function itemSheet(item: Item): { stats: ItemStat[]; notes: string[]; pro
     );
     notes.push(`${b.armor[0]!.toUpperCase()}${b.armor.slice(1)} armor`);
   }
-  if (b.spellPct) stats.push({ key: "spell", label: "Spell damage", value: b.spellPct, unit: "%" });
+  if (b.spellPct) stats.push({ key: "spell", label: "Spell damage", value: spellPctOf(item), unit: "%" });
   if (b.mpPct) stats.push({ key: "mp", label: "Max MP", value: b.mpPct, unit: "%" });
   const weight = b.armor && b.slot !== "main" && b.slot !== "off" && b.slot !== "acc" ? T.armorWeight[b.armor] : b.type === "shield" ? (b.weight ?? 0) : b.power !== undefined ? T.weaponWeight[(b.hands ?? 1) - 1]! : 0;
   if (weight) stats.push({ key: "weight", label: "Weight", value: weight, low: true });
