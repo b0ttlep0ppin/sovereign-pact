@@ -166,6 +166,8 @@ export interface EnemyAbility {
   sanityResists?: boolean;
   drain?: number;
   pull?: number;
+  /** Once it lands, the same enemy winds up this charged, telegraphed move on the same mark (12y). */
+  followUp?: string;
   tpSteal?: number;
   sanityPerAdd?: number;
   constructHpPct?: number;

@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12y): some monsters strike and follow up; telegraphs layer; more roots and pulls
+- Josh: "monsters in some cases do damage immediately and then a follow up attack, only when it makes sense don't need to change them all." An ability may name a `followUp`: once it lands, the same enemy starts winding up that charged, telegraphed move on the same mark (it follows the target if the move homes). Eighteen heavy brutes do it, each with a blow then its own area move: the ogre's Smash then Stomp, the mammoths' Trunk Slam then Trample, the kraken's Crushing Coils then Tidal Slam, the cyclops' Club Smash then Boulder Toss, and so on. The follow-up keeps its cooldown, and nothing follows up while the enemy is already winding up.
+- Josh: "Or maybe they like to layer telegraphed attacks together so that its harder to evade them." An enemy aiming a telegraphed move scores 4 for each cell it covers just beside an ally's warned area (10 per Scion hit), so a second warning tends to land where the party would step out of the first.
+- Josh: "Or maybe more monsters root, or displace scions into them." Six more blows root (35%, 150 ticks): the treant, clay armor, hippo, flesh mass, shoggoth and yeti. Seven grasping blows pull the target one rank forward: the giant squid, flesh mass, shoggoth, melusine, devil tree, wheeled flesh mass and vine golem.
+
 ## 2026-12-07 (Josh, 12x): 6-Scion cards; big parties meet more and tougher foes; enemies hit harder, Durability grows slower
 - Josh: "some \"6 SCION\" expeditions may make sense, as these would feel better in 3 house games in particular so you can all still bring two scions." Cards now come for 4 (weight 60), 6 (15), 8 (17) or 2×4 (8); with three Houses a 6's weight is 35.
 - Josh: "8 scion battles I feel like we outnumber them dramatically". A fight for 5–6 Scions takes each role halfway (rounded up) from the template's 4-party column to its 8-party one; above 4 Scions the template's front role (fodder, else swarm, else bruiser) gets 2 more foes (1 for 5–6), and every foe has 20% more HP (`encounters.bigParty`). Bosses keep their own big-party rules (11l, 11y).

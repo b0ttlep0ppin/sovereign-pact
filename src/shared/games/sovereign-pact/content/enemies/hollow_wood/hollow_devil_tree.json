@@ -11,7 +11,7 @@
   "immune": ["fear", "charm"],
   "abilities": [
     {"id": "root_spears", "shape": "column:F", "side": "player", "power": 1.1, "statuses": [{"id": "rooted", "chance": 40, "ticks": 200}], "cooldown": 2},
-    {"id": "grasping_bough", "shape": "single", "side": "player", "power": 1.4, "drain": 25},
+    {"id": "grasping_bough", "pull": 1, "shape": "single", "side": "player", "power": 1.4, "drain": 25},
     {"id": "deep_roots", "shape": "self", "side": "self", "power": 0, "kind": "support", "statuses": [{"id": "regen", "chance": 100, "ticks": 400, "value": 8}], "cooldown": 4}
   ],
   "gambits": [

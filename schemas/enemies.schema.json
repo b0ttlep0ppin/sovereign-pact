@@ -130,6 +130,7 @@
         "locationBias": { "$ref": "#/definitions/location" },
         "cost": { "type": "integer", "minimum": 10, "maximum": 200 },
         "charge": { "type": "integer", "minimum": 0, "description": "Ticks before Acuity" },
+        "followUp": { "$ref": "defs.schema.json#/definitions/id", "description": "Struck at once, then this ability of the user's starts its charge at the same mark (Josh 2026-12-07: \"do damage immediately and then a follow up attack\")" },
         "chargeStatus": { "$ref": "defs.schema.json#/definitions/id", "description": "A status on the user while the charge gathers (Scylla Submerged under her Undertow)" },
         "telegraph": { "type": "boolean" },
         "homing": { "type": "boolean" },

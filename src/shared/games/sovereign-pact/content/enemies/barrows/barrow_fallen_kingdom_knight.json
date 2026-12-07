@@ -11,7 +11,7 @@
   "immune": ["poison", "fear", "sleep", "charm"],
   "weak": {"location": "head", "mult": 1.25},
   "abilities": [
-    {"id": "oath_strike", "shape": "single", "side": "player", "power": 1.4, "locationBias": "body"},
+    {"id": "oath_strike", "followUp": "royal_sweep", "shape": "single", "side": "player", "power": 1.4, "locationBias": "body"},
     {"id": "royal_sweep", "shape": "row", "side": "player", "power": 1.1, "charge": 80, "telegraph": true, "cooldown": 3}
   ],
   "gambits": [

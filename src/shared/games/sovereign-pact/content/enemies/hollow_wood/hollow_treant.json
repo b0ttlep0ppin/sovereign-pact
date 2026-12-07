@@ -10,7 +10,7 @@
   "affinity": {"earth": 25, "water": 25, "fire": -50},
   "immune": ["fear"],
   "abilities": [
-    {"id": "branch_slam", "shape": "single", "side": "player", "power": 1.3, "locationBias": "head"},
+    {"id": "branch_slam", "statuses": [{"id": "rooted", "chance": 35, "ticks": 150}], "shape": "single", "side": "player", "power": 1.3, "locationBias": "head"},
     {"id": "bark_skin", "shape": "self", "side": "self", "power": 0, "kind": "support", "statuses": [{"id": "protect", "chance": 100, "ticks": 300}], "cooldown": 4}
   ],
   "gambits": [

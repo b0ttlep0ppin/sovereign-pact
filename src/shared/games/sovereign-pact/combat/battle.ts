@@ -270,6 +270,7 @@ export function act(b: Battle, rng: Rng, u: Combatant, action: Action, stay = fa
       if (ab.charge) u.flags.splice(instant, 1);
       resolve(b, rng, u, ab, action.target, homingOn, action.doubleDown, action.rolled);
       twin(b, rng, u, ab, action.target, homingOn);
+      followUp(b, u, ab, action.target, homingOn);
     }
   }
   cost = paidCt(u, cost);
@@ -363,6 +364,23 @@ function playCombo(b: Battle, rng: Rng, u: Combatant, ids: string[], at: Cell): 
     if (!t.dead) resolve(b, rng, u, m, cellOf(t), t.id);
   });
   return comboCt(moves.length);
+}
+
+/**
+ * A blow with a follow-up (Josh 2026-12-07): once it lands, the user starts charging the follow-up at the
+ * same mark, homing on the same foe if the follow-up homes, so the party sees what comes next and may step away.
+ */
+function followUp(b: Battle, u: Combatant, ab: AbilityDef, at: Cell, homingOn?: number): void {
+  const next = ab.followUp ? u.abilities.find((x) => x.id === ab.followUp) : undefined;
+  if (!next?.charge || u.dead || u.down || u.charge || b.outcome || cannotUse(u, next)) return;
+  const still = homingOn !== undefined && next.homing !== false && isSingle(next) ? b.units.find((x) => x.id === homingOn && !x.dead) : undefined;
+  const on = still?.id;
+  const target = still ? cellOf(still) : at;
+  const ticks = chargeOf(u, next);
+  if (next.cooldown) u.cooldowns[next.id] = next.cooldown + 1;
+  u.charge = { ability: next, target, homingOn: on, ticks };
+  b.events.push({ t: "charge", unit: u.id, ability: next.id, target, ticks, telegraph: !!next.telegraph || hasStatus(u, "communed") });
+  if (next.chargeStatus) addStatus(b, u, next.chargeStatus, ticks);
 }
 
 function resolveCharge(b: Battle, rng: Rng, u: Combatant): void {

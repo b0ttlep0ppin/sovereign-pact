@@ -112,17 +112,40 @@ export function resolveTargets(b: Battle, rng: Rng, u: Combatant, ab: AbilityDef
 export function bestCell(b: Battle, u: Combatant, ab: AbilityDef, side: Side): Cell {
   let best: Cell = { side, col: 0, row: 0 };
   let most = -1;
+  const escapes = ab.telegraph && u.side === "enemy" ? escapeCells(b, u, side) : undefined;
   for (let col = 0; col < 3; col++) {
     for (let row = 0; row < 8; row++) {
       const cell = { side, col, row };
-      const hit = unitsIn(b, shapeCells(ab.shape, cell, u)).filter((t) => t.side === side && !t.dead && !t.down).length;
-      if (hit > most) {
-        most = hit;
+      const cells = shapeCells(ab.shape, cell, u);
+      const hit = unitsIn(b, cells).filter((t) => t.side === side && !t.dead && !t.down).length;
+      // Telegraphs layered (Josh 2026-12-07: "they like to layer telegraphed attacks together so that its harder
+      // to evade them"): a foe's warned area reaches for the cells next to an ally's, where the party would step.
+      const score = hit * 10 + (escapes ? 4 * cells.filter((c) => escapes.has(`${c.col}:${c.row}`)).length : 0);
+      if (score > most) {
+        most = score;
         best = cell;
       }
     }
   }
   return best;
+}
+
+/** The free cells one step outside the areas `u`'s allies are winding up a telegraphed move on, on `side`. */
+function escapeCells(b: Battle, u: Combatant, side: Side): Set<string> {
+  const marked = new Set(
+    b.units
+      .filter((x) => x.side === u.side && x.id !== u.id && !x.dead && x.charge?.ability.telegraph && x.charge.target.side === side)
+      .flatMap((x) => shapeCells(x.charge!.ability.shape, x.charge!.target, x).map((c) => `${c.col}:${c.row}`)),
+  );
+  const out = new Set<string>();
+  for (const k of marked) {
+    const [col, row] = k.split(":").map(Number) as [number, number];
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const n = `${col + dc}:${row + dr}`;
+      if (col + dc >= 0 && col + dc < 3 && row + dr >= 0 && row + dr < 8 && !marked.has(n)) out.add(n);
+    }
+  }
+  return out;
 }
 
 export const occupies = (t: Combatant, cell: Cell) => cellsOf(t).some((c) => c.col === cell.col && c.row === cell.row && c.side === cell.side);
