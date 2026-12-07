@@ -60,6 +60,19 @@ describe("the battle screen (§15.5)", () => {
     expect(groundAt(later, 1).get("enemy:1:2")?.name).toBe("Embers");
   });
 
+  it("puts the unit, its marks and the ground beneath it in one tooltip (Josh 2026-12-07)", () => {
+    const { view, replay } = setup();
+    const cells = Array.from({ length: 24 }, (_, i) => ({ side: "party" as const, col: i % 3, row: Math.floor(i / 3), id: "mire" }));
+    const { container } = render(<BattleScreen replay={{ ...replay, terrain: cells }} view={view} onClose={() => {}} />);
+    const first = replay.units.find((u) => u.side === "party" && u.partOf === undefined)!;
+    const unit = container.querySelector(`[data-unit="${first.id}"]`)!;
+    const tip = unit.getAttribute("title")!.split("\n");
+    expect(tip[0]).toMatch(new RegExp(`^${first.name}: ${first.maxHp}/${first.maxHp} HP`));
+    expect(tip.filter((l) => l.startsWith("Mire: ")).length).toBe(1);
+    // Nothing inside the unit carries a tooltip of its own to cover the combined one.
+    expect(unit.querySelectorAll("[title]").length).toBe(0);
+  });
+
   it("marks each Scion with their House's arms in miniature", () => {
     const { view, replay } = setup();
     const owned = { ...replay, units: replay.units.map((u) => (u.side === "party" ? { ...u, house: 0 } : u)) };
@@ -68,7 +81,7 @@ describe("the battle screen (§15.5)", () => {
     expect(party).toBeGreaterThan(0);
     expect(document.querySelectorAll(".sp-unit__house").length).toBe(party);
     // On the field (the log's lines carry the arms too).
-    expect(screen.getAllByTitle(`House ${view.houses[0]!.name}`).filter((el) => el.classList.contains("sp-unit__house")).length).toBe(party);
+    expect([...document.querySelectorAll(".sp-unit--party")].filter((el) => el.getAttribute("title")!.includes(`(House ${view.houses[0]!.name})`)).length).toBe(party);
   });
 
   it("plays turn by turn, steps by keyboard, and skips to the end", () => {

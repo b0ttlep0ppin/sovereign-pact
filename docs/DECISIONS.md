@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12r): one tooltip per unit on the battle grid
+- Josh: "mouse hovering a unit with a telegraphed move should have the unit, terrain and telegraphed move etc when appropriate. All these tool tips should combine probably". A unit stands over its cells, so the cell's tooltip (ground, incoming telegraph) never showed, and its status icons, hit chance and House arms each had their own. Now the unit's tooltip lists, in order: name, HP and House; what Lore reads of it; the hit chance while aiming; each status with what it does; the move it is winding up; each telegraphed move coming at its cells; and the ground under it. The pieces inside the unit no longer carry their own tooltips. Empty cells keep theirs.
+
 ## 2026-12-07 (Josh, 12q): the Hollow Host comes sooner; Pact of Blood costs half a turn
 - Josh: "make hollow host like 300 ticks, and make blood pact only cost half ct". Call the Hollow Host charges 300 ticks (was 500, about three turns at Speed 10 before Acuity shortens it). Pact of Blood now costs 50 CT, so its user acts again in half the usual time.
 
