@@ -3,7 +3,7 @@ import { createRng } from "../../rng.ts";
 import { scionCombatant } from "./combat/build.ts";
 import { promote, rollRecruit } from "./generate.ts";
 import { sovereignPact } from "./index.ts";
-import { baseOf, cannotEquip, carry, equip, equipStarter, gearTotals, itemSheet, mint, rollProps, stash, weaponOf } from "./items.ts";
+import { baseOf, cannotEquip, carry, equip, equipStarter, gearTotals, itemSheet, mint, rollProps, spellPctOf, stash, weaponOf } from "./items.ts";
 import { ITEM_BASES } from "./content.ts";
 import type { BASE_JOBS, Person, SovState } from "./state.ts";
 import { campaign } from "./testing.ts";
@@ -155,5 +155,17 @@ describe("accessories carry a property of their own (Josh 2026-12-07: \"crafted 
       expect(rollProps(createRng(2), mint(s, base, 0, 3, 5)).props?.length, base).toBe(2);
     }
     expect(rollProps(createRng(1), mint(s, "sword", 0, 2, 5)).props).toBeUndefined();
+  });
+});
+
+describe("staves keep scaling spells (Josh 2026-12-07: \"Higher ilvl staves should continue to scale spells\")", () => {
+  it("gives more spell damage with item level and quality", () => {
+    const s = campaign(1);
+    const at = (tier: 1 | 2 | 3 | 4 | 5, ilvl: number) => spellPctOf(mint(s, "staff", 0, tier, ilvl));
+    expect(at(2, 1)).toBe(Math.round(10 + 0.5));
+    expect(at(2, 20)).toBe(20);
+    expect(at(2, 30)).toBeGreaterThan(at(2, 10));
+    expect(at(4, 20)).toBeGreaterThan(at(2, 20));
+    expect(spellPctOf(mint(s, "sword", 0, 2, 30))).toBe(0);
   });
 });

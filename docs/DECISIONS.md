@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12o): staves scale with item level
+- Josh: "Higher ilvl staves should continue to scale spells". A staff's spell damage was a flat +10% at any level or quality, while spells themselves scale only with the caster's level. Now it is (10 + 0.5 per item level) × its quality (Crude 0.9 to Relic 1.3; `items.staffSpellPerIlvl`): a Common staff gives 11% at item level 1, 20% at 20 and 25% at 30; a Masterwork at 30 gives 30%. The item card shows the figure. Its Max MP +10% is unchanged.
+
 ## 2026-12-07 (Josh, 12n): rings carry a property; big weapons held in front at rest
 - Josh: "crafted a ring with no stats at the jeweler". A ring, amulet or charm has no stats of its own, and a Common piece rolled no properties, so it did nothing. Accessories now roll one property more than other gear of their tier (`items.accessoryExtraProps`): Crude and Common 1, Fine 2, Masterwork 3, Relic 3–4. A propertyless one in a restored save gets one when the campaign resumes; one already in a running game stays as it is.
 - Josh: "great sword sprite rendering behind scion". The LPC cut gives the greatsword, greataxe, maul, spear and staff only a behind-the-body layer in the rest row, so the gripping hand vanished behind the weapon. That row is now drawn a second time in front (client `REST_IN_FRONT`); their attack rows keep their own layering.
