@@ -33,19 +33,25 @@ export const TUNING = {
    */
   gate: {
     cards: [2, 3] as const,
+    // Josh 2026-12-07: "The difficulty level of the expeditions should probably continue to increase seems
+    // like its still difficulty 5-6 at year 11", with Scions near level 25 by Year 12 (par 3 × level, §14.2).
     bands: [
-      { until: 4, levels: [1, 3] },
-      { until: 9, levels: [3, 5] },
-      { until: 14, levels: [5, 7] },
-      { until: 19, levels: [7, 9] },
+      { until: 3, levels: [1, 3] },
+      { until: 6, levels: [3, 4] },
+      { until: 9, levels: [4, 6] },
+      { until: 12, levels: [6, 8] },
+      { until: 15, levels: [7, 9] },
+      { until: 19, levels: [9, 10] },
       { until: 20, levels: [10, 10] },
     ],
     arc: [
       { boss: "siege_beast", level: 3 },
-      { boss: "cursed_king", level: 6 },
-      { boss: "unknown_mother", level: 8 },
+      { boss: "cursed_king", level: 7 },
+      { boss: "unknown_mother", level: 9 },
       { boss: "end_ruler", level: 10 },
     ],
+    /** The training card (Josh 2026-12-07: "keep the occasional weak expedition offering for training up replacements"): this % of offers deal one for 4 this many levels under the band. */
+    training: { pct: 40, below: 2 },
     sizes: [[4, 70], [8, 20], ["2x4", 10]] as const,
     /**
      * Forced expeditions (§3.2, first pass): each Year from Year 2 on, this % chance that a forcing event
@@ -54,7 +60,7 @@ export const TUNING = {
     forced: { pct: 10, max: 2, fromYear: 3 },
     /** The bot reckons its Scions can take expedition level ⌊(average level + this) ÷ 3⌋ (gate.ts fairLevel). */
     botLevelSlack: 2,
-    /** The first card of each offer is for 4, at the band's lowest level (tuning pass, 2026-11-02). */
+    /** The first card of each offer is for 4, at the band's lowest level (tuning pass, 2026-11-02), or a training card below it. */
     floorCard: true,
   },
 
@@ -285,7 +291,7 @@ export const TUNING = {
    * `huntLevel` becomes that Arcana's Hunt `huntPct`% of the time, with the Arcana as its boss.
    */
   /** An Arcana fights at the card's level or the top of the Year's band, whichever is higher (Josh 2026-12-06, DECISIONS 11y). */
-  arcana: { basePct: 6, bearerPct: 30, huntLevel: 8, huntPct: 35, hunts: ["tower", "death", "world"] as string[] },
+  arcana: { basePct: 20, bearerPct: 30, huntLevel: 8, huntPct: 35, hunts: ["tower", "death", "world"] as string[] },
 
   /**
    * §14.9 Idols, first pass: a Pilgrimage card from `minLevel` ends at one of its pool's unmet Idols `pct`%
@@ -568,6 +574,10 @@ export const TUNING = {
      */
     killXp: 4,
     killJp: 6,
+    /** Kill pay is shared out once more than this many Scions fought (Josh 2026-12-07): an 8-Scion battle pays each half a kill's worth. */
+    killShare: 4,
+    /** XP against par, `perLevel` × the mission's level (progression.ts parPct; Josh 2026-12-07). */
+    par: { perLevel: 3, overPct: 10, floorPct: 25, underPct: 5, underMax: 30 },
     sortiePct: 175,
     /** Every reward above, and a Sortie card's own, grows this % for each Year after the first (Josh: "can gradually increase exp and jp rewards over time"). */
     growPct: 4,

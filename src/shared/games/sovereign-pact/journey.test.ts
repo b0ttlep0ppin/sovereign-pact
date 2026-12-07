@@ -131,6 +131,8 @@ describe("walking it", () => {
     s.expedition!.chain = ["encounter", "boss"];
     const ids = s.expedition!.party[0]!;
     const P = TUNING.progression;
+    // At par for the card, so neither par nor catch-up moves the pay (Josh 2026-12-07).
+    for (const id of ids) s.people.find((p) => p.id === id)!.level = P.par.perLevel;
     const total = (id: number) => ((p) => p.level * P.xpPerLevel + p.xp)(s.people.find((p) => p.id === id)!);
     const before = ids.map(total);
     s = move(s, "p1", { type: "press_on" });

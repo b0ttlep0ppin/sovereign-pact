@@ -37,8 +37,19 @@ export function gainXp(p: Person, xp: number): Person {
  * catch up"): `xp`, plus `catchUpPct`% for every level the Scion stands below `top`, the highest level
  * among those who marched, counting at most `catchUpLevels` levels.
  */
-export function xpAt(p: Pick<Person, "level">, xp: number, top: number): number {
-  return Math.round(xp * (1 + (P.catchUpPct / 100) * Math.min(P.catchUpLevels, Math.max(0, top - p.level))));
+export function xpAt(p: Pick<Person, "level">, xp: number, top: number, level?: number): number {
+  return Math.round((xp * (1 + (P.catchUpPct / 100) * Math.min(P.catchUpLevels, Math.max(0, top - p.level))) * (level === undefined ? 100 : parPct(p, level))) / 100);
+}
+
+/**
+ * XP % by how the mission measures against the Scion (Josh 2026-12-07: "the rewards for powerful scions
+ * completing easy missions might be too much, they should be incentivized to do harder missions"). Par is
+ * `par.perLevel` × the mission's level (the 3L reference, §14.2): `par.overPct`% less for each level the
+ * Scion stands above it, down to `par.floorPct`%, and `par.underPct`% more for each level below, up to +`par.underMax`%.
+ */
+export function parPct(p: Pick<Person, "level">, level: number): number {
+  const over = p.level - P.par.perLevel * level;
+  return over > 0 ? Math.max(P.par.floorPct, 100 - P.par.overPct * over) : Math.min(100 + P.par.underMax, 100 - P.par.underPct * over);
 }
 
 /** Foes slain in a battle: the enemy side's dead, not its Parts or hazards. */
@@ -47,11 +58,17 @@ export const slain = (b: Pick<Battle, "units">): number => b.units.filter((u) =>
 /** Pay grows with the Years: +`growPct`% for each Year after the first (Josh 2026-11-10). */
 export const grown = (n: number, year: number, pct = 100): number => Math.round((n * pct * (100 + P.growPct * Math.max(0, year - 1))) / 10_000);
 
-/** What a won battle pays each Scion before catch-up: a base, and more for every foe slain (Josh 2026-11-10). */
-export const battlePay = (b: Pick<Battle, "units">, year: number, pct = 100): { xp: number; jp: number } => ({
-  xp: grown(P.battleXp + P.killXp * slain(b), year, pct),
-  jp: grown(P.battleJp + P.killJp * slain(b), year, pct),
-});
+/** Scions who fought a battle for themselves (not summons, not the Commons' hired hands). */
+const fighters = (b: Pick<Battle, "units">): number => b.units.filter((u) => u.side === "party" && u.person !== undefined && u.owner === undefined).length;
+
+/**
+ * What a won battle pays each Scion before catch-up: a base, and more for every foe slain (Josh 2026-11-10),
+ * the kills shared out among more than `killShare` Scions (Josh 2026-12-07: 8-Scion battles were "insanely lucrative").
+ */
+export const battlePay = (b: Pick<Battle, "units">, year: number, pct = 100): { xp: number; jp: number } => {
+  const share = P.killShare / Math.max(P.killShare, fighters(b));
+  return { xp: grown(P.battleXp + P.killXp * slain(b) * share, year, pct), jp: grown(P.battleJp + P.killJp * slain(b) * share, year, pct) };
+};
 
 export function gainXpUpTo(p: Person, xp: number, maxLevel: number): Person {
   if (p.level >= maxLevel) return p;

@@ -6,7 +6,7 @@
   "role": "boss",
   "size": [2, 8],
   "at": "E2",
-  "levels": [8, 8],
+  "levels": [9, 9],
   "stats": {"speed": 9, "hp": 10, "sanityTouch": 3},
   "affinity": {"holy": -50, "fire": 25, "water": 25, "wind": 25, "earth": 25, "dark": 50},
   "immune": ["fear", "charm", "sleep"],
