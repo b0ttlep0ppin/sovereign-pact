@@ -484,6 +484,11 @@ function person_(s: SovState, p: Person, fx: TripEffect): void {
     if (g) p.growth[i] = Math.max(0, p.growth[i]! + g);
   });
   if (fx.trait) gainTrait(s, p, fx.trait.slice(1), fx.trait[0] === "+");
+  // A flaw or Curse worked out of them (Josh 2026-12-07: "can you remove curses and negative traits somehow?").
+  if (fx.cleanse) {
+    const held = p.traits.filter((t) => TRAIT_BY_ID.get(t)?.cure === fx.cleanse && !p.blessed?.some((b) => b.id === t));
+    if (held.length) gainTrait(s, p, withRng(s, (rng) => rng.pick(held)), false);
+  }
   if (fx.curse) {
     const open = TRAITS.filter((t) => t.tags?.includes("cursed") && !p.traits.includes(t.id));
     if (open.length) gainTrait(s, p, withRng(s, (rng) => rng.pick(open)).id, true);

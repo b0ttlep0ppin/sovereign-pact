@@ -465,6 +465,13 @@
               "mend": {
                 "$ref": "expedition.schema.json#/definitions/effect/properties/mend"
               },
+              "cleanse": {
+                "enum": ["training_ground", "infirmary", "chapel"],
+                "description": "Takes away one flaw or Curse this building cures (traits.json `cure`)."
+              },
+              "gear": {
+                "$ref": "expedition.schema.json#/definitions/effect/properties/gear"
+              },
               "count": {
                 "type": "integer",
                 "minimum": 1,

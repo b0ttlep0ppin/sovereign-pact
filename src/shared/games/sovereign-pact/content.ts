@@ -600,7 +600,7 @@ export interface TownEffect {
   ward_swap?: true;
 }
 /** What befalls one Scion at home: the expedition effects that change a person, and age. */
-export type TownScionEffect = Pick<TripEffect, "sanity" | "xp" | "jp" | "injury" | "stat" | "growth" | "trait" | "curse" | "tarot" | "blessing" | "change" | "mend"> & {
+export type TownScionEffect = Pick<TripEffect, "sanity" | "xp" | "jp" | "injury" | "stat" | "growth" | "trait" | "curse" | "tarot" | "blessing" | "change" | "mend" | "gear" | "cleanse"> & {
   /** Whom it falls on: random (default), eldest, youngest, veteran (highest level), greenest, sanest, maddest, highest:<stat>, lowest:<stat>. */
   who?: string;
   /** Years added (or taken away). */
@@ -695,6 +695,8 @@ export interface TripEffect {
   trait?: string;
   /** A random Curse (a trait tagged cursed) the subject lacks. */
   curse?: true;
+  /** Takes away one of the subject's flaws or Curses that this building cures (TraitDef `cure`). */
+  cleanse?: "training_ground" | "infirmary" | "chapel";
   /** The Tarot redrawn (§6.8). */
   tarot?: true;
   /** An ailment the subject starts the next battle with. */
@@ -896,6 +898,8 @@ export interface TraitDef {
   group?: string;
   /** Rolled more often for a House aligned with it. */
   element?: Element;
+  /** The building whose order takes this flaw or Curse away (Josh 2026-12-07). */
+  cure?: "training_ground" | "infirmary" | "chapel";
 }
 export const TRAITS = traitsJson.traits as readonly TraitDef[];
 export const TRAIT_BY_ID = byId(TRAITS);

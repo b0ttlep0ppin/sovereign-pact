@@ -6,7 +6,8 @@
       "cost": "standard",
       "levels": ["1 Mentor seat (2 students).", "2 Mentor seats; students +50% JP.", "3 Mentor seats; trained recruits promote at level 5."],
       "orders": [
-        {"id": "drill", "level": 1, "name": "Drill a Scion hard", "cost": {"iron": 7}, "person": true, "text": "One Scion trains with real blades all Year: +120 XP and +60 JP.", "effects": [{"scion": {"who": "champion", "xp": 120, "jp": 60}}]}
+        {"id": "drill", "level": 1, "name": "Drill a Scion hard", "cost": {"iron": 7}, "person": true, "text": "One Scion trains with real blades all Year: +120 XP and +60 JP.", "effects": [{"scion": {"who": "champion", "xp": 120, "jp": 60}}]},
+        {"id": "unlearn", "level": 2, "name": "Break a bad habit", "cost": {"gold": 25, "grain": 10}, "person": true, "text": "The drill master works one Scion until the habit breaks: Sluggish, Craven, Clumsy or Loud, one of them is gone.", "effects": [{"scion": {"who": "champion", "cleanse": "training_ground"}}]}
       ]
     },
     {
@@ -24,7 +25,8 @@
       "cost": "standard",
       "levels": ["Moderate injuries heal 1 Year sooner.", "2 Scions treated per Year; disease immunity in town.", "A Devastating injury may be downgraded once per campaign."],
       "orders": [
-        {"id": "surgery", "level": 1, "name": "Surgery", "cost": {"essence": 2, "gold": 15}, "person": true, "text": "The surgeons reopen an old wound to set it right: one Scion's oldest lasting Moderate injury mends, and Sanity +10%.", "effects": [{"scion": {"who": "champion", "mend": true, "sanity": 10}}]}
+        {"id": "surgery", "level": 1, "name": "Surgery", "cost": {"essence": 2, "gold": 15}, "person": true, "text": "The surgeons reopen an old wound to set it right: one Scion's oldest lasting Moderate injury mends, and Sanity +10%.", "effects": [{"scion": {"who": "champion", "mend": true, "sanity": 10}}]},
+        {"id": "treat", "level": 2, "name": "Treat a weakness", "cost": {"essence": 3, "gold": 25}, "person": true, "text": "Tinctures, splints and a season of bed rest: one of Glass Jaw, Frail, Bleeder, Nearsighted, Brittle Mind or Nightmares leaves a Scion.", "effects": [{"scion": {"who": "champion", "cleanse": "infirmary"}}]}
       ]
     },
     {
@@ -33,7 +35,8 @@
       "cost": "standard",
       "levels": ["Sanity +25% per Year in town; a 2nd promotion slot.", "Mental ailment resist +10% for House Scions.", "Resurrection and redemption events become possible."],
       "orders": [
-        {"id": "vigil", "level": 1, "name": "Keep a vigil", "cost": {"grain": 10, "essence": 2}, "text": "A night of prayer against the Rift: Doom −1, and up to four of your Scions Sanity +15%.", "effects": [{"doom": -1}, {"scion": {"sanity": 15, "count": 4, "who": "maddest"}}]}
+        {"id": "vigil", "level": 1, "name": "Keep a vigil", "cost": {"grain": 10, "essence": 2}, "text": "A night of prayer against the Rift: Doom −1, and up to four of your Scions Sanity +15%.", "effects": [{"doom": -1}, {"scion": {"sanity": 15, "count": 4, "who": "maddest"}}]},
+        {"id": "exorcise", "level": 2, "name": "Exorcism", "cost": {"essence": 6, "gold": 20}, "person": true, "text": "Salt on the threshold and a priest who does not sleep: one Curse, or Doomed, lifts from a Scion, and so does the curse on a piece of their gear.", "effects": [{"scion": {"who": "champion", "cleanse": "chapel", "gear": {"lift": "curse"}}}]}
       ]
     },
     {
