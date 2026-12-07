@@ -274,7 +274,7 @@ export interface ExpeditionCard {
   type: "mandatory" | "forced" | "resource" | "hunt" | "rescue" | "delve" | "pilgrimage";
   pool: string;
   level: number;
-  size: 4 | 8 | "2x4";
+  size: 4 | 6 | 8 | "2x4";
   /** The mandatory arc's boss (§14.7); other cards draw theirs from the pool. */
   boss?: string;
   /** A Rescue card's Lost Scions (§9.9): a won expedition brings them home. */

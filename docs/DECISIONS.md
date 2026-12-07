@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12x): 6-Scion cards; big parties meet more and tougher foes; enemies hit harder, Durability grows slower
+- Josh: "some \"6 SCION\" expeditions may make sense, as these would feel better in 3 house games in particular so you can all still bring two scions." Cards now come for 4 (weight 60), 6 (15), 8 (17) or 2×4 (8); with three Houses a 6's weight is 35.
+- Josh: "8 scion battles I feel like we outnumber them dramatically". A fight for 5–6 Scions takes each role halfway (rounded up) from the template's 4-party column to its 8-party one; above 4 Scions the template's front role (fodder, else swarm, else bruiser) gets 2 more foes (1 for 5–6), and every foe has 20% more HP (`encounters.bigParty`). Bosses keep their own big-party rules (11l, 11y).
+- Josh: "we might be mitigating too much damage, and hit location durability might be creeping up too fast, didn't seem like we have rolled many injuries in a while … Increasing damage a bit alongside the crit change from earlier". Enemy damage × 1.3 (was 1.15), and their level term 0.02 a level (was 0.015): about 16% more at level 1 and 20% more at level 8. Durability grows half a point a level (was 1).
+
 ## 2026-12-07 (Josh, 12w): no expedition event twice in a campaign; Conjurer calls come faster
 - Josh: "seen some repeat events … the event that offers the dumbest among you a sagacity growth if you talk to them two separate times". An expedition kept its own list of events met, so another expedition could draw the same one. The campaign now remembers every expedition event met (`tripSeen`), and a node draws only events not met before while any fresh one fits it; a met one comes round again only when none is left.
 - Josh: "Conjurer cast times are also probably too long in general." Every Conjurer charge is about 40% shorter: Crows, Lantern and Banish 60 ticks (were 100), Hound and Imp 100 (150), Sentinel 150 (250), Choir 200 (300), Wyrmling 250 (400), Swarm 120 (200), and the Hollow Host 200 (300, set this morning).
