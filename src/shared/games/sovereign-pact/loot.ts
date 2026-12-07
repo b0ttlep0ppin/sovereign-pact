@@ -110,7 +110,9 @@ export function openCache(s: SovState): void {
   gather(s, L.cache.rolls);
   // What it held, on the outcome card (Josh 2026-11-10: "caches should notify of the items they found in a popup").
   const e = s.expedition!;
-  e.told = { id: "", where: "A cache", n: e.at, parts: [{ label: "The party pries open an old cache.", who: "", text: "Whoever hid it never came back for it.", lines: tell(s, before) }] };
+  // Each find by its make and kind alone (Josh 2026-12-07: "it should just be like 'fine greataxe'").
+  const lines = tell(s, before).map((l) => ({ ...l, text: l.text.replace(/^The party carries the (.+)\.$/, "$1").replace(/^The haul: \+(.+)\.$/, "$1") }));
+  e.told = { id: "", where: "A cache", n: e.at, parts: [{ label: "The party pries open an old cache.", who: "", text: "Whoever hid it never came back for it.", lines }] };
   halt(s);
 }
 
