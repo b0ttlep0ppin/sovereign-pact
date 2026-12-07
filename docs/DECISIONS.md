@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, decision, who decided, where it lands in SPEC.md.
 
+## 2026-12-07 (Josh, 12v): the level curve keeps climbing; big and easy missions pay less; Arcana 20%
+- Josh: "in general things are too easy. Especially 8 scion battles … they reward insane amounts of XP (like 4-5 levels per mission sometime) … The difficulty level of the expeditions should probably continue to increase seems like its still difficulty 5-6 at year 11. We can keep the occasional weak expedition offering for training up replacements but … they should be incentivized to do harder missions." He was level 25–26 in Year 12–13.
+- The Year's band now climbs to match par (3 × card level, §14.2): Years 1–3 levels 1–3, 4–6 3–4, 7–9 4–6, 10–12 6–8, 13–15 7–9, 16–19 9–10, 20 10. The Cursed King (Year 10) is fought at level 7 (was 6), the Unknown Mother (Year 15) at 9 (was 8).
+- The floor card for 4 is, 40% of the time, a training card two levels under the band (`gate.training`).
+- XP against par (`progression.par`): −10% for each level a Scion stands above 3 × the mission's level, down to 25%; +5% for each level below, up to +30%. A level-25 Scion on a level-7 card earns 60%. Sorties are measured the same way. JP is untouched.
+- Kill pay is shared once more than 4 Scions fight (`progression.killShare`): an 8-Scion battle pays each Scion half a kill's worth per foe.
+- Josh: Arcana "seem to have completely disappeared … as long as they scale with settlement year appropriately you can make them 20% or so". The chance of any unmet Arcana on an expedition is 20% (was 6%); they already fight at least at the Year's band (11y), which now climbs.
+
 ## 2026-12-07 (Josh, 12u): a cache lists its finds by name alone
 - Josh: "when you find caches it should just be like \"fine greataxe\" \"masterwork greataxe\" etc". The cache card's lines read "The party carries the Fine Greataxe." and "The haul: +3 Iron."; now they read "Fine Greataxe" and "3 Iron". Other outcome cards keep their sentences.
 

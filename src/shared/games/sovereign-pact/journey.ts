@@ -169,7 +169,7 @@ function settle(s: SovState, b: Battle, cause: string): void {
     const part = u.mods.packRat ? u.parts?.[0] : undefined;
     e.carry[p.id] = { dur: { ...u.dur! }, broken: [...u.broken], ...(Object.keys(mods).length ? { mods } : {}), ...(hurt ? { hurt, hpMax: u.maxHp } : {}), ...(shrugged ? { shrugged } : {}), ...(part ? { part } : {}) };
     if (u.catatonic && !e.out.includes(p.id)) e.out.push(p.id);
-    if (won) p = gainJp(gainXp(p, xpAt(p, pay.xp, top)), pay.jp);
+    if (won) p = gainJp(gainXp(p, xpAt(p, pay.xp, top, e.card.level)), pay.jp);
     s.people[s.people.findIndex((x) => x.id === p.id)] = p;
   }
 }
@@ -353,7 +353,7 @@ export function home(s: SovState, how: NonNullable<Expedition["result"]>): void 
     const top = Math.max(1, ...marching(s).map((id) => person(s, id).level));
     for (const id of marching(s)) {
       const i = s.people.findIndex((p) => p.id === id);
-      s.people[i] = gainJp(gainXp(s.people[i]!, xpAt(s.people[i]!, grown(P.expeditionXp, s.year), top)), grown(P.expeditionJp, s.year));
+      s.people[i] = gainJp(gainXp(s.people[i]!, xpAt(s.people[i]!, grown(P.expeditionXp, s.year), top, e.card.level)), grown(P.expeditionJp, s.year));
     }
     log(s, "The expedition returns in triumph.");
     // A Rescue card's Lost come home with the party (§9.9).

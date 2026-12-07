@@ -7,7 +7,7 @@ import { band, botCard, offer } from "./gate.ts";
 import { baseOf, itemById } from "./items.ts";
 import { botPress } from "./journey.ts";
 import { assignPlan } from "./bot.ts";
-import { battlePay, grown, levelUp, mayWield, xpAt } from "./progression.ts";
+import { battlePay, grown, levelUp, mayWield, parPct, xpAt } from "./progression.ts";
 import type { Battle } from "./combat/types.ts";
 import { promoteRecruit } from "./promotion.ts";
 import type { ExpeditionCard, SovState } from "./state.ts";
@@ -54,16 +54,31 @@ describe("catch-up XP", () => {
     // A Sortie battle pays more than an expedition battle, as it has no homecoming and a card of its own.
     expect(battlePay(b, 1, P.sortiePct).xp).toBeGreaterThan(battlePay(b, 1).xp);
   });
+  it("shares the kills among a big party, and pays less above par and more below it (Josh 2026-12-07)", () => {
+    const foes = Array.from({ length: 6 }, () => ({ side: "enemy", dead: true }));
+    const scion = (person: number) => ({ side: "party", person });
+    const four = { units: [...foes, ...[1, 2, 3, 4].map(scion)] } as unknown as Battle;
+    const eight = { units: [...foes, ...[1, 2, 3, 4, 5, 6, 7, 8].map(scion)] } as unknown as Battle;
+    expect(battlePay(four, 1).xp).toBe(P.battleXp + 6 * P.killXp);
+    expect(battlePay(eight, 1).xp).toBe(P.battleXp + 3 * P.killXp);
+    // Par for a level-7 card is 21: a level-25 Scion earns 60%, a level-18 one 115%, a level-21 one all of it.
+    expect(parPct({ level: 21 }, 7)).toBe(100);
+    expect(parPct({ level: 25 }, 7)).toBe(100 - 4 * P.par.overPct);
+    expect(parPct({ level: 30 }, 1)).toBe(P.par.floorPct);
+    expect(parPct({ level: 18 }, 7)).toBe(100 + 3 * P.par.underPct);
+    expect(parPct({ level: 1 }, 10)).toBe(100 + P.par.underMax);
+    expect(xpAt({ level: 25 }, 100, 25, 7)).toBe(60);
+  });
 });
 
 describe("the Rift Gate's offer", () => {
-  it("always holds a card for 4 at the bottom of the Year's band", () => {
+  it("always holds a card for 4 at the bottom of the Year's band, or a training card under it", () => {
     for (let seed = 1; seed <= 30; seed++) {
       for (const year of [1, 7, 12]) {
         const s = campaign(2, seed);
         s.year = year;
         const cards = offer(s).filter((c) => !c.rescue);
-        expect(cards.some((c) => c.level === band(year)[0] && c.size === 4)).toBe(true);
+        expect(cards.some((c) => c.level <= band(year)[0] && c.level >= band(year)[0] - TUNING.gate.training.below && c.size === 4)).toBe(true);
       }
     }
   });

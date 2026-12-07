@@ -6,7 +6,8 @@ import { simulate } from "./combat/sim.ts";
 import { muster } from "./expedition.ts";
 import { sovereignPact, type SovMove, type SovState } from "./index.ts";
 import { partyOf } from "./journey.ts";
-import { levelUp } from "./progression.ts";
+import { band } from "./gate.ts";
+import { levelUp, parPct } from "./progression.ts";
 import { runSorties, sortieParty } from "./sortie.ts";
 import { calm, campaign } from "./testing.ts";
 import { TUNING } from "./tuning.ts";
@@ -72,7 +73,10 @@ describe("going on a Sortie", () => {
     const def = SORTIE_BY_ID.get("dig_the_old_mine")!;
     const P = TUNING.progression;
     const total = (p: typeof before) => p.level * P.xpPerLevel + p.xp;
-    expect(total(after) - total(before)).toBeGreaterThanOrEqual(2 * (def.xp + Math.round((P.battleXp * P.sortiePct) / 100)));
+    // Less for Scions well above the Sortie's level (Josh 2026-12-07: par, progression.ts parPct).
+    const par = parPct(before, Math.max(1, band(s.year)[0] - TUNING.sortie.levelBelow));
+    expect(par).toBeLessThan(100);
+    expect(total(after) - total(before)).toBeGreaterThanOrEqual(Math.floor((2 * (def.xp + Math.round((P.battleXp * P.sortiePct) / 100)) * par) / 100) - 2);
     expect(after.jp[after.job!]! - (before.jp[before.job!] ?? 0)).toBeGreaterThanOrEqual(def.jp + 2 * Math.round((P.battleJp * P.sortiePct) / 100));
     expect(after.hist.sorties).toBe(1);
     expect(s.people.find((p) => p.id === a!.id)!.hist.sorties).toBeUndefined();

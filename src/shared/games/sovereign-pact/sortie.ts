@@ -13,7 +13,7 @@ import { dropRolls } from "./loot.ts";
 import { roster } from "./expedition.ts";
 import { band } from "./gate.ts";
 import { die, partyOf, person } from "./journey.ts";
-import { battlePay, gainJp, gainXp, grown } from "./progression.ts";
+import { battlePay, gainJp, gainXp, grown, parPct } from "./progression.ts";
 import { lastingInjury, type SovState } from "./state.ts";
 import { TUNING } from "./tuning.ts";
 import { log, withRng } from "./year.ts";
@@ -50,7 +50,7 @@ function sortie(s: SovState, house: number, def: SortieDef, ids: number[]): void
     b.injuryCap = T.injuryCap;
     (s.battles ??= []).push(recorded(b, `House ${H.name}'s Sortie: ${def.name}`).replay);
     const victory = b.outcome === "victory";
-    settle(s, b, def, victory);
+    settle(s, b, def, victory, level);
     if (!victory) {
       log(s, `The Sortie is driven back; House ${H.name}'s Scions limp home.`);
       break;
@@ -74,7 +74,7 @@ function sortie(s: SovState, house: number, def: SortieDef, ids: number[]): void
 }
 
 /** What a Sortie battle leaves: injuries last, the dead die, Sanity and MP carry; a win pays XP. */
-function settle(s: SovState, b: Battle, def: SortieDef, won: boolean): void {
+function settle(s: SovState, b: Battle, def: SortieDef, won: boolean, level: number): void {
   tally(s, b, [...new Set(b.units.flatMap((u) => (u.side === "party" && u.person !== undefined && u.owner === undefined ? [person(s, u.person).host] : [])))]);
   for (const u of b.units) {
     if (u.side !== "party" || u.person === undefined || u.owner !== undefined) continue;
@@ -93,7 +93,7 @@ function settle(s: SovState, b: Battle, def: SortieDef, won: boolean): void {
     if (won) {
       // The card's XP, and a share of an expedition battle's pay for the foes slain (Josh 2026-11-10).
       const pay = battlePay(b, s.year, TUNING.progression.sortiePct);
-      p = gainJp(gainXp(p, grown(def.xp, s.year) + pay.xp), pay.jp);
+      p = gainJp(gainXp(p, Math.round(((grown(def.xp, s.year) + pay.xp) * parPct(p, level)) / 100)), pay.jp);
     }
     s.people[s.people.findIndex((x) => x.id === p.id)] = p;
   }

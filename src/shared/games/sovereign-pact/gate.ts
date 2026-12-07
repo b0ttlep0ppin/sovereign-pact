@@ -42,7 +42,13 @@ export function offer(s: SovState): ExpeditionCard[] {
     for (const pool of pools) {
       if (cards.length - fixed >= count) break;
       const floor = cards.length === fixed && G.floorCard;
-      const level = floor ? Math.max(lo, pool.levels[0]) : Math.max(lo, pool.levels[0]) + rng.int(Math.min(hi, pool.levels[1]) - Math.max(lo, pool.levels[0]) + 1);
+      // Now and then the floor card is a training card, a few levels under the band (Josh 2026-12-07).
+      const training = floor && lo > 1 && rng.int(100) < G.training.pct;
+      const level = training
+        ? Math.max(1, lo - G.training.below, pool.levels[0])
+        : floor
+          ? Math.max(lo, pool.levels[0])
+          : Math.max(lo, pool.levels[0]) + rng.int(Math.min(hi, pool.levels[1]) - Math.max(lo, pool.levels[0]) + 1);
       let roll = rng.int(100);
       const size = floor ? 4 : G.sizes.find(([, w]) => (roll -= w) < 0)![0];
       const type = rng.pick(pool.cards) as ExpeditionCard["type"];

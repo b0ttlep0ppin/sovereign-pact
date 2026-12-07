@@ -41,7 +41,8 @@ describe("the Rift Gate's offer (§9.1)", () => {
         expect(new Set(cards.map((c) => c.pool)).size).toBe(cards.length);
         for (const c of cards) {
           const pool = POOL_BY_ID.get(c.pool)!;
-          expect(c.level).toBeGreaterThanOrEqual(Math.max(lo, pool.levels[0]));
+          // The first card may be a training card a few levels under the band (Josh 2026-12-07).
+          expect(c.level).toBeGreaterThanOrEqual(Math.max(c === cards[0] ? lo - TUNING.gate.training.below : lo, pool.levels[0]));
           expect(c.level).toBeLessThanOrEqual(Math.min(hi, pool.levels[1]));
           // A great Arcana's Hunt is dealt in its boss's pool, whatever cards the pool deals (§14.9).
           expect(c.arcana ? ["hunt"] : pool.cards).toContain(c.type);
